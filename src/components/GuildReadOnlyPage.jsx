@@ -1,5 +1,5 @@
 import { cloneElement, isValidElement, useEffect, useId, useRef, useState } from 'react';
-import { Archive, Check, ChevronDown, CircleAlert, LogOut, Menu, Pencil, RefreshCw, Shield, ShieldAlert, X } from 'lucide-react';
+import { Archive, BellRing, Check, CircleAlert, Eye, LogOut, Menu, Pencil, RefreshCw, Settings, Shield, ShieldAlert, Siren, X } from 'lucide-react';
 import AppSidebar from './AppSidebar.jsx';
 import ThemeToggle from './ThemeToggle.jsx';
 import { ContentSkeleton } from './LoadingSkeleton.jsx';
@@ -102,15 +102,18 @@ function SettingField({ label, description, help, t, children }) {
   );
 }
 
-function SettingToggle({ label, description, help, t, checked, disabled, onChange }) {
+function SettingToggle({ label, description, help, t, checked, disabled, variant = 'default', onChange }) {
   const inputId = useId();
   return (
-    <div className="settings-toggle">
+    <div className={`settings-toggle${variant === 'hero' ? ' settings-toggle-hero' : ''}${checked ? ' is-checked' : ''}`}>
       <span className="settings-toggle-copy">
         <span className="settings-toggle-heading"><label htmlFor={inputId}><strong>{label}</strong></label>{help && <SettingInfoButton label={label} description={help} t={t} />}</span>
         {description && <small>{description}</small>}
       </span>
-      <input id={inputId} type="checkbox" checked={checked} disabled={disabled} onChange={(event) => onChange(event.target.checked)} />
+      <label className="settings-switch" htmlFor={inputId}>
+        <input id={inputId} type="checkbox" checked={checked} disabled={disabled} onChange={(event) => onChange(event.target.checked)} />
+        <span className="settings-switch-track" aria-hidden="true"><span className="settings-switch-thumb" /></span>
+      </label>
     </div>
   );
 }
@@ -241,6 +244,7 @@ function SettingsContent({
   const [draft, setDraft] = useState(() => createSettingsDraft(data?.settings));
   const [baseline, setBaseline] = useState(() => createSettingsDraft(data?.settings));
   const [validationError, setValidationError] = useState('');
+  const [activeTab, setActiveTab] = useState('general');
 
   useEffect(() => {
     const saved = createSettingsDraft(data?.settings);
@@ -273,12 +277,57 @@ function SettingsContent({
     setValidationError('');
   };
 
+  const tabs = [
+    {
+      id: 'general',
+      label: t.generalSettings,
+      description: t.settingsGeneralDescription,
+      Icon: Settings,
+      dirty: changedSections.includes('general')
+    },
+    {
+      id: 'antinuke',
+      label: t.antiNukeControls,
+      description: t.antiNukeDescription,
+      Icon: ShieldAlert,
+      enabled: draft.antinuke.enabled,
+      dirty: changedSections.includes('antinuke')
+    },
+    {
+      id: 'raid',
+      label: t.raidModule,
+      description: t.raidDescription,
+      Icon: Siren,
+      enabled: draft.raid.enabled,
+      dirty: changedSections.includes('raid')
+    },
+    {
+      id: 'tracking',
+      label: t.trackingModule,
+      description: t.trackingDescription,
+      Icon: Eye,
+      dirty: changedSections.includes('tracking'),
+      hasError: !trackingOrderValid
+    },
+    {
+      id: 'alerts',
+      label: t.alertsAndAppeals,
+      description: t.alertsAndAppealsDescription,
+      Icon: BellRing,
+      dirty: changedSections.includes('alerts') || changedSections.includes('appeals')
+    }
+  ];
+
+  const currentTab = tabs.find((item) => item.id === activeTab) || tabs[0];
+  const CurrentTabIcon = currentTab.Icon;
+
   return (
     <div className="settings-page">
       <form className="settings-form" onSubmit={(event) => {
         event.preventDefault();
         if (!trackingOrderValid) {
           setValidationError(t.settingsValidation);
+          setActiveTab('tracking');
           return;
         }
         if (baseline.antinuke.enabled && !draft.antinuke.enabled && !window.confirm(t.confirmDisableAntiNuke)) return;
@@ -289,147 +338,198 @@ function SettingsContent({
         setValidationError('');
         onSaveSettings(serializeSettingsDraft(draft, changedSections));
       }}>
-        <header className="settings-page-heading">
-          <div><h1>{t.settingsEditor}</h1><p>{canManageSettings ? t.settingsEditSummary : t.settingsReadOnlyAccess}</p></div>
-        </header>
         {!canManageSettings && <section className="settings-owner-note panel"><Shield size={18} aria-hidden="true" /><p>{t.settingsOwnerOnly}</p></section>}
         <fieldset className="settings-access-fieldset" disabled={busy} aria-disabled={!canManageSettings}>
+          <div className="settings-workspace">
+            <nav className="settings-tabs-nav panel" aria-label={t.settingsEditor}>
+              <div className="settings-tabs-header">
+                <h2>{t.settingsEditor}</h2>
+                <p>{canManageSettings ? t.settingsEditSummary : t.settingsReadOnlyAccess}</p>
+              </div>
+              <div className="settings-tabs-list" role="tablist" aria-orientation="vertical">
+                {tabs.map((tab) => {
+                  const Icon = tab.Icon;
+                  const isActive = tab.id === activeTab;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      className={`settings-tab-btn${isActive ? ' is-active' : ''}`}
+                      onClick={() => setActiveTab(tab.id)}
+                    >
+                      <span className="settings-tab-icon">
+                        <Icon size={17} strokeWidth={1.9} aria-hidden="true" />
+                      </span>
+                      <span className="settings-tab-label">{tab.label}</span>
+                      <span className="settings-tab-indicators">
+                        {typeof tab.enabled === 'boolean' && (
+                          <span className={`settings-status-dot ${tab.enabled ? 'is-on' : 'is-off'}`} aria-hidden="true" />
+                        )}
+                        {(tab.dirty || tab.hasError) && (
+                          <span className={`settings-dirty-dot${tab.hasError ? ' is-error' : ''}`} aria-hidden="true" />
+                        )}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </nav>
 
-        <details className="settings-group settings-disclosure panel">
-          <summary className="settings-group-heading"><h2>{t.generalSettings}</h2><ChevronDown className="settings-disclosure-chevron" size={18} aria-hidden="true" /></summary>
-          <div className="settings-group-content">
-          <p className="settings-group-description">{t.settingsGeneralDescription}</p>
-          <div className="settings-control-grid">
-            <SettingField label={t.botLanguage} help={t.settingsHelpBotLanguage} t={t}>
-              <select value={draft.general.language} disabled={!canManageSettings || busy} onChange={(event) => updateField('general', 'language', event.target.value)}>
-                <option value="ar">{t.arabic}</option><option value="en">{t.english}</option>
-              </select>
-            </SettingField>
-            <ChannelSetting id="settings-security-channel" label={t.securityLogChannel} help={t.settingsHelpSecurityLog} emptyLabel={t.disableSecurityChannel}
-              value={draft.general.securityLogChannelId} channels={channelOptions} channelsState={channelsState} disabled={!canManageSettings || busy} t={t} onReload={onReloadChannels}
-              onChange={(value) => updateField('general', 'securityLogChannelId', value)} />
-          </div>
-          <SettingToggle label={t.ownerAlerts} help={t.settingsHelpOwnerAlerts} t={t} checked={draft.general.ownerAlertsEnabled} disabled={!canManageSettings || busy}
-            onChange={(value) => updateField('general', 'ownerAlertsEnabled', value)} />
-          </div>
-        </details>
+            <section className="settings-panel-card panel" role="tabpanel" aria-label={currentTab.label}>
+              <header className="settings-panel-header">
+                <div className="settings-panel-title-wrap">
+                  <span className="settings-panel-icon">
+                    <CurrentTabIcon size={20} strokeWidth={1.9} aria-hidden="true" />
+                  </span>
+                  <div>
+                    <h2>{currentTab.label}</h2>
+                    <p>{currentTab.description}</p>
+                  </div>
+                </div>
+                {typeof currentTab.enabled === 'boolean' && (
+                  <span className={`settings-module-pill ${currentTab.enabled ? 'is-on' : 'is-off'}`}>
+                    <i aria-hidden="true" />
+                    {currentTab.enabled ? (language === 'ar' ? 'مفعّل' : 'Active') : (language === 'ar' ? 'معطّل' : 'Paused')}
+                  </span>
+                )}
+              </header>
 
-        <details className="settings-group settings-disclosure panel">
-          <summary className="settings-group-heading"><h2>{t.antiNukeControls}</h2><ChevronDown className="settings-disclosure-chevron" size={18} aria-hidden="true" /></summary>
-          <div className="settings-group-content">
-          <p className="settings-group-description">{t.antiNukeDescription}</p>
-          <SettingToggle label={t.protectionEnabled} description={t.enableProtectionDescription} help={t.settingsHelpAntiNukeEnabled} t={t} checked={draft.antinuke.enabled} disabled={!canManageSettings || busy}
-            onChange={(value) => updateField('antinuke', 'enabled', value)} />
-          <SettingField label={t.botScreeningMode} description={t.botScreeningModeHelp} help={t.settingsHelpBotScreening} t={t}>
-            <select value={draft.antinuke.botScreeningMode} disabled={!canManageSettings || busy} onChange={(event) => updateField('antinuke', 'botScreeningMode', event.target.value)}>
-              <option value="off">{t.botScreeningOff}</option>
-              <option value="untrusted">{t.botScreeningUntrusted}</option>
-              <option value="all">{t.botScreeningAll}</option>
-            </select>
-          </SettingField>
-          <div className="settings-control-grid settings-control-grid-compact">
-            <SettingField label={t.mode} help={t.settingsHelpAntiNukeMode} t={t}>
-              <select value={draft.antinuke.mode} disabled={!canManageSettings || busy} onChange={(event) => updateField('antinuke', 'mode', event.target.value)}>
-                <option value="enforce">{t.enforceMode}</option><option value="monitor">{t.monitorMode}</option>
-              </select>
-            </SettingField>
-            <SettingField label={t.unauthorizedBotAction} help={t.settingsHelpUnauthorizedBotAction} t={t}>
-              <input value={t.quarantine} readOnly aria-readonly="true" />
-            </SettingField>
-            <RoleSetting label={t.quarantineRole} help={t.settingsHelpQuarantineRole} value={draft.antinuke.quarantineRoleId} roles={roleOptions} channelsState={channelsState} disabled={!canManageSettings || busy} t={t} onReload={onReloadChannels}
-              onChange={(value) => updateField('antinuke', 'quarantineRoleId', value)} />
-            <NumberSetting label={t.quarantineTimeout} help={t.settingsHelpQuarantineTimeout} t={t} value={draft.antinuke.quarantineTimeoutHours} min="1" max="672" disabled={!canManageSettings || busy}
-              onChange={(value) => updateField('antinuke', 'quarantineTimeoutHours', value)} />
-          </div>
-          <h3 className="settings-subheading">{t.thresholdGroup}</h3>
-          <div className="settings-threshold-grid">{ANTINUKE_CATEGORIES.map((category) => (
-            <fieldset className="settings-threshold" key={category}>
-              <legend>{t[category]}</legend>
-              <NumberSetting label={t.limit} help={t.settingsHelpThresholdLimit(t[category])} t={t} value={draft.antinuke.thresholds[category].limit} min="1" max="50" disabled={!canManageSettings || busy}
-                onChange={(value) => updateThreshold(category, 'limit', value)} />
-              <NumberSetting label={t.windowSeconds} help={t.settingsHelpThresholdWindow(t[category])} t={t} value={draft.antinuke.thresholds[category].windowSeconds} min="3" max="300" disabled={!canManageSettings || busy}
-                onChange={(value) => updateThreshold(category, 'windowSeconds', value)} />
-            </fieldset>
-          ))}</div>
-          <h3 className="settings-subheading">{t.escalation}</h3>
-          <div className="settings-control-grid settings-control-grid-compact">
-            <NumberSetting label={t.banAfterBreaches} help={t.settingsHelpEscalationBreaches} t={t} value={draft.antinuke.escalation.banAfterBreaches} min="2" max="10" disabled={!canManageSettings || busy}
-              onChange={(value) => setDraft((current) => ({ ...current, antinuke: { ...current.antinuke, escalation: { ...current.antinuke.escalation, banAfterBreaches: value } } }))} />
-            <NumberSetting label={t.windowMinutes} help={t.settingsHelpEscalationWindow} t={t} value={draft.antinuke.escalation.windowMinutes} min="5" max="1440" disabled={!canManageSettings || busy}
-              onChange={(value) => setDraft((current) => ({ ...current, antinuke: { ...current.antinuke, escalation: { ...current.antinuke.escalation, windowMinutes: value } } }))} />
-          </div>
-          </div>
-        </details>
+              <div className="settings-panel-body">
+                {activeTab === 'general' && (
+                  <>
+                    <div className="settings-control-grid">
+                      <SettingField label={t.botLanguage} help={t.settingsHelpBotLanguage} t={t}>
+                        <select value={draft.general.language} disabled={!canManageSettings || busy} onChange={(event) => updateField('general', 'language', event.target.value)}>
+                          <option value="ar">{t.arabic}</option><option value="en">{t.english}</option>
+                        </select>
+                      </SettingField>
+                      <ChannelSetting id="settings-security-channel" label={t.securityLogChannel} help={t.settingsHelpSecurityLog} emptyLabel={t.disableSecurityChannel}
+                        value={draft.general.securityLogChannelId} channels={channelOptions} channelsState={channelsState} disabled={!canManageSettings || busy} t={t} onReload={onReloadChannels}
+                        onChange={(value) => updateField('general', 'securityLogChannelId', value)} />
+                    </div>
+                    <SettingToggle label={t.ownerAlerts} help={t.settingsHelpOwnerAlerts} t={t} checked={draft.general.ownerAlertsEnabled} disabled={!canManageSettings || busy}
+                      onChange={(value) => updateField('general', 'ownerAlertsEnabled', value)} />
+                  </>
+                )}
 
-        <details className="settings-group settings-disclosure panel">
-          <summary className="settings-group-heading"><h2>{t.raidModule}</h2><ChevronDown className="settings-disclosure-chevron" size={18} aria-hidden="true" /></summary>
-          <div className="settings-group-content">
-          <p className="settings-group-description">{t.raidDescription}</p>
-          <SettingToggle label={t.protectionEnabled} description={t.enableProtectionDescription} help={t.settingsHelpRaidEnabled} t={t} checked={draft.raid.enabled} disabled={!canManageSettings || busy}
-            onChange={(value) => updateField('raid', 'enabled', value)} />
-          <div className="settings-subheading">{t.joinThresholds}</div>
-          <div className="settings-control-grid">
-            <NumberSetting label={t.watchJoins} help={t.settingsHelpWatchJoins} t={t} value={draft.raid.watch_joins} min="2" max="100" disabled={!canManageSettings || busy}
-              onChange={(value) => updateField('raid', 'watch_joins', value)} />
-            <NumberSetting label={t.watchWindow} help={t.settingsHelpWatchWindow} t={t} value={draft.raid.watch_window_seconds} min="5" max="300" disabled={!canManageSettings || busy}
-              onChange={(value) => updateField('raid', 'watch_window_seconds', value)} />
-            <NumberSetting label={t.modeJoins} help={t.settingsHelpRaidModeJoins} t={t} value={draft.raid.mode_joins} min="3" max="200" disabled={!canManageSettings || busy}
-              onChange={(value) => updateField('raid', 'mode_joins', value)} />
-            <NumberSetting label={t.modeWindow} help={t.settingsHelpRaidModeWindow} t={t} value={draft.raid.mode_window_seconds} min="5" max="300" disabled={!canManageSettings || busy}
-              onChange={(value) => updateField('raid', 'mode_window_seconds', value)} />
-            <NumberSetting label={t.suspiciousRatio} help={t.settingsHelpSuspiciousRatio} t={t} value={draft.raid.suspicious_ratio} min="0" max="1" step="0.05" disabled={!canManageSettings || busy}
-              onChange={(value) => updateField('raid', 'suspicious_ratio', value)} />
-          </div>
-          </div>
-        </details>
+                {activeTab === 'antinuke' && (
+                  <>
+                    <SettingToggle variant="hero" label={t.protectionEnabled} description={t.enableProtectionDescription} help={t.settingsHelpAntiNukeEnabled} t={t} checked={draft.antinuke.enabled} disabled={!canManageSettings || busy}
+                      onChange={(value) => updateField('antinuke', 'enabled', value)} />
+                    <div className={`settings-subfields${!draft.antinuke.enabled ? ' is-dimmed' : ''}`}>
+                      <SettingField label={t.botScreeningMode} description={t.botScreeningModeHelp} help={t.settingsHelpBotScreening} t={t}>
+                        <select value={draft.antinuke.botScreeningMode} disabled={!canManageSettings || busy} onChange={(event) => updateField('antinuke', 'botScreeningMode', event.target.value)}>
+                          <option value="off">{t.botScreeningOff}</option>
+                          <option value="untrusted">{t.botScreeningUntrusted}</option>
+                          <option value="all">{t.botScreeningAll}</option>
+                        </select>
+                      </SettingField>
+                      <div className="settings-control-grid">
+                        <SettingField label={t.mode} help={t.settingsHelpAntiNukeMode} t={t}>
+                          <select value={draft.antinuke.mode} disabled={!canManageSettings || busy} onChange={(event) => updateField('antinuke', 'mode', event.target.value)}>
+                            <option value="enforce">{t.enforceMode}</option><option value="monitor">{t.monitorMode}</option>
+                          </select>
+                        </SettingField>
+                        <SettingField label={t.unauthorizedBotAction} help={t.settingsHelpUnauthorizedBotAction} t={t}>
+                          <input value={t.quarantine} readOnly aria-readonly="true" />
+                        </SettingField>
+                        <RoleSetting label={t.quarantineRole} help={t.settingsHelpQuarantineRole} value={draft.antinuke.quarantineRoleId} roles={roleOptions} channelsState={channelsState} disabled={!canManageSettings || busy} t={t} onReload={onReloadChannels}
+                          onChange={(value) => updateField('antinuke', 'quarantineRoleId', value)} />
+                        <NumberSetting label={t.quarantineTimeout} help={t.settingsHelpQuarantineTimeout} t={t} value={draft.antinuke.quarantineTimeoutHours} min="1" max="672" disabled={!canManageSettings || busy}
+                          onChange={(value) => updateField('antinuke', 'quarantineTimeoutHours', value)} />
+                      </div>
+                      <h3 className="settings-subheading">{t.thresholdGroup}</h3>
+                      <div className="settings-threshold-grid">{ANTINUKE_CATEGORIES.map((category) => (
+                        <fieldset className="settings-threshold" key={category}>
+                          <legend>{t[category]}</legend>
+                          <NumberSetting label={t.limit} help={t.settingsHelpThresholdLimit(t[category])} t={t} value={draft.antinuke.thresholds[category].limit} min="1" max="50" disabled={!canManageSettings || busy}
+                            onChange={(value) => updateThreshold(category, 'limit', value)} />
+                          <NumberSetting label={t.windowSeconds} help={t.settingsHelpThresholdWindow(t[category])} t={t} value={draft.antinuke.thresholds[category].windowSeconds} min="3" max="300" disabled={!canManageSettings || busy}
+                            onChange={(value) => updateThreshold(category, 'windowSeconds', value)} />
+                        </fieldset>
+                      ))}</div>
+                      <h3 className="settings-subheading">{t.escalation}</h3>
+                      <div className="settings-control-grid">
+                        <NumberSetting label={t.banAfterBreaches} help={t.settingsHelpEscalationBreaches} t={t} value={draft.antinuke.escalation.banAfterBreaches} min="2" max="10" disabled={!canManageSettings || busy}
+                          onChange={(value) => setDraft((current) => ({ ...current, antinuke: { ...current.antinuke, escalation: { ...current.antinuke.escalation, banAfterBreaches: value } } }))} />
+                        <NumberSetting label={t.windowMinutes} help={t.settingsHelpEscalationWindow} t={t} value={draft.antinuke.escalation.windowMinutes} min="5" max="1440" disabled={!canManageSettings || busy}
+                          onChange={(value) => setDraft((current) => ({ ...current, antinuke: { ...current.antinuke, escalation: { ...current.antinuke.escalation, windowMinutes: value } } }))} />
+                      </div>
+                    </div>
+                  </>
+                )}
 
-        <details className="settings-group settings-disclosure panel">
-          <summary className="settings-group-heading"><h2>{t.trackingModule}</h2><ChevronDown className="settings-disclosure-chevron" size={18} aria-hidden="true" /></summary>
-          <div className="settings-group-content">
-          <p className="settings-group-description">{t.trackingDescription}</p>
-          <div className="settings-control-grid">
-            <NumberSetting label={t.suspiciousScore} help={t.settingsHelpSuspiciousScore} t={t} value={draft.tracking.tier_suspicious_score} min="1" max="5" disabled={!canManageSettings || busy}
-              onChange={(value) => updateField('tracking', 'tier_suspicious_score', value)} />
-            <NumberSetting label={t.highRiskScore} help={t.settingsHelpHighRiskScore} t={t} value={draft.tracking.tier_high_risk_score} min="2" max="6" disabled={!canManageSettings || busy}
-              onChange={(value) => updateField('tracking', 'tier_high_risk_score', value)} />
-            <NumberSetting label={t.criticalScore} help={t.settingsHelpCriticalScore} t={t} value={draft.tracking.tier_critical_score} min="3" max="8" disabled={!canManageSettings || busy}
-              onChange={(value) => updateField('tracking', 'tier_critical_score', value)} />
-            <NumberSetting label={t.trackingDuration} help={t.settingsHelpTrackingDuration} t={t} value={draft.tracking.tracking_duration_hours} min="12" max="168" disabled={!canManageSettings || busy}
-              onChange={(value) => updateField('tracking', 'tracking_duration_hours', value)} />
-            <NumberSetting label={t.usernameEntropy} help={t.settingsHelpUsernameEntropy} t={t} value={draft.tracking.username_entropy_threshold} min="2" max="6" step="0.1" disabled={!canManageSettings || busy}
-              onChange={(value) => updateField('tracking', 'username_entropy_threshold', value)} />
-            <ChannelSetting id="settings-tracking-channel" label={t.trackingChannel} help={t.settingsHelpTrackingChannel} value={draft.tracking.channelId}
-              channels={channelOptions} channelsState={channelsState} disabled={!canManageSettings || busy} t={t} onReload={onReloadChannels}
-              onChange={(value) => updateField('tracking', 'channelId', value)} />
-          </div>
-          {!trackingOrderValid && <p className="settings-validation" role="alert">{t.settingsValidation}</p>}
-          </div>
-        </details>
+                {activeTab === 'raid' && (
+                  <>
+                    <SettingToggle variant="hero" label={t.protectionEnabled} description={t.enableProtectionDescription} help={t.settingsHelpRaidEnabled} t={t} checked={draft.raid.enabled} disabled={!canManageSettings || busy}
+                      onChange={(value) => updateField('raid', 'enabled', value)} />
+                    <div className={`settings-subfields${!draft.raid.enabled ? ' is-dimmed' : ''}`}>
+                      <h3 className="settings-subheading">{t.joinThresholds}</h3>
+                      <div className="settings-control-grid">
+                        <NumberSetting label={t.watchJoins} help={t.settingsHelpWatchJoins} t={t} value={draft.raid.watch_joins} min="2" max="100" disabled={!canManageSettings || busy}
+                          onChange={(value) => updateField('raid', 'watch_joins', value)} />
+                        <NumberSetting label={t.watchWindow} help={t.settingsHelpWatchWindow} t={t} value={draft.raid.watch_window_seconds} min="5" max="300" disabled={!canManageSettings || busy}
+                          onChange={(value) => updateField('raid', 'watch_window_seconds', value)} />
+                        <NumberSetting label={t.modeJoins} help={t.settingsHelpRaidModeJoins} t={t} value={draft.raid.mode_joins} min="3" max="200" disabled={!canManageSettings || busy}
+                          onChange={(value) => updateField('raid', 'mode_joins', value)} />
+                        <NumberSetting label={t.modeWindow} help={t.settingsHelpRaidModeWindow} t={t} value={draft.raid.mode_window_seconds} min="5" max="300" disabled={!canManageSettings || busy}
+                          onChange={(value) => updateField('raid', 'mode_window_seconds', value)} />
+                        <NumberSetting label={t.suspiciousRatio} help={t.settingsHelpSuspiciousRatio} t={t} value={draft.raid.suspicious_ratio} min="0" max="1" step="0.05" disabled={!canManageSettings || busy}
+                          onChange={(value) => updateField('raid', 'suspicious_ratio', value)} />
+                      </div>
+                    </div>
+                  </>
+                )}
 
-        <details className="settings-group settings-disclosure panel">
-          <summary className="settings-group-heading"><h2>{t.alertsAndAppeals}</h2><ChevronDown className="settings-disclosure-chevron" size={18} aria-hidden="true" /></summary>
-          <div className="settings-group-content">
-          <p className="settings-group-description">{t.alertsAndAppealsDescription}</p>
-          <div className="settings-control-grid">
-            <ChannelSetting id="settings-alerts-channel" label={t.alertChannel} help={t.settingsHelpAlertChannel} value={draft.alerts.channelId}
-              channels={channelOptions} channelsState={channelsState} disabled={!canManageSettings || busy} t={t} onReload={onReloadChannels}
-              onChange={(value) => updateField('alerts', 'channelId', value)} />
-            <ChannelSetting id="settings-appeals-channel" label={t.appealsChannel} help={t.settingsHelpAppealsChannel} value={draft.appeals.reviewChannelId}
-              channels={channelOptions} channelsState={channelsState} disabled={!canManageSettings || busy} t={t} onReload={onReloadChannels}
-              onChange={(value) => updateField('appeals', 'reviewChannelId', value)} />
+                {activeTab === 'tracking' && (
+                  <>
+                    <div className="settings-control-grid">
+                      <NumberSetting label={t.suspiciousScore} help={t.settingsHelpSuspiciousScore} t={t} value={draft.tracking.tier_suspicious_score} min="1" max="5" disabled={!canManageSettings || busy}
+                        onChange={(value) => updateField('tracking', 'tier_suspicious_score', value)} />
+                      <NumberSetting label={t.highRiskScore} help={t.settingsHelpHighRiskScore} t={t} value={draft.tracking.tier_high_risk_score} min="2" max="6" disabled={!canManageSettings || busy}
+                        onChange={(value) => updateField('tracking', 'tier_high_risk_score', value)} />
+                      <NumberSetting label={t.criticalScore} help={t.settingsHelpCriticalScore} t={t} value={draft.tracking.tier_critical_score} min="3" max="8" disabled={!canManageSettings || busy}
+                        onChange={(value) => updateField('tracking', 'tier_critical_score', value)} />
+                      <NumberSetting label={t.trackingDuration} help={t.settingsHelpTrackingDuration} t={t} value={draft.tracking.tracking_duration_hours} min="12" max="168" disabled={!canManageSettings || busy}
+                        onChange={(value) => updateField('tracking', 'tracking_duration_hours', value)} />
+                      <NumberSetting label={t.usernameEntropy} help={t.settingsHelpUsernameEntropy} t={t} value={draft.tracking.username_entropy_threshold} min="2" max="6" step="0.1" disabled={!canManageSettings || busy}
+                        onChange={(value) => updateField('tracking', 'username_entropy_threshold', value)} />
+                      <ChannelSetting id="settings-tracking-channel" label={t.trackingChannel} help={t.settingsHelpTrackingChannel} value={draft.tracking.channelId}
+                        channels={channelOptions} channelsState={channelsState} disabled={!canManageSettings || busy} t={t} onReload={onReloadChannels}
+                        onChange={(value) => updateField('tracking', 'channelId', value)} />
+                    </div>
+                    {!trackingOrderValid && <p className="settings-validation" role="alert">{t.settingsValidation}</p>}
+                  </>
+                )}
+
+                {activeTab === 'alerts' && (
+                  <div className="settings-control-grid">
+                    <ChannelSetting id="settings-alerts-channel" label={t.alertChannel} help={t.settingsHelpAlertChannel} value={draft.alerts.channelId}
+                      channels={channelOptions} channelsState={channelsState} disabled={!canManageSettings || busy} t={t} onReload={onReloadChannels}
+                      onChange={(value) => updateField('alerts', 'channelId', value)} />
+                    <ChannelSetting id="settings-appeals-channel" label={t.appealsChannel} help={t.settingsHelpAppealsChannel} value={draft.appeals.reviewChannelId}
+                      channels={channelOptions} channelsState={channelsState} disabled={!canManageSettings || busy} t={t} onReload={onReloadChannels}
+                      onChange={(value) => updateField('alerts', 'reviewChannelId', value)} />
+                  </div>
+                )}
+              </div>
+            </section>
           </div>
-          </div>
-        </details>
-        {canManageSettings && validationError && <p className="settings-validation" role="alert">{validationError}</p>}
-        {canManageSettings && <div className="settings-save-bar">
-          <span className={changedSections.length ? 'settings-dirty' : 'settings-clean'}>{changedSections.length ? t.unsavedChanges : t.noUnsavedChanges}</span>
-          <div>
-            <button type="button" className="settings-secondary-button" disabled={!changedSections.length || busy} onClick={() => { setDraft(baseline); setValidationError(''); }}>{t.discardChanges}</button>
-            <button type="submit" className="settings-save-button" disabled={!changedSections.length || busy || !trackingOrderValid}>
-              {busy ? t.settingsSaving : t.saveSettings}
-            </button>
-          </div>
-        </div>}
+
+          {canManageSettings && validationError && <p className="settings-validation" role="alert">{validationError}</p>}
+          {canManageSettings && changedSections.length > 0 && (
+            <div className="settings-save-bar is-floating">
+              <span className="settings-dirty">{t.unsavedChanges}</span>
+              <div>
+                <button type="button" className="settings-secondary-button" disabled={busy} onClick={() => { setDraft(baseline); setValidationError(''); }}>{t.discardChanges}</button>
+                <button type="submit" className="settings-save-button" disabled={busy || !trackingOrderValid}>
+                  {busy ? t.settingsSaving : t.saveSettings}
+                </button>
+              </div>
+            </div>
+          )}
         </fieldset>
       </form>
     </div>

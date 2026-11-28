@@ -39,11 +39,18 @@ function botStatusTone(status) {
   return 'blue';
 }
 
-function Metric({ icon: Icon, tone, label, value, detail }) {
+function Metric({ icon: Icon, tone, label, value, detail, index = 0 }) {
   return (
-    <article className={`metric-card metric-${tone}`}>
-      <div className="metric-icon"><Icon size={18} aria-hidden="true" /></div>
-      <div className="metric-copy"><h3>{label}</h3><strong>{value}</strong><p title={detail}>{detail}</p></div>
+    <article className={`telemetry-cell telemetry-${tone}`} style={{ '--cell-index': index }}>
+      <div className="telemetry-cell-top">
+        <h3>{label}</h3>
+        <span className="telemetry-icon"><Icon size={17} strokeWidth={1.9} aria-hidden="true" /></span>
+      </div>
+      <div className="telemetry-value-row">
+        <span className="telemetry-pulse-dot" aria-hidden="true" />
+        <strong>{value}</strong>
+      </div>
+      <p className="telemetry-detail">{detail}</p>
     </article>
   );
 }
@@ -221,11 +228,11 @@ export default function GuildOverviewPage({ t, language, guild, user, siteAdmin,
             <>
               <section className="summary-section" aria-labelledby="live-summary-heading">
                 <div className="section-heading"><h2 id="live-summary-heading">{t.summary}</h2></div>
-                <div className="metrics-grid">
-                  <Metric icon={Shield} tone={statusTone(protectionStatus)} label={t.protection} value={statusText(protectionStatus, t)} detail={protection?.maintenanceMode === true ? t.maintenanceDetail : protection?.guildEnabled === false ? t.serverBotDisabledDetail : botStatus === 'offline' ? t.botOffline : botStatus === 'online' ? t.serverEnabledDetail : t.controlUnknownDetail} />
-                  <Metric icon={Users} tone="amber" label={t.activeTracked} value={Number.isInteger(summary?.activeTrackedMembers) ? summary.activeTrackedMembers : '—'} detail={summary?.activeTrackedMembers === 0 ? (language === 'ar' ? 'لا توجد حسابات مشبوهة' : 'No suspicious accounts') : t.activeTrackedDetail} />
-                  <Metric icon={CircleAlert} tone={summary?.securityAlertsToday?.total > 0 ? 'red' : 'green'} label={t.alerts} value={Number.isInteger(summary?.securityAlertsToday?.total) ? summary.securityAlertsToday.total : '—'} detail={summary?.securityAlertsToday?.total === 0 ? (language === 'ar' ? 'السيرفر آمن تماماً' : 'All clear · no incidents') : `${t.critical}: ${Number.isInteger(summary?.securityAlertsToday?.critical) ? summary.securityAlertsToday.critical : 0}`} />
-                  <Metric icon={ShieldAlert} tone={protection?.antiNuke ? 'green' : 'amber'} label={language === 'ar' ? 'مكافحة التخريب' : 'Anti-Nuke Defense'} value={protection?.antiNuke ? (language === 'ar' ? 'نشط ومفعّل' : 'Armed & Active') : (language === 'ar' ? 'قيد المراقبة' : 'Monitoring')} detail={language === 'ar' ? 'حماية من الحذف الجماعي والتعديل' : 'Guards mass deletion and dangerous edits'} />
+                <div className="summary-telemetry-strip">
+                  <Metric index={0} icon={Shield} tone={statusTone(protectionStatus)} label={t.protection} value={statusText(protectionStatus, t)} detail={protection?.maintenanceMode === true ? t.maintenanceDetail : protection?.guildEnabled === false ? t.serverBotDisabledDetail : botStatus === 'offline' ? t.botOffline : botStatus === 'online' ? t.serverEnabledDetail : t.controlUnknownDetail} />
+                  <Metric index={1} icon={Users} tone="neutral" label={t.activeTracked} value={Number.isInteger(summary?.activeTrackedMembers) ? summary.activeTrackedMembers : '—'} detail={summary?.activeTrackedMembers === 0 ? (language === 'ar' ? 'لا توجد حسابات مشبوهة' : 'No suspicious accounts') : t.activeTrackedDetail} />
+                  <Metric index={2} icon={CircleAlert} tone={summary?.securityAlertsToday?.total > 0 ? 'alert' : 'green'} label={t.alerts} value={Number.isInteger(summary?.securityAlertsToday?.total) ? summary.securityAlertsToday.total : '—'} detail={summary?.securityAlertsToday?.total === 0 ? (language === 'ar' ? 'السيرفر آمن تماماً' : 'All clear · no incidents') : `${t.critical}: ${Number.isInteger(summary?.securityAlertsToday?.critical) ? summary.securityAlertsToday.critical : 0}`} />
+                  <Metric index={3} icon={ShieldAlert} tone={protection?.antiNuke ? 'green' : 'neutral'} label={language === 'ar' ? 'مكافحة التخريب' : 'Anti-Nuke Defense'} value={protection?.antiNuke ? (language === 'ar' ? 'نشط ومفعّل' : 'Armed & Active') : (language === 'ar' ? 'قيد المراقبة' : 'Monitoring')} detail={language === 'ar' ? 'حماية من الحذف الجماعي والتعديل' : 'Guards mass deletion and dangerous edits'} />
                 </div>
               </section>
 

@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { Shield, Sparkles, X, Users, AlertTriangle, Lock, CheckCircle2 } from 'lucide-react';
+import ArgusMark from './ArgusMark.jsx';
 
 export default function RavenGuideModal({ isOpen, onClose, language = 'en', context = 'overview' }) {
   const isArabic = language === 'ar';
@@ -56,7 +57,7 @@ export default function RavenGuideModal({ isOpen, onClose, language = 'en', cont
             {context === 'overview' && (
               <div className="raven-guide-grid">
                 <div className="raven-guide-card">
-                  <div className="raven-card-icon green"><Shield size={20} /></div>
+                  <div className="raven-card-icon"><Shield size={19} strokeWidth={1.9} aria-hidden="true" /></div>
                   <div>
                     <h4>{isArabic ? 'حالة الحماية (Protection)' : 'Protection Status'}</h4>
                     <p>
@@ -68,7 +69,7 @@ export default function RavenGuideModal({ isOpen, onClose, language = 'en', cont
                 </div>
 
                 <div className="raven-guide-card">
-                  <div className="raven-card-icon amber"><Users size={20} /></div>
+                  <div className="raven-card-icon"><Users size={19} strokeWidth={1.9} aria-hidden="true" /></div>
                   <div>
                     <h4>{isArabic ? 'الأعضاء قيد المتابعة (Tracked)' : 'Tracked Members'}</h4>
                     <p>
@@ -80,7 +81,7 @@ export default function RavenGuideModal({ isOpen, onClose, language = 'en', cont
                 </div>
 
                 <div className="raven-guide-card">
-                  <div className="raven-card-icon red"><AlertTriangle size={20} /></div>
+                  <div className="raven-card-icon"><AlertTriangle size={19} strokeWidth={1.9} aria-hidden="true" /></div>
                   <div>
                     <h4>{isArabic ? 'تنبيهات اليوم (Alerts)' : 'Security Alerts'}</h4>
                     <p>
@@ -92,7 +93,7 @@ export default function RavenGuideModal({ isOpen, onClose, language = 'en', cont
                 </div>
 
                 <div className="raven-guide-card">
-                  <div className="raven-card-icon blue"><Lock size={20} /></div>
+                  <div className="raven-card-icon"><Lock size={19} strokeWidth={1.9} aria-hidden="true" /></div>
                   <div>
                     <h4>{isArabic ? 'زر الإغلاق الطارئ (Lockdown)' : 'Emergency Lockdown'}</h4>
                     <p>
@@ -106,7 +107,7 @@ export default function RavenGuideModal({ isOpen, onClose, language = 'en', cont
             )}
 
             <div className="raven-tip-box">
-              <span className="raven-tip-icon">🦅</span>
+              <span className="raven-tip-icon"><ArgusMark size={18} /></span>
               <div>
                 <strong>{isArabic ? 'نصيحة الحارس أرغوس:' : 'Argus Tip:'}</strong>
                 <p>

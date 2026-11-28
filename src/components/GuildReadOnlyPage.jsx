@@ -1,5 +1,5 @@
 import { cloneElement, isValidElement, useEffect, useId, useRef, useState } from 'react';
-import { Archive, BellRing, Check, CircleAlert, Eye, LogOut, Menu, Pencil, RefreshCw, Settings, Shield, ShieldAlert, Siren, X } from 'lucide-react';
+import { Archive, BellRing, Check, CircleAlert, Eye, FolderTree, HardDrive, Hash, LogOut, Menu, Pencil, Plus, RefreshCw, RotateCcw, Settings, Shield, ShieldAlert, Siren, Trash2, Users, X } from 'lucide-react';
 import AppSidebar from './AppSidebar.jsx';
 import ThemeToggle from './ThemeToggle.jsx';
 import { ContentSkeleton } from './LoadingSkeleton.jsx';
@@ -548,7 +548,18 @@ function BackupsContent({
   const hasMore = result?.hasMore === true && currentPage < 50;
   return (
     <>
-      <div className="backup-toolbar"><div><h2>{t.backupArchive}</h2><p>{t.backupActionsDetail}</p></div><div className="backup-toolbar-actions"><label><span>{t.rowsPerPage}</span><select value={limit} onChange={(event) => setLimit(Number(event.target.value))}>{BACKUP_LIMITS.map((size) => <option key={size} value={size}>{size}</option>)}</select></label>{canCreateBackup && <button type="button" className="refresh-button" onClick={onCreateBackup} disabled={backupAction?.status === 'pending'}><Archive size={15} aria-hidden="true" />{t.createBackup}</button>}</div></div>
+      <div className="backup-toolbar">
+        <div><h2>{t.backupArchive}</h2><p>{t.backupActionsDetail}</p></div>
+        <div className="backup-toolbar-actions">
+          <label><span>{t.rowsPerPage}</span><select value={limit} onChange={(event) => setLimit(Number(event.target.value))}>{BACKUP_LIMITS.map((size) => <option key={size} value={size}>{size}</option>)}</select></label>
+          {canCreateBackup && (
+            <button type="button" className="backup-create-button" onClick={onCreateBackup} disabled={backupAction?.status === 'pending'}>
+              <Plus size={15} aria-hidden="true" />
+              <span>{t.createBackup}</span>
+            </button>
+          )}
+        </div>
+      </div>
       {backupAction && <p className={`backup-action-feedback ${backupAction.status === 'error' ? 'error' : backupAction.status === 'success' ? 'success' : ''}`} role={backupAction.status === 'error' ? 'alert' : 'status'}>{backupAction.message}</p>}
       {restorePreview && <section className="read-info-card panel restore-preview">
         <div className="read-section-heading"><div><h2>{t.restorePreviewTitle}</h2><p>{t.restorePreviewSummary}</p></div><ShieldAlert size={17} aria-hidden="true" /></div>
@@ -571,28 +582,57 @@ function BackupsContent({
       </section>}
       {state === 'ready' && backups.length === 0 && <div className="read-page-empty panel"><Archive size={20} aria-hidden="true" /><h2>{t.noBackups}</h2><p>{t.noBackupsDetail}</p></div>}
       {result && backups.length > 0 && <div className="backup-list">{backups.map((backup) => <article className="backup-card panel" key={backup.id}>
-        <div className="backup-card-heading"><span className="backup-icon"><Archive size={17} aria-hidden="true" /></span><div className="backup-card-title">
-          {isGuildOwner && editingBackupId === backup.id
-            ? <form className="backup-rename-form" onSubmit={(event) => { event.preventDefault(); onRenameBackup(backup.id, backupNameDraft); setEditingBackupId(null); }}>
-                <input aria-label={t.backupNameLabel} value={backupNameDraft} onChange={(event) => setBackupNameDraft(event.target.value.slice(0, 100))} maxLength={100} required autoFocus />
-                <button type="submit" aria-label={t.saveBackupName} title={t.saveBackupName} disabled={backupAction?.status === 'pending' || !backupNameDraft.trim()}><Check size={15} aria-hidden="true" /></button>
-                <button type="button" aria-label={t.cancel} title={t.cancel} disabled={backupAction?.status === 'pending'} onClick={() => setEditingBackupId(null)}><X size={15} aria-hidden="true" /></button>
-              </form>
-            : <div className="backup-card-title-row"><h3>{backup.name || t.unnamedBackup}</h3>{isGuildOwner && <button className="backup-rename-button" type="button" aria-label={t.renameBackup} title={t.renameBackup} disabled={backupAction?.status === 'pending'} onClick={() => { setBackupNameDraft(backup.name || ''); setEditingBackupId(backup.id); }}><Pencil size={13} aria-hidden="true" /><span>{t.renameBackup}</span></button>}</div>}
-          <time dateTime={backup.createdAt}>{formatDashboardTimestamp(backup.createdAt, language, t.timestampInvalid)}</time>
-        </div></div>
-        <dl className="backup-metadata">
-          <div><dt>{t.backupType}</dt><dd>{backup.triggerType || t.notAvailable}</dd></div>
-          <div><dt>{t.createdBy}</dt><dd><code dir="ltr">{backup.createdBy || t.notAvailable}</code></dd></div>
-          <div><dt>{t.schemaVersion}</dt><dd>{Number.isSafeInteger(backup.schemaVersion) ? backup.schemaVersion : t.notAvailable}</dd></div>
-          <div><dt>{t.backupSize}</dt><dd>{formatBytes(backup.sizeBytes, language, t.notAvailable)}</dd></div>
-          <div><dt>{t.backupRoles}</dt><dd>{backup.counts?.roles ?? t.notAvailable}</dd></div>
-          <div><dt>{t.backupCategories}</dt><dd>{backup.counts?.categories ?? t.notAvailable}</dd></div>
-          <div><dt>{t.backupChannels}</dt><dd>{backup.counts?.channels ?? t.notAvailable}</dd></div>
-        </dl>
+        <div className="backup-card-heading">
+          <span className="backup-icon"><Archive size={17} aria-hidden="true" /></span>
+          <div className="backup-card-title">
+            {isGuildOwner && editingBackupId === backup.id
+              ? <form className="backup-rename-form" onSubmit={(event) => { event.preventDefault(); onRenameBackup(backup.id, backupNameDraft); setEditingBackupId(null); }}>
+                  <input aria-label={t.backupNameLabel} value={backupNameDraft} onChange={(event) => setBackupNameDraft(event.target.value.slice(0, 100))} maxLength={100} required autoFocus />
+                  <button type="submit" aria-label={t.saveBackupName} title={t.saveBackupName} disabled={backupAction?.status === 'pending' || !backupNameDraft.trim()}><Check size={15} aria-hidden="true" /></button>
+                  <button type="button" aria-label={t.cancel} title={t.cancel} disabled={backupAction?.status === 'pending'} onClick={() => setEditingBackupId(null)}><X size={15} aria-hidden="true" /></button>
+                </form>
+              : <div className="backup-card-title-row">
+                  <h3>{backup.name || t.unnamedBackup}</h3>
+                  {backup.triggerType && <span className="backup-trigger-pill">{backup.triggerType}</span>}
+                  {isGuildOwner && <button className="backup-rename-button" type="button" aria-label={t.renameBackup} title={t.renameBackup} disabled={backupAction?.status === 'pending'} onClick={() => { setBackupNameDraft(backup.name || ''); setEditingBackupId(backup.id); }}><Pencil size={13} aria-hidden="true" /><span>{t.renameBackup}</span></button>}
+                </div>}
+            <time dateTime={backup.createdAt}>{formatDashboardTimestamp(backup.createdAt, language, t.timestampInvalid)}</time>
+          </div>
+        </div>
+
+        <div className="backup-stats-grid">
+          <div className="backup-stat-cell">
+            <span><Users size={13} aria-hidden="true" />{t.backupRoles}</span>
+            <strong>{backup.counts?.roles ?? t.notAvailable}</strong>
+          </div>
+          <div className="backup-stat-cell">
+            <span><FolderTree size={13} aria-hidden="true" />{t.backupCategories}</span>
+            <strong>{backup.counts?.categories ?? t.notAvailable}</strong>
+          </div>
+          <div className="backup-stat-cell">
+            <span><Hash size={13} aria-hidden="true" />{t.backupChannels}</span>
+            <strong>{backup.counts?.channels ?? t.notAvailable}</strong>
+          </div>
+          <div className="backup-stat-cell">
+            <span><HardDrive size={13} aria-hidden="true" />{t.backupSize}</span>
+            <strong>{formatBytes(backup.sizeBytes, language, t.notAvailable)}</strong>
+          </div>
+        </div>
+
+        <div className="backup-tech-meta">
+          <span>{t.schemaVersion}: <strong>v{Number.isSafeInteger(backup.schemaVersion) ? backup.schemaVersion : t.notAvailable}</strong></span>
+          <span>{t.createdBy}: <code dir="ltr">{backup.createdBy || t.notAvailable}</code></span>
+        </div>
+
         {isGuildOwner && <div className="backup-card-actions">
-          <button type="button" disabled={backupAction?.status === 'pending'} onClick={() => onPreviewRestore(backup.id)}>{t.previewRestore}</button>
-          <button type="button" className="tracking-action-danger" disabled={backupAction?.status === 'pending'} onClick={() => onDeleteBackup(backup.id)}>{t.deleteBackup}</button>
+          <button type="button" className="backup-restore-btn" disabled={backupAction?.status === 'pending'} onClick={() => onPreviewRestore(backup.id)}>
+            <RotateCcw size={14} aria-hidden="true" />
+            <span>{t.previewRestore}</span>
+          </button>
+          <button type="button" className="tracking-action-danger backup-delete-btn" disabled={backupAction?.status === 'pending'} onClick={() => onDeleteBackup(backup.id)}>
+            <Trash2 size={14} aria-hidden="true" />
+            <span>{t.deleteBackup}</span>
+          </button>
         </div>}
       </article>)}</div>}
       {result && (currentPage > 1 || hasMore) && <nav className="tracking-pagination" aria-label={t.backupsPagination}><button className="tracking-reset-button" type="button" disabled={currentPage <= 1 || state === 'loading-page'} onClick={() => onPageChange(Math.max(1, currentPage - 1))}>{t.previousPage}</button><span>{t.pageOf(currentPage)}</span><button className="tracking-reset-button" type="button" disabled={!hasMore || state === 'loading-page'} onClick={() => onPageChange(Math.min(50, currentPage + 1))}>{t.nextPage}</button></nav>}

@@ -1,8 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
-import { Activity, AlertTriangle, Archive, Check, CircleAlert, Gauge, HelpCircle, Link2, LogOut, Menu, Shield, ShieldAlert, Sparkles, Users } from 'lucide-react';
+import { Activity, AlertTriangle, Archive, Check, CircleAlert, Gauge, HelpCircle, Link2, LogOut, Menu, Shield, ShieldAlert, Users } from 'lucide-react';
 import AppSidebar from './AppSidebar.jsx';
 import ThemeToggle from './ThemeToggle.jsx';
-import RavenGuideModal from './RavenGuideModal.jsx';
 import { ContentSkeleton } from './LoadingSkeleton.jsx';
 import { getGuildOverview } from '../lib/api.js';
 import { formatDashboardTimestamp } from '../lib/formatters.js';
@@ -124,7 +123,6 @@ export default function GuildOverviewPage({ t, language, guild, user, siteAdmin,
   const [overviewState, setOverviewState] = useState('loading');
   const [refreshToken, setRefreshToken] = useState(0);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [ravenGuideOpen, setRavenGuideOpen] = useState(false);
   const handledExpiry = useRef(false);
   const lastData = useRef({ overview: null });
   lastData.current = { overview };
@@ -199,15 +197,6 @@ export default function GuildOverviewPage({ t, language, guild, user, siteAdmin,
           <div className="page-heading">
             <div><div className="eyebrow"><span className="eyebrow-line" />ARGUS COMMAND CENTER</div><h1>{t.securityOverview}</h1><p>{guild.name} · {t.liveSubtitle}</p></div>
             <div className="heading-actions">
-              <button
-                type="button"
-                className="raven-guide-trigger"
-                onClick={() => setRavenGuideOpen(true)}
-                aria-label={language === 'ar' ? 'دليل الحارس أرغوس' : 'Ask Argus Guide'}
-              >
-                <Sparkles size={15} />
-                <span>{language === 'ar' ? 'دليل أرغوس' : 'Ask Argus Guide'}</span>
-              </button>
               <span className={`connection-badge ${botStatus === 'online' ? 'connected' : botStatus === 'offline' ? 'unavailable' : 'checking'}`}>
                 <span className={`status-indicator ${botStatus || 'muted'}`} />
                 {botStatusText(botStatus, t)}
@@ -269,7 +258,6 @@ export default function GuildOverviewPage({ t, language, guild, user, siteAdmin,
 
 
           <footer className="page-footer"><span><Shield size={14} aria-hidden="true" />{t.liveSubtitle}</span><span>ARGUS SECURITY · {new Date().getUTCFullYear()}</span></footer>
-          <RavenGuideModal isOpen={ravenGuideOpen} onClose={() => setRavenGuideOpen(false)} language={language} context="overview" />
         </main>
       </div>
     </div>

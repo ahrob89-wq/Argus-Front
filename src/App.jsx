@@ -5,6 +5,7 @@ import { resolveRoute } from './lib/routes.js';
 import { translations } from './i18n.js';
 import { ContentSkeleton, FullPageSkeleton } from './components/LoadingSkeleton.jsx';
 import RavenToast, { showRavenToast } from './components/RavenToast.jsx';
+import ArgusChatbot from './components/ArgusChatbot.jsx';
 
 const LandingPage = lazy(() => import('./components/LandingPage.jsx'));
 const PublicInfoPage = lazy(() => import('./components/PublicInfoPage.jsx'));
@@ -350,6 +351,7 @@ export default function App() {
     <>
       <Suspense fallback={<PageLoading />}><DashboardApp /></Suspense>
       <RavenToast />
+      <ArgusChatbot />
     </>
   );
 }

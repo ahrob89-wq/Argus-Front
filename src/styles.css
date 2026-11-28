@@ -3668,7 +3668,7 @@ html[dir="rtl"] .settings-switch input:checked + .settings-switch-track .setting
 .raven-toast-stack {
   position: fixed;
   right: 22px;
-  bottom: 24px;
+  bottom: 92px;
   z-index: 90;
   display: grid;
   justify-items: end;
@@ -3880,4 +3880,269 @@ html.theme-curtain-transition::view-transition-group(theme-curtain-beam) {
   .theme-curtain-beam {
     animation: none;
   }
+}
+
+/* Floating Argus Chatbot */
+.argus-chatbot-root {
+  position: fixed;
+  inset-inline-end: 24px;
+  bottom: 24px;
+  z-index: 86;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+}
+.argus-chatbot-fab {
+  position: relative;
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: radial-gradient(circle at 35% 30%, #f43f5e, var(--gold) 74%);
+  border: 2px solid light-dark(rgba(255, 255, 255, .85), rgba(232, 180, 184, .5));
+  border-radius: 50%;
+  box-shadow: 0 0 0 5px var(--gold-soft), 0 12px 28px rgba(225, 29, 72, .42);
+  cursor: pointer;
+  transition: transform .2s cubic-bezier(.22, 1, .36, 1), box-shadow .2s ease;
+}
+.argus-chatbot-fab:hover {
+  transform: translateY(-3px) scale(1.04);
+  box-shadow: 0 0 0 7px var(--gold-soft), 0 16px 34px rgba(225, 29, 72, .52);
+}
+.argus-chatbot-fab.is-open {
+  background: var(--panel);
+  color: var(--rose-hi);
+  border-color: var(--rose);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, .35);
+}
+.argus-chatbot-fab-badge {
+  position: absolute;
+  inset-inline-end: -2px;
+  top: -2px;
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  color: var(--gold);
+  background: var(--panel);
+  border: 1.5px solid var(--gold);
+  border-radius: 50%;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .3);
+}
+.argus-chatbot-panel {
+  width: min(370px, calc(100vw - 32px));
+  max-height: min(520px, calc(100vh - 110px));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 90% 0%, var(--gold-soft), transparent 50%), light-dark(rgba(255, 255, 255, .98), rgba(16, 17, 24, .97));
+  border: 1px solid light-dark(rgba(190, 18, 60, .28), rgba(225, 29, 72, .34));
+  border-radius: 18px;
+  box-shadow: 0 22px 60px rgba(0, 0, 0, .48), 0 0 32px light-dark(rgba(190, 18, 60, .08), rgba(225, 29, 72, .16));
+  backdrop-filter: blur(12px);
+  animation: chatbotOpen .26s cubic-bezier(.22, 1, .36, 1) both;
+}
+.argus-chatbot-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 13px 15px;
+  border-bottom: 1px solid var(--border);
+  background: light-dark(rgba(244, 246, 250, .7), rgba(22, 23, 31, .7));
+}
+.argus-chatbot-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.argus-chatbot-avatar {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: var(--gold);
+  border-radius: 10px;
+  box-shadow: 0 0 14px var(--gold-soft);
+}
+.argus-chatbot-brand strong {
+  display: block;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 700;
+}
+.argus-chatbot-brand small {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--soft);
+  font-size: 10px;
+}
+.argus-chatbot-brand small i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 8px rgba(74, 222, 128, .65);
+}
+.argus-chatbot-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.argus-chatbot-header-actions button {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  color: var(--soft);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: color .15s ease, background .15s ease, border-color .15s ease;
+}
+.argus-chatbot-header-actions button:hover {
+  color: var(--rose-hi);
+  background: var(--rose-soft);
+  border-color: light-dark(rgba(159, 90, 82, .25), rgba(197, 139, 125, .25));
+}
+.argus-chatbot-body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding: 14px;
+  min-height: 190px;
+}
+.argus-chat-msg {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  max-width: 88%;
+}
+.argus-chat-msg.is-user {
+  justify-self: end;
+}
+.argus-chat-msg-avatar {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  display: grid;
+  place-items: center;
+  color: var(--gold);
+  background: var(--gold-soft);
+  border: 1px solid light-dark(rgba(190, 18, 60, .25), rgba(225, 29, 72, .3));
+  border-radius: 8px;
+}
+.argus-chat-msg p {
+  margin: 0;
+  padding: 9px 12px;
+  font-size: 12px;
+  line-height: 1.55;
+  border-radius: 13px;
+}
+.argus-chat-msg.is-bot p {
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-end-start-radius: 4px;
+}
+.argus-chat-msg.is-user p {
+  color: #fff;
+  background: var(--gold);
+  border-end-end-radius: 4px;
+  box-shadow: 0 4px 14px var(--gold-soft);
+}
+.argus-chatbot-quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 14px 10px;
+  border-top: 1px solid var(--border);
+}
+.argus-chatbot-quick button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  color: var(--rose-hi);
+  background: var(--rose-soft);
+  border: 1px solid light-dark(rgba(159, 90, 82, .24), rgba(197, 139, 125, .24));
+  border-radius: 999px;
+  font: inherit;
+  font-size: 10px;
+  font-weight: 560;
+  cursor: pointer;
+  transition: background .15s ease, color .15s ease, border-color .15s ease;
+}
+.argus-chatbot-quick button:hover {
+  color: #fff;
+  background: var(--gold);
+  border-color: var(--gold);
+}
+.argus-chatbot-input {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+.argus-chatbot-input input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 36px;
+  padding: 0 11px;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  font: inherit;
+  font-size: 12px;
+  outline: none;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+.argus-chatbot-input input:focus {
+  border-color: var(--rose);
+  box-shadow: 0 0 0 3px var(--gold-soft);
+}
+.argus-chatbot-input button {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: var(--gold);
+  border: 0;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: filter .15s ease, transform .15s ease;
+}
+.argus-chatbot-input button:hover:not(:disabled) {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+.argus-chatbot-input button:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+@keyframes chatbotOpen {
+  from { opacity: 0; transform: translateY(12px) scale(.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@media (max-width: 560px) {
+  .argus-chatbot-root { inset-inline-end: 14px; bottom: 14px; }
+  .raven-toast-stack { right: 14px; bottom: 78px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .argus-chatbot-panel { animation: none; }
+  .argus-chatbot-fab { transition: none; }
 }

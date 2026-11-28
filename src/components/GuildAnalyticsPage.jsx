@@ -759,18 +759,21 @@ export default function GuildAnalyticsPage({
                   </section>
                   <section className="analytics-dialog-signals">
                     <div className="analytics-dialog-section-heading"><h3>{copy.dialogSignals}</h3><span>{copy.events}</span></div>
-                    {severityData.map((entry) => (
-                      <button
-                        type="button"
-                        key={entry.name}
-                        className={`analytics-dialog-signal signal-${entry.name}${severityFilter === entry.name ? ' is-selected' : ''}`}
-                        aria-pressed={severityFilter === entry.name}
-                        onClick={() => selectSeverity(entry.name)}
-                      >
-                        <span className="analytics-signal-label"><i /><span>{severityLabels[entry.name]}</span><strong>{formatNumber(entry.value, language)}</strong></span>
-                        <i className="analytics-signal-track"><b style={{ width: `${totals?.total ? (entry.value / totals.total) * 100 : 0}%` }} /></i>
-                      </button>
-                    ))}
+                    {severityData.map((entry) => {
+                      const share = totals?.total ? Math.round((entry.value / totals.total) * 100) : 0;
+                      return (
+                        <button
+                          type="button"
+                          key={entry.name}
+                          className={`analytics-dialog-signal signal-${entry.name}${severityFilter === entry.name ? ' is-selected' : ''}`}
+                          aria-pressed={severityFilter === entry.name}
+                          onClick={() => selectSeverity(entry.name)}
+                        >
+                          <span className="analytics-signal-label"><i /><span>{severityLabels[entry.name]}</span><small className="analytics-signal-pct">{share}%</small><strong>{formatNumber(entry.value, language)}</strong></span>
+                          <i className="analytics-signal-track"><b style={{ width: `${totals?.total ? (entry.value / totals.total) * 100 : 0}%` }} /></i>
+                        </button>
+                      );
+                    })}
                   </section>
                   <section className="analytics-dialog-recent">
                     <div className="analytics-dialog-section-heading"><h3>{copy.dialogRecent}</h3><span>{formatNumber(filteredEvents.length, language)}</span></div>
@@ -797,8 +800,9 @@ export default function GuildAnalyticsPage({
                   <div className="analytics-timeline-chart" role="img" aria-label={copy.chartDescription}>
                     {days.map((day, index) => {
                       const segmentHeight = (value) => `${day.total ? (value / day.total) * 100 : 0}%`;
+                      const isPeak = day.total > 0 && highestDay?.date === day.date;
                       return (
-                        <div className="analytics-timeline-day" key={day.date} style={{ '--bar-delay': `${index * 55}ms` }} title={`${formatDashboardChartDate(day.date, language)}: ${formatNumber(day.total, language)} ${copy.events}`}>
+                        <div className={`analytics-timeline-day${isPeak ? ' is-peak' : ''}`} key={day.date} style={{ '--bar-delay': `${index * 55}ms` }} title={`${formatDashboardChartDate(day.date, language)}: ${formatNumber(day.total, language)} ${copy.events}`}>
                           <strong>{formatNumber(day.total, language)}</strong>
                           <div className="analytics-timeline-bar" style={{ '--bar-height': `${(day.total / timelineMax) * 100}%` }}>
                             <i className="signal-info" style={{ height: segmentHeight(day.info) }} />
@@ -814,7 +818,17 @@ export default function GuildAnalyticsPage({
               )}
               <div className="analytics-dialog-footer">
                 <span><i className="analytics-dialog-footer-dot" />{botStatus === 'online' ? copy.dialogOnline : botStatus === 'offline' ? copy.dialogOffline : copy.botUnknown}</span>
-                {severityFilter && <button type="button" className="analytics-clear-filter" onClick={() => setSeverityFilter(null)}>{copy.allSignals}</button>}
+                <div className="analytics-dialog-footer-actions">
+                  {severityFilter && <button type="button" className="analytics-clear-filter" onClick={() => setSeverityFilter(null)}>{copy.allSignals}</button>}
+                  <button
+                    type="button"
+                    className="analytics-open-link"
+                    onClick={() => { setActivityExpanded(false); onNavigate(`/guilds/${guild.id}/events`); }}
+                  >
+                    {copy.viewEvents}
+                    <ArrowUpRight size={13} aria-hidden="true" />
+                  </button>
+                </div>
               </div>
             </dialog>
           )}

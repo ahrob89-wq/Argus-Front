@@ -3667,7 +3667,7 @@ html[dir="rtl"] .settings-switch input:checked + .settings-switch-track .setting
 /* Raven Cloud Toast Notifications */
 .raven-toast-stack {
   position: fixed;
-  right: 22px;
+  inset-inline-end: 22px;
   bottom: 92px;
   z-index: 90;
   display: grid;
@@ -3681,6 +3681,9 @@ html[dir="rtl"] .settings-switch input:checked + .settings-switch-track .setting
   gap: 12px;
   pointer-events: auto;
   animation: ravenToastIn .36s cubic-bezier(.22, 1, .36, 1) both;
+}
+:root[dir="rtl"] .raven-toast-item {
+  animation-name: ravenToastInRtl;
 }
 .raven-cloud-wrap {
   position: relative;
@@ -3700,7 +3703,10 @@ html[dir="rtl"] .settings-switch input:checked + .settings-switch-track .setting
   color: var(--text);
   background: radial-gradient(circle at 20% 20%, var(--rose-soft), transparent 65%), light-dark(rgba(255, 255, 255, .97), rgba(20, 20, 28, .96));
   border: 1px solid light-dark(rgba(159, 90, 82, .35), rgba(197, 139, 125, .36));
-  border-radius: 22px 22px 6px 22px;
+  border-start-start-radius: 22px;
+  border-start-end-radius: 22px;
+  border-end-start-radius: 22px;
+  border-end-end-radius: 6px;
   box-shadow: 0 14px 36px rgba(0, 0, 0, .36), 0 0 22px light-dark(rgba(190, 18, 60, .08), rgba(225, 29, 72, .16));
   backdrop-filter: blur(10px);
 }
@@ -3764,6 +3770,9 @@ html[dir="rtl"] .settings-switch input:checked + .settings-switch-track .setting
   transform-origin: left center;
   animation: ravenToastProgress var(--toast-duration, 4000ms) linear forwards;
 }
+:root[dir="rtl"] .raven-cloud-progress {
+  transform-origin: right center;
+}
 .raven-toast-item.tone-success .raven-cloud-progress {
   background: linear-gradient(90deg, var(--green), var(--rose-hi));
 }
@@ -3778,13 +3787,13 @@ html[dir="rtl"] .settings-switch input:checked + .settings-switch-track .setting
   box-shadow: 0 4px 12px rgba(0, 0, 0, .25);
 }
 .raven-cloud-puff-lg {
-  right: -10px;
+  inset-inline-end: -10px;
   bottom: 7px;
   width: 12px;
   height: 12px;
 }
 .raven-cloud-puff-sm {
-  right: -18px;
+  inset-inline-end: -18px;
   bottom: 1px;
   width: 7px;
   height: 7px;
@@ -3807,6 +3816,10 @@ html[dir="rtl"] .settings-switch input:checked + .settings-switch-track .setting
 }
 @keyframes ravenToastIn {
   from { opacity: 0; transform: translateX(28px) scale(.92); }
+  to { opacity: 1; transform: translateX(0) scale(1); }
+}
+@keyframes ravenToastInRtl {
+  from { opacity: 0; transform: translateX(-28px) scale(.92); }
   to { opacity: 1; transform: translateX(0) scale(1); }
 }
 @keyframes ravenBirdBob {
@@ -3905,7 +3918,26 @@ html.theme-curtain-transition::view-transition-group(theme-curtain-beam) {
   border-radius: 50%;
   box-shadow: 0 0 0 5px var(--gold-soft), 0 12px 28px rgba(225, 29, 72, .42);
   cursor: pointer;
-  transition: transform .2s cubic-bezier(.22, 1, .36, 1), box-shadow .2s ease;
+  transition: transform .24s cubic-bezier(.22, 1, .36, 1), box-shadow .24s ease, background .24s ease, border-color .24s ease, color .24s ease;
+}
+.argus-fab-icon {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  transition: opacity .24s ease, transform .28s cubic-bezier(.22, 1, .36, 1);
+}
+.argus-fab-icon.is-close {
+  opacity: 0;
+  transform: rotate(-90deg) scale(.6);
+}
+.argus-chatbot-fab.is-open .argus-fab-icon.is-raven {
+  opacity: 0;
+  transform: rotate(90deg) scale(.6);
+}
+.argus-chatbot-fab.is-open .argus-fab-icon.is-close {
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
 }
 .argus-chatbot-fab:hover {
   transform: translateY(-3px) scale(1.04);
@@ -3942,7 +3974,23 @@ html.theme-curtain-transition::view-transition-group(theme-curtain-beam) {
   border-radius: 18px;
   box-shadow: 0 22px 60px rgba(0, 0, 0, .48), 0 0 32px light-dark(rgba(190, 18, 60, .08), rgba(225, 29, 72, .16));
   backdrop-filter: blur(12px);
-  animation: chatbotOpen .26s cubic-bezier(.22, 1, .36, 1) both;
+  transform-origin: right bottom;
+  transition: opacity .28s cubic-bezier(.22, 1, .36, 1), transform .32s cubic-bezier(.22, 1, .36, 1), visibility .32s ease;
+}
+:root[dir="rtl"] .argus-chatbot-panel {
+  transform-origin: left bottom;
+}
+.argus-chatbot-panel.is-closed {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(18px) scale(.88);
+}
+.argus-chatbot-panel.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
 }
 .argus-chatbot-header {
   display: flex;
@@ -4140,7 +4188,7 @@ html.theme-curtain-transition::view-transition-group(theme-curtain-beam) {
 }
 @media (max-width: 560px) {
   .argus-chatbot-root { inset-inline-end: 14px; bottom: 14px; }
-  .raven-toast-stack { right: 14px; bottom: 78px; }
+  .raven-toast-stack { inset-inline-end: 14px; bottom: 78px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .argus-chatbot-panel { animation: none; }

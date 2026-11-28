@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Check, Clock3, Copy, Filter, LogOut, Menu, RefreshCw, Shield, Users } from 'lucide-react';
 import AppSidebar from './AppSidebar.jsx';
 import ThemeToggle from './ThemeToggle.jsx';
+import { showRavenToast } from './RavenToast.jsx';
 import { ContentSkeleton } from './LoadingSkeleton.jsx';
 import { getGuildTracking, postGuildAction } from '../lib/api.js';
 import { formatDashboardTimestamp } from '../lib/formatters.js';
@@ -124,6 +125,7 @@ export default function GuildTrackingPage({ t, language, guild, user, siteAdmin,
     try {
       await navigator.clipboard.writeText(value);
       setCopiedId(value);
+      showRavenToast(language === 'ar' ? 'تم نسخ المعرّف.' : 'Copied to clipboard.', 'success', 2400);
       window.setTimeout(() => setCopiedId(''), 2000);
     } catch {}
   };
@@ -204,6 +206,7 @@ export default function GuildTrackingPage({ t, language, guild, user, siteAdmin,
         ? `${t.actionSucceeded} ${response.dmSent ? t.jailDmSent : t.jailDmFailed}`
         : t.actionSucceeded;
       setActionState({ userId: targetId, status: 'success', success: true, message });
+      showRavenToast(message, 'success');
       refresh();
     } catch (error) {
       if (['AUTHENTICATION_REQUIRED', 'SESSION_EXPIRED'].includes(error.message) && !handledExpiry.current) {
@@ -211,12 +214,14 @@ export default function GuildTrackingPage({ t, language, guild, user, siteAdmin,
         onSessionExpired();
         return;
       }
+      const failMessage = t.actionFailed(error.message);
       setActionState({
         userId: targetId,
         status: 'error',
         success: false,
-        message: t.actionFailed(error.message)
+        message: failMessage
       });
+      showRavenToast(failMessage, 'error', 5000);
       refresh();
     }
   };

@@ -3,6 +3,7 @@ import { checkGuildAccess, getAuthSession, getGuilds, logoutFromDashboard } from
 import { resolveRoute } from './lib/routes.js';
 import { translations } from './i18n.js';
 import { ContentSkeleton, FullPageSkeleton } from './components/LoadingSkeleton.jsx';
+import RavenToast, { showRavenToast } from './components/RavenToast.jsx';
 
 const LandingPage = lazy(() => import('./components/LandingPage.jsx'));
 const PublicInfoPage = lazy(() => import('./components/PublicInfoPage.jsx'));
@@ -52,6 +53,7 @@ function DashboardApp() {
   const [guildListReload, setGuildListReload] = useState(0);
   const [guildAccessReload, setGuildAccessReload] = useState(0);
   const authBootstrapStarted = useRef(false);
+  const lastAnnouncedGuildRef = useRef(null);
   const route = resolveRoute(pathname);
   const isGuildRoute = route.name === 'guild' || route.name === 'guild-page';
   const currentUserId = auth.user?.id || null;
@@ -69,6 +71,11 @@ function DashboardApp() {
     window.setTimeout(() => {
       document.documentElement.classList.remove('lang-transition');
     }, 360);
+    showRavenToast(
+      safeLanguage === 'ar' ? 'تم التبديل إلى اللغة العربية.' : 'Switched to English.',
+      'info',
+      2500
+    );
   }, [language]);
 
   const navigate = useCallback((path, { replace = false } = {}) => {
@@ -92,6 +99,44 @@ function DashboardApp() {
     document.documentElement.lang = language;
     document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr';
   }, [language]);
+
+  useEffect(() => {
+    if (auth.status !== 'authenticated' || !auth.user) return undefined;
+    try {
+      if (sessionStorage.getItem('argus-raven-welcomed') === auth.user.id) return undefined;
+      sessionStorage.setItem('argus-raven-welcomed', auth.user.id);
+    } catch {
+      // Proceed for this mount if sessionStorage is unavailable.
+    }
+    const displayName = auth.user.globalName || auth.user.username || 'Guardian';
+    const timer = window.setTimeout(() => {
+      showRavenToast(
+        language === 'ar'
+          ? `أهلاً بك يا ${displayName} — الحارس أرغوس في خدمتك.`
+          : `Welcome back, ${displayName} — Argus is watching over your server.`,
+        'info',
+        4500
+      );
+    }, 650);
+    return () => window.clearTimeout(timer);
+  }, [auth.status, auth.user, language]);
+
+  useEffect(() => {
+    if (!isGuildRoute || guildAccess.status !== 'authorized' || !guildAccess.guild?.id) return;
+    if (lastAnnouncedGuildRef.current === null) {
+      lastAnnouncedGuildRef.current = guildAccess.guild.id;
+      return;
+    }
+    if (lastAnnouncedGuildRef.current === guildAccess.guild.id) return;
+    lastAnnouncedGuildRef.current = guildAccess.guild.id;
+    showRavenToast(
+      language === 'ar'
+        ? `تم فتح لوحة ${guildAccess.guild.name}.`
+        : `Now monitoring ${guildAccess.guild.name}.`,
+      'info',
+      3000
+    );
+  }, [guildAccess.guild, guildAccess.status, isGuildRoute, language]);
 
   useEffect(() => {
     const syncPathname = () => setPathname(window.location.pathname);
@@ -277,5 +322,10 @@ function DashboardApp() {
 }
 
 export default function App() {
-  return <Suspense fallback={<PageLoading />}><DashboardApp /></Suspense>;
+  return (
+    <>
+      <Suspense fallback={<PageLoading />}><DashboardApp /></Suspense>
+      <RavenToast />
+    </>
+  );
 }

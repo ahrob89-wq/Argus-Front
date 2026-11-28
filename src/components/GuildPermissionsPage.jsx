@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AlertCircle, Check, LockKeyhole, LogOut, Menu, Plus, RefreshCw, RotateCcw, Save, Search, Shield, Sparkles, Trash2, Users, UserRound, X } from 'lucide-react';
 import AppSidebar from './AppSidebar.jsx';
 import ThemeToggle from './ThemeToggle.jsx';
+import { showRavenToast } from './RavenToast.jsx';
 import { getGuildAccessPolicy, getGuildMembers, postGuildAction } from '../lib/api.js';
 import './GuildPermissionsPage.css';
 
@@ -383,14 +384,17 @@ export default function GuildPermissionsPage({
       savedPolicyRef.current = { enabled: policy.enabled, entries: policy.entries };
       setDirty(false);
       setSaveState('saved');
+      showRavenToast(copy.saved, 'success');
     } catch (error) {
       if (['AUTHENTICATION_REQUIRED', 'SESSION_EXPIRED'].includes(error.message) && !handledExpiry.current) {
         handledExpiry.current = true;
         onSessionExpired();
         return;
       }
-      setErrorCode(error.message || 'ACCESS_POLICY_SAVE_FAILED');
+      const code = error.message || 'ACCESS_POLICY_SAVE_FAILED';
+      setErrorCode(code);
       setSaveState('error');
+      showRavenToast(copy.saveFailed(code), 'error');
     } finally {
       setSaving(false);
     }

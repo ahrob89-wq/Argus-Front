@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Bot, CalendarDays, Check, ChevronLeft, ChevronRight, Clock3, Copy, Filter, LogOut, Menu, RefreshCw, Search, ShieldAlert, UserRound, UsersRound, X } from 'lucide-react';
 import AppSidebar from './AppSidebar.jsx';
 import ThemeToggle from './ThemeToggle.jsx';
+import { showRavenToast } from './RavenToast.jsx';
 import { ContentSkeleton } from './LoadingSkeleton.jsx';
 import { getGuildMembers, postGuildAction } from '../lib/api.js';
 
@@ -251,9 +252,11 @@ export default function GuildMembersPage({ t, language, guild, user, siteAdmin, 
       await navigator.clipboard.writeText(value);
       setCopiedId(value);
       setCopyFailed(false);
+      showRavenToast(copy.copied, 'success', 2400);
       window.setTimeout(() => setCopiedId(''), 2200);
     } catch {
       setCopyFailed(true);
+      showRavenToast(copy.copyFailed, 'error');
     }
   };
 
@@ -275,6 +278,7 @@ export default function GuildMembersPage({ t, language, guild, user, siteAdmin, 
         ...(action === 'timeout' ? { durationHours } : {})
       });
       setActionState({ memberId: member.id, status: 'success' });
+      showRavenToast(copy.actionDone, 'success');
       setSelectedAction(null);
       setReason('');
       setPageCursors([null]);
@@ -285,10 +289,12 @@ export default function GuildMembersPage({ t, language, guild, user, siteAdmin, 
         onSessionExpired();
         return;
       }
+      const partial = error.message === 'AUDIT_RECONCILIATION_REQUIRED';
+      showRavenToast(partial ? copy.actionPartial : copy.actionFailed(error.message), 'error', 5000);
       setActionState({
         memberId: member.id,
         status: 'error',
-        error: { code: error.message, partial: error.message === 'AUDIT_RECONCILIATION_REQUIRED' }
+        error: { code: error.message, partial }
       });
     }
   };

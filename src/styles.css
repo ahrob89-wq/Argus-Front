@@ -3824,3 +3824,60 @@ html[dir="rtl"] .settings-switch input:checked + .settings-switch-track .setting
 @media (prefers-reduced-motion: reduce) {
   .raven-toast-item, .raven-toast-bird { animation: none; }
 }
+
+/* Top-to-Bottom Theme Curtain Transition (1.5s) */
+html.theme-curtain-transition::view-transition-old(root),
+html.theme-curtain-transition::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html.theme-curtain-transition::view-transition-old(root) {
+  z-index: 1;
+}
+html.theme-curtain-transition::view-transition-new(root) {
+  z-index: 2;
+  animation: themeCurtainDrop 1.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+html.theme-curtain-transition::view-transition-group(theme-curtain-beam) {
+  z-index: 10;
+  animation: none;
+}
+.theme-curtain-beam {
+  view-transition-name: theme-curtain-beam;
+  position: fixed;
+  inset-inline: 0;
+  top: 0;
+  height: 3px;
+  z-index: 9999;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent 0%, var(--rose) 20%, var(--gold) 50%, var(--rose-hi) 80%, transparent 100%);
+  box-shadow: 0 0 18px rgba(225, 29, 72, .75), 0 4px 28px rgba(197, 139, 125, .45);
+  animation: themeCurtainBeam 1.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes themeCurtainDrop {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0% 0);
+  }
+}
+@keyframes themeCurtainBeam {
+  0% {
+    opacity: 0.95;
+    transform: translateY(-2px);
+  }
+  90% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(100vh);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html.theme-curtain-transition::view-transition-new(root),
+  .theme-curtain-beam {
+    animation: none;
+  }
+}

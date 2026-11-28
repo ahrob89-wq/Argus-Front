@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Bot, CalendarDays, ChevronLeft, ChevronRight, Clock3, Copy, Filter, LogOut, Menu, RefreshCw, Search, ShieldAlert, UserRound, UsersRound, X } from 'lucide-react';
+import { Bot, CalendarDays, Check, ChevronLeft, ChevronRight, Clock3, Copy, Filter, LogOut, Menu, RefreshCw, Search, ShieldAlert, UserRound, UsersRound, X } from 'lucide-react';
 import AppSidebar from './AppSidebar.jsx';
 import ThemeToggle from './ThemeToggle.jsx';
 import { ContentSkeleton } from './LoadingSkeleton.jsx';
@@ -102,25 +102,29 @@ function MemberCard({ member, index = 0, actorId, capabilities, copy, language, 
           <div className="members-meta-row">
             <span className="members-username">@{member.username}</span>
             <button className={`members-id-copy${copiedId === member.id ? ' is-copied' : ''}`} type="button" onClick={() => onCopy(member.id)} title={`${copy.copyId}: ${member.id}`}>
-              <code dir="ltr">{member.id}</code><Copy size={11} aria-hidden="true" /><span className="sr-only">{copy.copyId}</span>
+              <code dir="ltr">{member.id}</code>{copiedId === member.id ? <Check size={11} aria-hidden="true" /> : <Copy size={11} aria-hidden="true" />}<span className="sr-only">{copy.copyId}</span>
             </button>
           </div>
-        </div>
-        <div className="members-joined">
-          <span><CalendarDays size={13} aria-hidden="true" />{copy.joined}</span>
-          <time dateTime={member.joinedAt || undefined}>{displayDate(member.joinedAt, language, copy.joinedUnknown)}</time>
         </div>
         {!member.owner && member.id !== actorId && ((capabilities.moderate && (timedOut || !member.bot)) || capabilities.kick) && (
           <div className="members-actions">
             {capabilities.moderate && (timedOut || !member.bot) && <button type="button" className="members-action-button timeout" onClick={() => onSelectAction(member, timedOut ? 'release' : 'timeout')} disabled={busy}>
-              {timedOut ? <X size={14} aria-hidden="true" /> : <Clock3 size={14} aria-hidden="true" />}
+              {timedOut ? <X size={13} aria-hidden="true" /> : <Clock3 size={13} aria-hidden="true" />}
               {timedOut ? copy.release : copy.timeout}
             </button>}
             {capabilities.kick && <button type="button" className="members-action-button kick" onClick={() => onSelectAction(member, 'kick')} disabled={busy}>
-              <UserRound size={14} aria-hidden="true" />{copy.kick}
+              <UserRound size={13} aria-hidden="true" />{copy.kick}
             </button>}
           </div>
         )}
+      </div>
+
+      <div className="members-meta-strip">
+        <span className="members-joined">
+          <CalendarDays size={12} aria-hidden="true" />
+          <span>{copy.joined}:</span>
+          <time dateTime={member.joinedAt || undefined}>{displayDate(member.joinedAt, language, copy.joinedUnknown)}</time>
+        </span>
       </div>
 
       <div className="members-roles">

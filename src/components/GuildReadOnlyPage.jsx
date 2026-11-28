@@ -41,7 +41,7 @@ function createSettingsDraft(settings = {}) {
     antinuke: {
       enabled: antiNuke.enabled !== false,
       mode: antiNuke.mode === 'monitor' ? 'monitor' : 'enforce',
-      unauthorizedBotAction: antiNuke.unauthorizedBotAction === 'kick' ? 'kick' : 'quarantine',
+      unauthorizedBotAction: 'quarantine',
       botScreeningMode: ['off', 'untrusted', 'all'].includes(antiNuke.botScreeningMode) ? antiNuke.botScreeningMode : 'untrusted',
       quarantineRoleId: antiNuke.quarantineRoleId || '',
       quarantineTimeoutHours: antiNuke.quarantineTimeoutHours ?? 24,
@@ -69,11 +69,18 @@ function SettingInfoButton({ label, description, t }) {
       </button>
       <dialog ref={dialogRef} className="settings-info-dialog" aria-labelledby={titleId}
         onClick={(event) => { if (event.target === dialogRef.current) dialogRef.current.close(); }}>
-        <section className="settings-info-card">
+        <section className="settings-info-card raven-setting-dialog">
           <button className="settings-info-close" type="button" aria-label={t.settingsInfoClose} onClick={() => dialogRef.current?.close()}><X size={17} aria-hidden="true" /></button>
-          <span className="settings-info-icon"><CircleAlert size={20} aria-hidden="true" /></span>
-          <h2 id={titleId}>{label}</h2>
-          <p>{description}</p>
+          <div className="raven-dialog-lead">
+            <div className="raven-dialog-avatar">
+              <img src="/argus-raven.jpg" alt="Argus" />
+            </div>
+            <div>
+              <span className="raven-dialog-badge">{document.documentElement.lang === 'ar' ? 'دليل الحارس أرغوس' : 'Argus Guide'}</span>
+              <h2 id={titleId}>{label}</h2>
+            </div>
+          </div>
+          <p className="raven-dialog-desc">{description}</p>
         </section>
       </dialog>
     </>
@@ -330,9 +337,7 @@ function SettingsContent({
               </select>
             </SettingField>
             <SettingField label={t.unauthorizedBotAction} help={t.settingsHelpUnauthorizedBotAction} t={t}>
-              <select value={draft.antinuke.unauthorizedBotAction} disabled={!canManageSettings || busy} onChange={(event) => updateField('antinuke', 'unauthorizedBotAction', event.target.value)}>
-                <option value="quarantine">{t.quarantine}</option><option value="kick">{t.kick}</option>
-              </select>
+              <input value={t.quarantine} readOnly aria-readonly="true" />
             </SettingField>
             <RoleSetting label={t.quarantineRole} help={t.settingsHelpQuarantineRole} value={draft.antinuke.quarantineRoleId} roles={roleOptions} channelsState={channelsState} disabled={!canManageSettings || busy} t={t} onReload={onReloadChannels}
               onChange={(value) => updateField('antinuke', 'quarantineRoleId', value)} />

@@ -1,7 +1,8 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
-import { Activity, AlertTriangle, Archive, Check, CircleAlert, Gauge, Link2, LogOut, Menu, Shield, ShieldAlert, Users } from 'lucide-react';
+import { Activity, AlertTriangle, Archive, Check, CircleAlert, Gauge, HelpCircle, Link2, LogOut, Menu, Shield, ShieldAlert, Sparkles, Users } from 'lucide-react';
 import AppSidebar from './AppSidebar.jsx';
 import ThemeToggle from './ThemeToggle.jsx';
+import RavenGuideModal from './RavenGuideModal.jsx';
 import { ContentSkeleton } from './LoadingSkeleton.jsx';
 import { getGuildOverview } from '../lib/api.js';
 import { formatDashboardTimestamp } from '../lib/formatters.js';
@@ -116,6 +117,7 @@ export default function GuildOverviewPage({ t, language, guild, user, siteAdmin,
   const [overviewState, setOverviewState] = useState('loading');
   const [refreshToken, setRefreshToken] = useState(0);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [ravenGuideOpen, setRavenGuideOpen] = useState(false);
   const handledExpiry = useRef(false);
   const lastData = useRef({ overview: null });
   lastData.current = { overview };
@@ -190,11 +192,27 @@ export default function GuildOverviewPage({ t, language, guild, user, siteAdmin,
           <div className="page-heading">
             <div><div className="eyebrow"><span className="eyebrow-line" />ARGUS COMMAND CENTER</div><h1>{t.securityOverview}</h1><p>{guild.name} · {t.liveSubtitle}</p></div>
             <div className="heading-actions">
-              <span className={`connection-badge ${botStatus === 'online' ? 'connected' : botStatus === 'offline' ? 'unavailable' : 'checking'}`}><span className={`status-indicator ${botStatus || 'muted'}`} />{t.botStatus}: {botStatusText(botStatus, t)}</span>
+              <button
+                type="button"
+                className="raven-guide-trigger"
+                onClick={() => setRavenGuideOpen(true)}
+                aria-label={language === 'ar' ? 'دليل الحارس أرغوس' : 'Ask Argus Guide'}
+              >
+                <Sparkles size={15} />
+                <span>{language === 'ar' ? 'دليل أرغوس' : 'Ask Argus Guide'}</span>
+              </button>
+              <span className={`connection-badge ${botStatus === 'online' ? 'connected' : botStatus === 'offline' ? 'unavailable' : 'checking'}`}>
+                <span className={`status-indicator ${botStatus || 'muted'}`} />
+                {botStatusText(botStatus, t)}
+              </span>
             </div>
           </div>
 
-          {overview?.generatedAt && <div className="live-data-window"><span>{t.generatedAt}: <time dateTime={overview.generatedAt}>{formatDashboardTimestamp(overview.generatedAt, language, t.timestampInvalid)}</time></span><span>{t.utcWindow}: <time dateTime={overview.dataWindow?.dayStartsAt}>{formatDashboardTimestamp(overview.dataWindow?.dayStartsAt, language, t.timestampInvalid)}</time></span></div>}
+          {overview?.generatedAt && (
+            <div className="live-data-window">
+              <span>{t.generatedAt}: <time dateTime={overview.generatedAt}>{formatDashboardTimestamp(overview.generatedAt, language, t.timestampInvalid)}</time></span>
+            </div>
+          )}
           {overviewState === 'error' && <p className="live-error-state" role="alert">{t.overviewUnavailable}</p>}
           {overviewState === 'stale' && <p className="live-stale-state" role="status">{t.staleData}</p>}
           {overviewState === 'loading' && <ContentSkeleton variant="overview" label={t.loadingOverview} />}
@@ -202,12 +220,12 @@ export default function GuildOverviewPage({ t, language, guild, user, siteAdmin,
           {overview && (
             <>
               <section className="summary-section" aria-labelledby="live-summary-heading">
-                <div className="section-heading"><h2 id="live-summary-heading">{t.summary}</h2><span>{guild.id}</span></div>
+                <div className="section-heading"><h2 id="live-summary-heading">{t.summary}</h2></div>
                 <div className="metrics-grid">
                   <Metric icon={Shield} tone={statusTone(protectionStatus)} label={t.protection} value={statusText(protectionStatus, t)} detail={protection?.maintenanceMode === true ? t.maintenanceDetail : protection?.guildEnabled === false ? t.serverBotDisabledDetail : botStatus === 'offline' ? t.botOffline : botStatus === 'online' ? t.serverEnabledDetail : t.controlUnknownDetail} />
-                  <Metric icon={Users} tone="amber" label={t.activeTracked} value={Number.isInteger(summary?.activeTrackedMembers) ? summary.activeTrackedMembers : '—'} detail={t.activeTrackedDetail} />
-                  <Metric icon={CircleAlert} tone="red" label={t.alerts} value={Number.isInteger(summary?.securityAlertsToday?.total) ? summary.securityAlertsToday.total : '—'} detail={`${t.critical}: ${Number.isInteger(summary?.securityAlertsToday?.critical) ? summary.securityAlertsToday.critical : '—'}`} />
-                  <Metric icon={Activity} tone={botStatusTone(botStatus)} label={t.botStatus} value={botStatusText(botStatus, t)} detail={heartbeatDetail} />
+                  <Metric icon={Users} tone="amber" label={t.activeTracked} value={Number.isInteger(summary?.activeTrackedMembers) ? summary.activeTrackedMembers : '—'} detail={summary?.activeTrackedMembers === 0 ? (language === 'ar' ? 'لا توجد حسابات مشبوهة' : 'No suspicious accounts') : t.activeTrackedDetail} />
+                  <Metric icon={CircleAlert} tone={summary?.securityAlertsToday?.total > 0 ? 'red' : 'green'} label={t.alerts} value={Number.isInteger(summary?.securityAlertsToday?.total) ? summary.securityAlertsToday.total : '—'} detail={summary?.securityAlertsToday?.total === 0 ? (language === 'ar' ? 'السيرفر آمن تماماً' : 'All clear · no incidents') : `${t.critical}: ${Number.isInteger(summary?.securityAlertsToday?.critical) ? summary.securityAlertsToday.critical : 0}`} />
+                  <Metric icon={ShieldAlert} tone={protection?.antiNuke ? 'green' : 'amber'} label={language === 'ar' ? 'مكافحة التخريب' : 'Anti-Nuke Defense'} value={protection?.antiNuke ? (language === 'ar' ? 'نشط ومفعّل' : 'Armed & Active') : (language === 'ar' ? 'قيد المراقبة' : 'Monitoring')} detail={language === 'ar' ? 'حماية من الحذف الجماعي والتعديل' : 'Guards mass deletion and dangerous edits'} />
                 </div>
               </section>
 
@@ -244,6 +262,7 @@ export default function GuildOverviewPage({ t, language, guild, user, siteAdmin,
 
 
           <footer className="page-footer"><span><Shield size={14} aria-hidden="true" />{t.liveSubtitle}</span><span>ARGUS SECURITY · {new Date().getUTCFullYear()}</span></footer>
+          <RavenGuideModal isOpen={ravenGuideOpen} onClose={() => setRavenGuideOpen(false)} language={language} context="overview" />
         </main>
       </div>
     </div>

@@ -122,6 +122,15 @@ export default function ArgusChatbot() {
     }
   }, [messages, open]);
 
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') setOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [open]);
+
   const copy = CHAT_COPY[language];
   const visibleMessages = messages.length
     ? messages

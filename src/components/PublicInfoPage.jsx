@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, ArrowUpLeft, ArrowUpRight, Activity, AlertTriangle, Archive, BadgeCheck, Check, Clipboard, ClipboardCheck, Database, Eye, ExternalLink, Fingerprint, KeyRound, Link2, LockKeyhole, Radio, Settings2, Shield, ShieldAlert, ShieldCheck, Siren, UserPlus, UserRound } from 'lucide-react';
 import { publicPagesCopy } from '../publicPagesCopy.js';
 import ArgusMark from './ArgusMark.jsx';
@@ -146,6 +146,31 @@ function PrivacyPage({ copy }) {
   const page = copy.privacy;
   const DirectionArrow = copy.isArabic ? ArrowLeft : ArrowRight;
   const BackArrow = copy.isArabic ? ArrowRight : ArrowLeft;
+  const [activeIndex, setActiveIndex] = useState(0);
+
+  useEffect(() => {
+    const sections = page.cards.map((_, idx) => document.getElementById(`privacy-sec-${idx}`)).filter(Boolean);
+    if (!sections.length || typeof IntersectionObserver === 'undefined') return undefined;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visible[0]) {
+          const idx = Number(visible[0].target.dataset.index);
+          if (Number.isInteger(idx)) setActiveIndex(idx);
+        }
+      },
+      { rootMargin: '-20% 0px -55% 0px', threshold: 0.05 }
+    );
+    sections.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, [page.cards]);
+
+  const jumpTo = (index) => {
+    setActiveIndex(index);
+    const el = document.getElementById(`privacy-sec-${index}`);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
   return (
     <main className="public-info-main public-privacy-main">
       <section className="public-info-hero public-privacy-hero">
@@ -161,34 +186,62 @@ function PrivacyPage({ copy }) {
         </div>
       </section>
 
-      <section className="public-info-section public-privacy-details" aria-label={page.eyebrow}>
-        <div className="public-info-section-heading">
-          <p className="landing-eyebrow"><span />{page.eyebrow}</p>
-          <span className="public-info-section-count">0{page.cards.length}</span>
-        </div>
-        <div className="public-privacy-grid">
-          {page.cards.map((card, index) => {
-            const Icon = privacyIcons[card.icon] || Database;
-            return (
-              <article className="public-privacy-card" key={card.title}>
-                <div className="public-info-card-top">
-                  <span className="public-info-card-icon"><Icon size={20} strokeWidth={1.7} aria-hidden="true" /></span>
-                  <span className="public-info-card-index">0{index + 1}</span>
-                </div>
-                <h2>{card.title}</h2>
-                <p className="public-info-card-description">{card.description}</p>
-                <ul>
-                  {card.points.map((point) => <li key={point}><Check size={15} aria-hidden="true" /><span>{point}</span></li>)}
-                </ul>
-              </article>
-            );
-          })}
-        </div>
-        <aside className="public-info-notice public-privacy-notice">
-          <span className="public-info-notice-icon"><LockKeyhole size={19} aria-hidden="true" /></span>
-          <div><h3>{page.noteTitle}</h3><p>{page.note}</p></div>
-          <a href="/features">{copy.featuresLink}<DirectionArrow size={14} aria-hidden="true" /></a>
+      <section className="public-info-section public-privacy-spec" aria-label={page.eyebrow}>
+        <aside className="public-privacy-toc">
+          <div className="public-privacy-toc-head">
+            <p className="landing-eyebrow"><span />{page.eyebrow}</p>
+            <span className="public-info-section-count">0{page.cards.length}</span>
+          </div>
+          <nav className="public-privacy-toc-nav" aria-label={page.eyebrow}>
+            {page.cards.map((card, index) => (
+              <button
+                key={card.title}
+                type="button"
+                className={activeIndex === index ? 'is-active' : ''}
+                onClick={() => jumpTo(index)}
+              >
+                <span className="public-privacy-toc-num">0{index + 1}</span>
+                <span>{card.title}</span>
+              </button>
+            ))}
+          </nav>
         </aside>
+
+        <div className="public-privacy-editorial">
+          <div className="public-privacy-rows">
+            {page.cards.map((card, index) => {
+              const Icon = privacyIcons[card.icon] || Database;
+              return (
+                <article
+                  id={`privacy-sec-${index}`}
+                  data-index={index}
+                  className={`public-privacy-row${activeIndex === index ? ' is-active' : ''}`}
+                  key={card.title}
+                >
+                  <div className="public-privacy-row-meta">
+                    <div className="public-privacy-row-num-wrap">
+                      <span className="public-privacy-row-num">0{index + 1}</span>
+                      <span className="public-privacy-row-icon"><Icon size={18} strokeWidth={1.7} aria-hidden="true" /></span>
+                    </div>
+                    <h2>{card.title}</h2>
+                  </div>
+                  <div className="public-privacy-row-body">
+                    <p className="public-privacy-row-desc">{card.description}</p>
+                    <ul className="public-privacy-points">
+                      {card.points.map((point) => <li key={point}><Check size={15} aria-hidden="true" /><span>{point}</span></li>)}
+                    </ul>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+
+          <aside className="public-info-notice public-privacy-notice">
+            <span className="public-info-notice-icon"><LockKeyhole size={19} aria-hidden="true" /></span>
+            <div><h3>{page.noteTitle}</h3><p>{page.note}</p></div>
+            <a href="/features">{copy.featuresLink}<DirectionArrow size={14} aria-hidden="true" /></a>
+          </aside>
+        </div>
       </section>
     </main>
   );

@@ -67,19 +67,16 @@ function SettingInfoButton({ label, description, t }) {
         onClick={(event) => { event.preventDefault(); dialogRef.current?.showModal(); }}>
         <CircleAlert size={16} aria-hidden="true" />
       </button>
-      <dialog ref={dialogRef} className="settings-info-dialog" aria-labelledby={titleId}
+      <dialog ref={dialogRef} className="settings-info-dialog raven-info-dialog" aria-labelledby={titleId}
         onClick={(event) => { if (event.target === dialogRef.current) dialogRef.current.close(); }}>
-        <section className="settings-info-card raven-setting-dialog">
+        {/* Floating raven mascot outside the bubble */}
+        <div className="raven-info-floating-mascot" aria-hidden="true">
+          <img src="/argus-raven.jpg" alt="" />
+        </div>
+        <section className="settings-info-card raven-info-bubble">
           <button className="settings-info-close" type="button" aria-label={t.settingsInfoClose} onClick={() => dialogRef.current?.close()}><X size={17} aria-hidden="true" /></button>
-          <div className="raven-dialog-lead">
-            <div className="raven-dialog-avatar">
-              <img src="/argus-mascot.jpg" alt="Argus" />
-            </div>
-            <div>
-              <span className="raven-dialog-badge">{document.documentElement.lang === 'ar' ? 'دليل الحارس أرغوس' : 'Argus Guide'}</span>
-              <h2 id={titleId}>{label}</h2>
-            </div>
-          </div>
+          <span className="raven-dialog-badge">{document.documentElement.lang === 'ar' ? 'دليل أرغوس' : 'Argus Guide'}</span>
+          <h2 id={titleId} className="raven-info-title">{label}</h2>
           <p className="raven-dialog-desc">{description}</p>
         </section>
       </dialog>

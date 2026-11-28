@@ -1,4 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { checkGuildAccess, getAuthSession, getGuilds, logoutFromDashboard } from './lib/api.js';
 import { resolveRoute } from './lib/routes.js';
 import { translations } from './i18n.js';
@@ -61,16 +62,39 @@ function DashboardApp() {
   const changeLanguage = useCallback((nextLanguage) => {
     const safeLanguage = nextLanguage === 'ar' ? 'ar' : 'en';
     if (safeLanguage === language) return;
-    document.documentElement.classList.add('lang-transition');
-    setLanguage(safeLanguage);
     try {
       localStorage.setItem('argus-dashboard-language', safeLanguage);
     } catch {
       // Language still changes for this session when storage is unavailable.
     }
-    window.setTimeout(() => {
-      document.documentElement.classList.remove('lang-transition');
-    }, 360);
+
+    const applySwitch = () => {
+      document.documentElement.lang = safeLanguage;
+      document.documentElement.dir = safeLanguage === 'ar' ? 'rtl' : 'ltr';
+      setLanguage(safeLanguage);
+    };
+
+    const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (!prefersReducedMotion && typeof document.startViewTransition === 'function') {
+      document.documentElement.classList.add('lang-view-transition');
+      const transition = document.startViewTransition(() => {
+        flushSync(applySwitch);
+      });
+      transition.finished.finally(() => {
+        document.documentElement.classList.remove('lang-view-transition');
+      });
+    } else {
+      document.documentElement.classList.add('lang-exiting');
+      window.setTimeout(() => {
+        document.documentElement.classList.remove('lang-exiting');
+        document.documentElement.classList.add('lang-transition');
+        applySwitch();
+        window.setTimeout(() => {
+          document.documentElement.classList.remove('lang-transition');
+        }, 360);
+      }, 130);
+    }
+
     showRavenToast(
       safeLanguage === 'ar' ? 'تم التبديل إلى اللغة العربية.' : 'Switched to English.',
       'info',

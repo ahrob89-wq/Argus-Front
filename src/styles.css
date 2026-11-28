@@ -124,13 +124,13 @@ button.server-switcher:hover .server-chevron, button.server-switcher:hover > svg
   bottom: 3px;
   inset-inline-start: 3px;
   width: calc(50% - 3px);
-  background: light-dark(#dbe2ec, #202432);
-  border: 1px solid light-dark(rgba(30, 41, 59, .2), rgba(226, 232, 240, .25));
+  background: var(--gold-soft);
+  border: 1px solid light-dark(rgba(190, 18, 60, .38), rgba(225, 29, 72, .42));
   border-radius: 5px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, .2), inset 0 1px 0 rgba(255, 255, 255, .08);
+  box-shadow: 0 2px 10px light-dark(rgba(190, 18, 60, .1), rgba(225, 29, 72, .18)), inset 0 1px 0 rgba(255, 255, 255, .08);
   z-index: 1;
   pointer-events: none;
-  transition: transform .28s cubic-bezier(0.34, 1.25, 0.64, 1), background .2s ease, border-color .2s ease;
+  transition: transform .34s cubic-bezier(0.22, 1, 0.36, 1), background .2s ease, border-color .2s ease;
 }
 :root[dir="ltr"] .language-toggle:has(button:first-child[aria-pressed="true"])::before,
 :root[dir="ltr"] .landing-language:has(button:first-child[aria-pressed="true"])::before {
@@ -181,6 +181,30 @@ button.server-switcher:hover .server-chevron, button.server-switcher:hover > svg
 }
 
 /* Dynamic Page Transition for Language Switch */
+html.lang-view-transition::view-transition-old(root) {
+  animation: langFadeOut .22s cubic-bezier(0.4, 0, 1, 1) both;
+}
+html.lang-view-transition::view-transition-new(root) {
+  animation: langFadeIn .32s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes langFadeOut {
+  from { opacity: 1; filter: blur(0); transform: scale(1); }
+  to { opacity: 0; filter: blur(4px); transform: scale(0.992); }
+}
+@keyframes langFadeIn {
+  from { opacity: 0; filter: blur(4px); transform: scale(0.994); }
+  to { opacity: 1; filter: blur(0); transform: scale(1); }
+}
+.lang-exiting .dashboard-shell,
+.lang-exiting .landing-page,
+.lang-exiting .public-info-page,
+.lang-exiting .guild-selection-shell,
+.lang-exiting .route-message {
+  opacity: 0;
+  filter: blur(3px);
+  transform: scale(0.994);
+  transition: opacity .13s ease, filter .13s ease, transform .13s ease;
+}
 .lang-transition .dashboard-shell,
 .lang-transition .page-content,
 .lang-transition .landing-page,
@@ -192,14 +216,9 @@ button.server-switcher:hover .server-chevron, button.server-switcher:hover > svg
 
 @keyframes langSwitchAnimation {
   0% {
-    opacity: 0.7;
-    filter: blur(1.5px);
-    transform: scale(0.997);
-  }
-  60% {
-    opacity: 0.92;
-    filter: blur(0.4px);
-    transform: scale(0.999);
+    opacity: 0;
+    filter: blur(3px);
+    transform: scale(0.994);
   }
   100% {
     opacity: 1;

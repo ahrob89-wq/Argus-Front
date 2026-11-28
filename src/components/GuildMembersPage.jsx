@@ -11,6 +11,7 @@ const pageCopy = {
   en: {
     subtitle: 'Browse server members, review their roles, and take moderation actions.',
     all: 'Everyone', humans: 'People', bots: 'Bots', search: 'Search by name, username, or ID',
+    clearSearch: 'Clear search', clearFilters: 'Reset filters',
     role: 'Filter by role', anyRole: 'Every role', limit: 'Members per page',
     refresh: 'Refresh', loading: 'Loading Discord members…', retry: 'Retry',
     unavailable: 'Discord could not load the member list. Check the connection and try again.',
@@ -41,6 +42,7 @@ const pageCopy = {
   ar: {
     subtitle: 'استعرض أعضاء السيرفر ورتبهم ونفّذ إجراءات الإشراف المسموح بها.',
     all: 'الكل', humans: 'الأشخاص', bots: 'البوتات', search: 'ابحث بالاسم أو اسم المستخدم أو المعرّف',
+    clearSearch: 'مسح البحث', clearFilters: 'إعادة تعيين الفلاتر',
     role: 'تصفية حسب الرتبة', anyRole: 'كل الرتب', limit: 'عدد الأعضاء في الصفحة',
     refresh: 'تحديث', loading: 'جارٍ تحميل أعضاء Discord…', retry: 'إعادة المحاولة',
     unavailable: 'تعذر تحميل قائمة الأعضاء من Discord. تحقق من الاتصال ثم أعد المحاولة.',
@@ -78,16 +80,13 @@ function displayDate(value, language, fallback) {
   }).format(new Date(value));
 }
 
-function MemberCard({ member, actorId, capabilities, copy, language, selectedAction, onSelectAction, onCopy, copiedId, busy, actionError, actionState, reason, setReason, durationHours, setDurationHours, onSubmitAction, onCancelAction }) {
+function MemberCard({ member, index = 0, actorId, capabilities, copy, language, selectedAction, activeRoleId, onFilterRole, onSelectAction, onCopy, copiedId, busy, actionError, actionState, reason, setReason, durationHours, setDurationHours, onSubmitAction, onCancelAction }) {
   const timedOut = member.timedOutUntil && Date.parse(member.timedOutUntil) > Date.now();
   const selected = selectedAction?.memberId === member.id ? selectedAction.action : null;
   const actionTitle = selected === 'kick' ? copy.kick : selected === 'timeout' ? copy.timeout : copy.release;
-  const confirmationText = selected === 'kick' ? copy.confirmKick(member.displayName)
-    : selected === 'timeout' ? copy.confirmTimeout(member.displayName)
-      : copy.confirmRelease(member.displayName);
 
   return (
-    <article className={`members-card${member.bot ? ' is-bot' : ''}`}>
+    <article className={`members-card${member.bot ? ' is-bot' : ''}${selected ? ' is-expanded' : ''}`} style={{ '--member-index': Math.min(index, 10) }}>
       <div className="members-card-main">
         <div className="members-avatar">
           {member.avatarUrl ? <img src={member.avatarUrl} alt="" loading="lazy" /> : <span>{member.displayName?.slice(0, 1) || '?'}</span>}
@@ -96,14 +95,16 @@ function MemberCard({ member, actorId, capabilities, copy, language, selectedAct
         <div className="members-identity">
           <div className="members-name-line">
             <strong>{member.displayName}</strong>
-            {member.bot && <span className="members-type-badge bot"><Bot size={12} />{copy.bot}</span>}
+            {member.bot && <span className="members-type-badge bot"><Bot size={11} />{copy.bot}</span>}
             {member.owner && <span className="members-type-badge owner">{copy.owner}</span>}
-            {timedOut && <span className="members-type-badge timeout"><Clock3 size={12} />{copy.activeTimeout}</span>}
+            {timedOut && <span className="members-type-badge timeout"><Clock3 size={11} />{copy.activeTimeout}</span>}
           </div>
-          <span className="members-username">@{member.username}</span>
-          <button className="members-id-copy" type="button" onClick={() => onCopy(member.id)} title={`${copy.copyId}: ${member.id}`}>
-            <code dir="ltr">{member.id}</code><Copy size={12} aria-hidden="true" /><span className="sr-only">{copy.copyId}</span>
-          </button>
+          <div className="members-meta-row">
+            <span className="members-username">@{member.username}</span>
+            <button className={`members-id-copy${copiedId === member.id ? ' is-copied' : ''}`} type="button" onClick={() => onCopy(member.id)} title={`${copy.copyId}: ${member.id}`}>
+              <code dir="ltr">{member.id}</code><Copy size={11} aria-hidden="true" /><span className="sr-only">{copy.copyId}</span>
+            </button>
+          </div>
         </div>
         <div className="members-joined">
           <span><CalendarDays size={13} aria-hidden="true" />{copy.joined}</span>
@@ -127,9 +128,16 @@ function MemberCard({ member, actorId, capabilities, copy, language, selectedAct
         {member.roles.length ? (
           <div className="members-role-list">
             {member.roles.slice(0, 5).map((role) => (
-              <span key={role.id} className="members-role-chip" style={role.color ? { '--role-color': `#${role.color.toString(16).padStart(6, '0')}` } : undefined} title={role.id}>
+              <button
+                key={role.id}
+                type="button"
+                className={`members-role-chip${activeRoleId === role.id ? ' is-active-filter' : ''}`}
+                style={role.color ? { '--role-color': `#${role.color.toString(16).padStart(6, '0')}` } : undefined}
+                title={`${copy.role}: ${role.name}`}
+                onClick={() => onFilterRole(role.id)}
+              >
                 {role.name}
-              </span>
+              </button>
             ))}
             {member.roles.length > 5 && <span className="members-role-more">+{member.roles.length - 5}</span>}
           </div>
@@ -308,11 +316,38 @@ export default function GuildMembersPage({ t, language, guild, user, siteAdmin, 
           </div>
 
           <div className="members-toolbar panel">
-            <div className="members-tabs" role="tablist" aria-label={copy.listLabel}>
-              {['all', 'humans', 'bots'].map((value) => <button key={value} type="button" role="tab" aria-selected={type === value} className={type === value ? 'selected' : ''} onClick={() => { setType(value); resetPagination(); }}><span>{value === 'all' ? <UsersRound size={15} /> : value === 'bots' ? <Bot size={15} /> : <UserRound size={15} />}</span>{copy[value]}</button>)}
+            <div className="members-toolbar-top">
+              <div className="members-tabs" role="tablist" aria-label={copy.listLabel}>
+                {['all', 'humans', 'bots'].map((value) => <button key={value} type="button" role="tab" aria-selected={type === value} className={type === value ? 'selected' : ''} onClick={() => { setType(value); resetPagination(); }}><span>{value === 'all' ? <UsersRound size={15} /> : value === 'bots' ? <Bot size={15} /> : <UserRound size={15} />}</span>{copy[value]}</button>)}
+              </div>
+              {(type !== 'all' || search || roleId) && (
+                <button
+                  type="button"
+                  className="members-reset-filters"
+                  onClick={() => { setType('all'); setRoleId(''); setSearchInput(''); setSearch(''); resetPagination(); }}
+                >
+                  <X size={13} aria-hidden="true" />
+                  {copy.clearFilters}
+                </button>
+              )}
             </div>
             <form className="members-filters" onSubmit={onSearch}>
-              <label className="members-search"><span className="sr-only">{copy.search}</span><Search size={15} aria-hidden="true" /><input type="search" value={searchInput} maxLength={80} placeholder={copy.search} onChange={(event) => setSearchInput(event.target.value)} /><button type="submit" aria-label={copy.search}><Filter size={14} /></button></label>
+              <label className="members-search">
+                <span className="sr-only">{copy.search}</span>
+                <Search size={15} aria-hidden="true" />
+                <input type="search" value={searchInput} maxLength={80} placeholder={copy.search} onChange={(event) => setSearchInput(event.target.value)} />
+                {searchInput && (
+                  <button
+                    type="button"
+                    className="members-search-clear"
+                    aria-label={copy.clearSearch}
+                    onClick={() => { setSearchInput(''); if (search) { setSearch(''); resetPagination(); } }}
+                  >
+                    <X size={13} aria-hidden="true" />
+                  </button>
+                )}
+                <button type="submit" className="members-search-submit" aria-label={copy.search}><Filter size={14} /></button>
+              </label>
               <label><span className="sr-only">{copy.role}</span><select aria-label={copy.role} value={roleId} onChange={(event) => { setRoleId(event.target.value); resetPagination(); }}><option value="">{copy.anyRole}</option>{availableRoles.map((role) => <option key={role.id} value={role.id}>{role.name}</option>)}</select></label>
               <label><span className="sr-only">{copy.limit}</span><select aria-label={copy.limit} value={limit} onChange={(event) => { setLimit(Number(event.target.value)); resetPagination(); }}>{PAGE_LIMITS.map((size) => <option key={size} value={size}>{size}</option>)}</select></label>
             </form>
@@ -332,7 +367,7 @@ export default function GuildMembersPage({ t, language, guild, user, siteAdmin, 
                 <div className="tracking-empty panel"><UsersRound size={21} aria-hidden="true" /><h2>{search || roleId ? copy.noMatches : copy.noMembers}</h2><p>{search || roleId ? copy.noMatches : copy.noMembersDescription}</p></div>
               ) : (
                 <section className="members-list" aria-label={copy.listLabel}>
-                  {members.map((member) => <MemberCard key={member.id} member={member} actorId={user?.id} capabilities={result?.capabilities || {}} copy={copy} language={language} selectedAction={selectedAction} onSelectAction={(item, action) => { setSelectedAction({ memberId: item.id, action }); setActionState(null); setReason(''); }} onCopy={onCopy} copiedId={copiedId} busy={actionState?.status === 'pending'} actionError={actionState?.memberId === member.id ? actionState.error : null} actionState={actionState} reason={reason} setReason={setReason} durationHours={durationHours} setDurationHours={setDurationHours} onSubmitAction={onSubmitAction} onCancelAction={() => { setSelectedAction(null); setActionState(null); setReason(''); }} />)}
+                  {members.map((member, index) => <MemberCard key={member.id} index={index} member={member} actorId={user?.id} capabilities={result?.capabilities || {}} copy={copy} language={language} selectedAction={selectedAction} activeRoleId={roleId} onFilterRole={(clickedRoleId) => { setRoleId((current) => current === clickedRoleId ? '' : clickedRoleId); resetPagination(); }} onSelectAction={(item, action) => { setSelectedAction({ memberId: item.id, action }); setActionState(null); setReason(''); }} onCopy={onCopy} copiedId={copiedId} busy={actionState?.status === 'pending'} actionError={actionState?.memberId === member.id ? actionState.error : null} actionState={actionState} reason={reason} setReason={setReason} durationHours={durationHours} setDurationHours={setDurationHours} onSubmitAction={onSubmitAction} onCancelAction={() => { setSelectedAction(null); setActionState(null); setReason(''); }} />)}
                 </section>
               )}
               {(currentPage > 1 || result?.hasMore) && <nav className="tracking-pagination" aria-label={copy.listLabel}><button type="button" className="tracking-reset-button" disabled={currentPage <= 1 || showLoading} onClick={() => { setPageCursors((values) => values.slice(0, -1)); setResult(null); }}><ChevronLeft size={14} aria-hidden="true" />{copy.previous}</button><span>{copy.page(currentPage)}</span><button type="button" className="tracking-reset-button" disabled={!result?.hasMore || !result.nextCursor || showLoading} onClick={() => { if (result.nextCursor) setPageCursors((values) => [...values, result.nextCursor]); setResult(null); }}>{copy.next}<ChevronRight size={14} aria-hidden="true" /></button></nav>}

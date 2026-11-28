@@ -3,7 +3,7 @@ import { Activity, AlertTriangle, Archive, Check, CircleAlert, Gauge, HelpCircle
 import AppSidebar from './AppSidebar.jsx';
 import ThemeToggle from './ThemeToggle.jsx';
 import { ContentSkeleton } from './LoadingSkeleton.jsx';
-import { getGuildOverview } from '../lib/api.js';
+import { getCachedGuildOverview, getGuildOverview } from '../lib/api.js';
 import { formatDashboardTimestamp } from '../lib/formatters.js';
 
 const SecurityActivityChart = lazy(() => import('./SecurityActivityChart.jsx'));
@@ -119,15 +119,27 @@ function RecentEvent({ event, language, t }) {
 }
 
 export default function GuildOverviewPage({ t, language, guild, user, siteAdmin, onNavigate, onSwitchServer, onSignOut, authBusy, onLanguageToggle, onSessionExpired }) {
-  const [overview, setOverview] = useState(null);
-  const [overviewState, setOverviewState] = useState('loading');
+  const initialCached = getCachedGuildOverview(guild.id);
+  const [overview, setOverview] = useState(initialCached);
+  const [overviewState, setOverviewState] = useState(initialCached ? 'refreshing' : 'loading');
   const [refreshToken, setRefreshToken] = useState(0);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const handledExpiry = useRef(false);
-  const lastData = useRef({ overview: null });
+  const lastData = useRef({ overview: initialCached });
   lastData.current = { overview };
 
   const refresh = useCallback(() => setRefreshToken((value) => value + 1), []);
+
+  useEffect(() => {
+    const cached = getCachedGuildOverview(guild.id);
+    if (cached) {
+      setOverview(cached);
+      setOverviewState('refreshing');
+    } else {
+      setOverview(null);
+      setOverviewState('loading');
+    }
+  }, [guild.id]);
 
   useEffect(() => {
     const refreshIfVisible = () => {
@@ -230,12 +242,14 @@ export default function GuildOverviewPage({ t, language, guild, user, siteAdmin,
                   <div className="panel-heading security-analytics-heading">
                     <div><h2 id="security-analytics-heading">{t.securityAnalytics}</h2><p>{t.securityAnalyticsDetail}</p></div>
                   </div>
-                  <Suspense fallback={<ContentSkeleton variant="chart" label={t.loadingOverview} />}>
-                    <div className="security-analytics-grid">
+                  <div className="security-analytics-grid">
+                    <Suspense fallback={<ContentSkeleton variant="chart" label={t.loadingOverview} />}>
                       <SecurityActivityChart activity={overview.activity} language={language} t={t} />
+                    </Suspense>
+                    <Suspense fallback={<ContentSkeleton variant="chart" label={t.loadingOverview} />}>
                       <SeverityBreakdownChart activity={overview.activity} language={language} t={t} />
-                    </div>
-                  </Suspense>
+                    </Suspense>
+                  </div>
                   <table className="sr-only">
                     <caption>{t.analyticsDataTable}</caption>
                     <thead><tr><th scope="col">{t.date}</th><th scope="col">{t.eventCount}</th><th scope="col">{t.critical}</th><th scope="col">{t.warning}</th><th scope="col">{t.severityInfo}</th></tr></thead>

@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom';
 import { checkGuildAccess, getAuthSession, getGuilds, logoutFromDashboard } from './lib/api.js';
 import { resolveRoute } from './lib/routes.js';
+import { warmDashboardChunks } from './lib/preload.js';
 import { translations } from './i18n.js';
 import { ContentSkeleton, FullPageSkeleton } from './components/LoadingSkeleton.jsx';
 import RavenToast, { showRavenToast } from './components/RavenToast.jsx';
@@ -162,6 +163,11 @@ function DashboardApp() {
       3000
     );
   }, [guildAccess.guild, guildAccess.status, isGuildRoute, language]);
+
+  useEffect(() => {
+    if (!isGuildRoute || guildAccess.status !== 'authorized') return undefined;
+    return warmDashboardChunks();
+  }, [guildAccess.status, isGuildRoute]);
 
   useEffect(() => {
     const syncPathname = () => setPathname(window.location.pathname);

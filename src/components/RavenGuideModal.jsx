@@ -29,7 +29,7 @@ export default function RavenGuideModal({ isOpen, onClose, language = 'en', cont
 
         <div className="raven-modal-header">
           <div className="raven-avatar-frame">
-            <img src="/argus-raven.jpg" alt="Argus the Raven" className="raven-avatar-img" />
+            <img src="/argus-mascot.jpg" alt="Argus the Raven" className="raven-avatar-img" />
             <span className="raven-avatar-glow" />
           </div>
           <div className="raven-header-text">

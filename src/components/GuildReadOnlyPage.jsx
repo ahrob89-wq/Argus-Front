@@ -73,7 +73,7 @@ function SettingInfoButton({ label, description, t }) {
           <button className="settings-info-close" type="button" aria-label={t.settingsInfoClose} onClick={() => dialogRef.current?.close()}><X size={17} aria-hidden="true" /></button>
           <div className="raven-dialog-lead">
             <div className="raven-dialog-avatar">
-              <img src="/argus-raven.jpg" alt="Argus" />
+              <img src="/argus-mascot.jpg" alt="Argus" />
             </div>
             <div>
               <span className="raven-dialog-badge">{document.documentElement.lang === 'ar' ? 'دليل الحارس أرغوس' : 'Argus Guide'}</span>

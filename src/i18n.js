@@ -1,6 +1,6 @@
 export const translations = {
   en: {
-    overview: 'Overview', analytics: 'Analytics', tracking: 'Tracking', members: 'Members', permissions: 'Permissions', events: 'Security Events', settings: 'Settings', signOut: 'Sign out', signingOut: 'Signing out…', workspace: 'WORKSPACE', discordAccount: 'Discord account', dashboardLabel: 'Argus dashboard', mainNavigation: 'Main navigation',
+    overview: 'Overview', analytics: 'Analytics', tracking: 'Tracking', members: 'Members', permissions: 'Permissions', events: 'Security Events', 'link-security': 'Link security', linkSecuritySubtitle: 'Control the all-links policy and its role and member exceptions.', settings: 'Settings', signOut: 'Sign out', signingOut: 'Signing out…', workspace: 'WORKSPACE', discordAccount: 'Discord account', dashboardLabel: 'Argus dashboard', mainNavigation: 'Main navigation',
     selectedServer: 'Selected server', switchServer: 'Switch server', search: 'Search members or events', notifications: 'Notifications, 1 unread', account: 'Account menu', language: 'Language', breadcrumb: 'Breadcrumb', menu: 'Open navigation menu', closeMenu: 'Close navigation menu',
     securityOverview: 'Security Overview', subtitle: 'Monitor protection and recent activity for Argus Security Lab.',
     active: 'Protection Active', updated: 'Preview snapshot · not live data', refresh: 'Refresh database connection',
@@ -19,7 +19,7 @@ export const translations = {
     available: 'Available', settingsSubtitle: 'Review the safe configuration currently stored for this server.', backups: 'Backups', backupsSubtitle: 'Review backup metadata available to server administrators.', health: 'Health', healthSubtitle: 'Review the current API, database, bot, and gateway status.', refreshPage: 'Refresh page', loadingPage: (title) => `Loading ${title.toLowerCase()}…`, refreshingPage: 'Refreshing this page…', readOnlyPageNote: 'Read-only server data provided by the dashboard API', settingsReadOnly: 'Configuration values · read only', settingsConfiguration: 'Configuration', generalSettings: 'General settings', settingLanguage: 'Dashboard language', securityLogChannel: 'Security log channel configured', ownerAlerts: 'Owner alerts enabled', arabic: 'Arabic', english: 'English', settingsNotConfigured: 'Settings are not configured', settingsNotConfiguredDetail: 'This server does not have a saved dashboard settings record yet.', securityModules: 'Security modules', noModuleSettings: 'No module configuration is available.', antiNukeModule: 'Anti-Nuke', raidModule: 'Raid protection', trackingModule: 'Member tracking', verificationModule: 'Verification', alertsModule: 'Alerts', appealsModule: 'Appeals', mode: 'Mode', unauthorizedBotAction: 'Unauthorized bot action', quarantineRole: 'Quarantine role configured', quarantineTimeout: 'Quarantine timeout (hours)', thresholds: 'Thresholds', escalation: 'Escalation', channelDelete: 'Channel deletion', channelCreate: 'Channel creation', roleDelete: 'Role deletion', roleCreate: 'Role creation', memberRemoval: 'Member removal', webhookCreate: 'Webhook creation', limit: 'Limit', windowSeconds: 'Window (seconds)', banAfterBreaches: 'Ban after breaches', windowMinutes: 'Window (minutes)', watchJoins: 'Watch joins', watchWindow: 'Join window (seconds)', modeJoins: 'Mode join threshold', modeWindow: 'Mode window (seconds)', suspiciousRatio: 'Suspicious ratio', suspiciousScore: 'Suspicious score tier', highRiskScore: 'High-risk score tier', criticalScore: 'Critical score tier', trackingDuration: 'Tracking duration (hours)', usernameEntropy: 'Username entropy threshold', channelConfigured: 'Tracking channel configured', stripUnverifiedRoles: 'Strip roles before verification', panelConfigured: 'Verification panel configured', reviewChannelConfigured: 'Appeal review channel configured', antiNukeControls: 'Anti-Nuke controls', ownerOnlyAntiNuke: 'Server owner only · changes are recorded in the security log.', enableAntiNuke: 'Enable protection', disableAntiNuke: 'Disable protection', confirmDisableAntiNuke: 'Disabling Anti-Nuke reduces server protection. Confirm?', enforceMode: 'Enforce', monitorMode: 'Monitor only', thresholdCategory: 'Action category', saveAntiNukeSettings: 'Save threshold', settingsActionSucceeded: 'Anti-Nuke settings updated.', notAvailable: 'Not available', configured: 'Configured', backupArchive: 'Backup archive', backupMetadataOnly: 'Metadata only · backup contents and checksums are not exposed.', noBackups: 'No backup records', noBackupsDetail: 'No backup metadata is available for this server.', unnamedBackup: 'Unnamed backup', backupType: 'Trigger', createdBy: 'Created by', schemaVersion: 'Schema version', backupSize: 'Snapshot size', backupRoles: 'Roles', backupCategories: 'Categories', backupChannels: 'Channels', backupsPagination: 'Backup pages', backupPageUnavailable: 'Could not load this backup page. The metadata already shown is still available.', backupsDeniedTitle: 'Administrator access required', backupsDeniedDescription: 'Only the server owner or an administrator can view backup metadata.', readPageDeniedTitle: 'Server data unavailable', readPageDeniedDescription: 'This server is no longer available to your Discord account. Select a server you can manage.', systemHealth: 'Service status', healthSourceDetail: 'Status returned by the dashboard health API.'
   },
   ar: {
-    overview: 'نظرة عامة', analytics: 'تحليلات الأمان', tracking: 'التتبع', members: 'الأعضاء', permissions: 'الصلاحيات', events: 'أحداث الأمان', settings: 'الإعدادات', signOut: 'تسجيل الخروج', signingOut: 'جارٍ تسجيل الخروج…', workspace: 'مساحة العمل', discordAccount: 'حساب Discord', dashboardLabel: 'لوحة تحكم Argus', mainNavigation: 'التنقل الرئيسي',
+    overview: 'نظرة عامة', analytics: 'تحليلات الأمان', tracking: 'التتبع', members: 'الأعضاء', permissions: 'الصلاحيات', events: 'أحداث الأمان', 'link-security': 'أمان الروابط', linkSecuritySubtitle: 'تحكم بسياسة حظر جميع الروابط واستثناءات الرتب والأعضاء.', settings: 'الإعدادات', signOut: 'تسجيل الخروج', signingOut: 'جارٍ تسجيل الخروج…', workspace: 'مساحة العمل', discordAccount: 'حساب Discord', dashboardLabel: 'لوحة تحكم Argus', mainNavigation: 'التنقل الرئيسي',
     selectedServer: 'السيرفر المحدد', switchServer: 'تبديل السيرفر', search: 'ابحث عن عضو أو حدث', notifications: 'الإشعارات، إشعار جديد واحد', account: 'قائمة الحساب', language: 'اللغة', breadcrumb: 'مسار الصفحة', menu: 'فتح قائمة التنقل', closeMenu: 'إغلاق قائمة التنقل',
     securityOverview: 'نظرة عامة على الأمان', subtitle: 'تابع الحماية والنشاط الأخير في Argus Security Lab.',
     active: 'الحماية مفعّلة', updated: 'معاينة · بيانات غير مباشرة', refresh: 'تحديث اتصال قاعدة البيانات',
@@ -160,6 +160,19 @@ Object.assign(translations.en, {
   newcomerSandboxBlockLinksHelp: 'Prevents newly joined members from sending URLs or Discord invites during the restriction window.',
   newcomerSandboxBlockMedia: 'Block images & files for newcomers',
   newcomerSandboxBlockMediaHelp: 'Prevents newly joined members from uploading images, videos, or attachments during the restriction window.',
+  linkPolicyModule: 'All-links policy',
+  linkPolicyDescription: 'Optionally block every link posted in the server, independently from malicious-link scanning.',
+  linkPolicyEnabled: 'Enable all-links blocking',
+  linkPolicyEnabledDesc: 'When enabled, every HTTP/HTTPS, Discord invite, shortened, or domain-style link is blocked unless an exception applies.',
+  linkPolicyEnabledHelp: 'This is separate from the malicious-link scanner. It blocks all link types by policy and does not replace harmful-domain detection.',
+  linkPolicyRoleExceptions: 'Allowed roles',
+  linkPolicyRoleExceptionsHelp: 'Members with any selected role can post links. Server owners and members with the Administrator permission are always allowed.',
+  linkPolicyUserExceptions: 'Allowed users',
+  linkPolicyUserExceptionsHelp: 'Enter Discord user IDs, separated by spaces, commas, or new lines.',
+  linkPolicyUserPlaceholder: '123456789012345678\n987654321098765432',
+  linkPolicyNoRoles: 'No selectable roles are available.',
+  linkPolicyAutoExceptions: 'The server owner and members with the Administrator permission are automatically exempt.',
+  linkPolicyInvalidUserIds: 'Every allowed-user entry must be a valid Discord user ID.',
   lockdownControls: 'Emergency lockdown',
   generatedAt: 'Last saved'
 });
@@ -286,6 +299,19 @@ Object.assign(translations.ar, {
   newcomerSandboxBlockLinksHelp: 'يمنع الأعضاء الجدد من إرسال أي روابط أو دعوات خلال مدة العزل.',
   newcomerSandboxBlockMedia: 'منع الصور والملفات للجدد',
   newcomerSandboxBlockMediaHelp: 'يمنع الأعضاء الجدد من إرسال الصور والفيديوهات والمرفقات خلال مدة العزل.',
+  linkPolicyModule: 'سياسة حظر جميع الروابط',
+  linkPolicyDescription: 'خياري: احظر كل رابط يُرسل في السيرفر بشكل مستقل عن ميزة فحص الروابط الضارة.',
+  linkPolicyEnabled: 'تفعيل حظر جميع الروابط',
+  linkPolicyEnabledDesc: 'عند التفعيل تُحظر روابط HTTP/HTTPS والدعوات وروابط الاختصار وأي صيغة نطاق ما لم ينطبق استثناء.',
+  linkPolicyEnabledHelp: 'هذه ميزة منفصلة تماماً عن فحص الروابط الضارة. هي تحظر جميع أنواع الروابط بالسياسة ولا تستبدل كشف النطاقات الخطيرة.',
+  linkPolicyRoleExceptions: 'الرتب المسموح لها',
+  linkPolicyRoleExceptionsHelp: 'يمكن للأعضاء الذين يملكون أي رتبة محددة هنا إرسال الروابط. مالك السيرفر والمديرون دائماً معفون.',
+  linkPolicyUserExceptions: 'الأعضاء المسموح لهم',
+  linkPolicyUserExceptionsHelp: 'أدخل معرفات مستخدمي Discord مفصولة بمسافات أو فواصل أو أسطر جديدة.',
+  linkPolicyUserPlaceholder: '123456789012345678\n987654321098765432',
+  linkPolicyNoRoles: 'لا توجد رتب قابلة للاختيار.',
+  linkPolicyAutoExceptions: 'مالك السيرفر والأعضاء الذين يملكون صلاحية Administrator معفون تلقائياً.',
+  linkPolicyInvalidUserIds: 'يجب أن يكون كل معرف مستخدم مسموح به معرف Discord صالحاً.',
   lockdownControls: 'الإغلاق الطارئ',
   generatedAt: 'آخر حفظ'
 });

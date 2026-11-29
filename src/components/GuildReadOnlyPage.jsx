@@ -1,5 +1,5 @@
 import { cloneElement, isValidElement, useEffect, useId, useRef, useState } from 'react';
-import { Archive, BellRing, Check, CircleAlert, Eye, FolderTree, HardDrive, Hash, LogOut, Menu, Pencil, Plus, RefreshCw, RotateCcw, Settings, Shield, ShieldAlert, Siren, Trash2, Users, X } from 'lucide-react';
+import { Archive, BellRing, Check, CircleAlert, Eye, FolderTree, HardDrive, Hash, LogOut, Menu, MessageSquareWarning, Pencil, Plus, RefreshCw, RotateCcw, Settings, Shield, ShieldAlert, Siren, Trash2, Users, X } from 'lucide-react';
 import AppSidebar from './AppSidebar.jsx';
 import ThemeToggle from './ThemeToggle.jsx';
 import { ContentSkeleton } from './LoadingSkeleton.jsx';
@@ -22,6 +22,9 @@ const RAID_SETTINGS_DEFAULTS = {
 const TRACKING_SETTINGS_DEFAULTS = {
   tier_suspicious_score: 2, tier_high_risk_score: 3, tier_critical_score: 4,
   tracking_duration_hours: 48, username_entropy_threshold: 4.2, channelId: ''
+};
+const SPAM_GUARD_SETTINGS_DEFAULTS = {
+  enabled: true, crossChannelThreshold: 3, windowSeconds: 20, action: 'timeout', blockDangerousAttachments: true
 };
 const ANTINUKE_CATEGORIES = Object.keys(ANTINUKE_THRESHOLD_DEFAULTS);
 
@@ -53,6 +56,7 @@ function createSettingsDraft(settings = {}) {
     },
     raid: { ...RAID_SETTINGS_DEFAULTS, ...(modules.raid || {}) },
     tracking: { ...TRACKING_SETTINGS_DEFAULTS, ...(modules.tracking || {}) },
+    spamGuard: { ...SPAM_GUARD_SETTINGS_DEFAULTS, ...(modules.spamGuard || {}) },
     alerts: { channelId: modules.alerts?.channelId || '' },
     appeals: { reviewChannelId: modules.appeals?.reviewChannelId || '' }
   };
@@ -207,6 +211,15 @@ function serializeSettingsDraft(draft, changedSections) {
   }
   if (changedSections.includes('alerts')) settings.alerts = { channelId: draft.alerts.channelId || null };
   if (changedSections.includes('appeals')) settings.appeals = { reviewChannelId: draft.appeals.reviewChannelId || null };
+  if (changedSections.includes('spamGuard')) {
+    settings.spamGuard = {
+      enabled: Boolean(draft.spamGuard.enabled),
+      crossChannelThreshold: Number(draft.spamGuard.crossChannelThreshold),
+      windowSeconds: Number(draft.spamGuard.windowSeconds),
+      action: draft.spamGuard.action === 'delete' ? 'delete' : 'timeout',
+      blockDangerousAttachments: Boolean(draft.spamGuard.blockDangerousAttachments)
+    };
+  }
   return settings;
 }
 
@@ -253,7 +266,7 @@ function SettingsContent({
     setValidationError('');
   }, [data]);
 
-  const changedSections = ['general', 'antinuke', 'raid', 'tracking', 'alerts', 'appeals'].filter((section) =>
+  const changedSections = ['general', 'antinuke', 'raid', 'tracking', 'spamGuard', 'alerts', 'appeals'].filter((section) =>
     JSON.stringify(draft[section]) !== JSON.stringify(baseline[section])
   );
   const trackingOrderValid =
@@ -308,6 +321,14 @@ function SettingsContent({
       Icon: Eye,
       dirty: changedSections.includes('tracking'),
       hasError: !trackingOrderValid
+    },
+    {
+      id: 'spamGuard',
+      label: t.spamGuardModule,
+      description: t.spamGuardDescription,
+      Icon: MessageSquareWarning,
+      enabled: draft.spamGuard.enabled,
+      dirty: changedSections.includes('spamGuard')
     },
     {
       id: 'alerts',
@@ -501,6 +522,29 @@ function SettingsContent({
                         onChange={(value) => updateField('tracking', 'channelId', value)} />
                     </div>
                     {!trackingOrderValid && <p className="settings-validation" role="alert">{t.settingsValidation}</p>}
+                  </>
+                )}
+
+                {activeTab === 'spamGuard' && (
+                  <>
+                    <SettingToggle variant="hero" label={t.protectionEnabled} description={t.enableProtectionDescription} help={t.spamGuardEnabledHelp} t={t} checked={draft.spamGuard.enabled} disabled={!canManageSettings || busy}
+                      onChange={(value) => updateField('spamGuard', 'enabled', value)} />
+                    <div className={`settings-subfields${!draft.spamGuard.enabled ? ' is-dimmed' : ''}`}>
+                      <div className="settings-control-grid">
+                        <NumberSetting label={t.spamGuardChannelThreshold} help={t.spamGuardChannelThresholdHelp} t={t} value={draft.spamGuard.crossChannelThreshold} min="2" max="10" disabled={!canManageSettings || busy}
+                          onChange={(value) => updateField('spamGuard', 'crossChannelThreshold', value)} />
+                        <NumberSetting label={t.spamGuardWindowSeconds} help={t.spamGuardWindowSecondsHelp} t={t} value={draft.spamGuard.windowSeconds} min="5" max="120" disabled={!canManageSettings || busy}
+                          onChange={(value) => updateField('spamGuard', 'windowSeconds', value)} />
+                        <SettingField label={t.spamGuardAction} help={t.spamGuardActionHelp} t={t}>
+                          <select value={draft.spamGuard.action} disabled={!canManageSettings || busy} onChange={(event) => updateField('spamGuard', 'action', event.target.value)}>
+                            <option value="timeout">{t.spamGuardActionTimeout}</option>
+                            <option value="delete">{t.spamGuardActionDelete}</option>
+                          </select>
+                        </SettingField>
+                      </div>
+                      <SettingToggle label={t.spamGuardAttachments} help={t.spamGuardAttachmentsHelp} t={t} checked={draft.spamGuard.blockDangerousAttachments} disabled={!canManageSettings || busy}
+                        onChange={(value) => updateField('spamGuard', 'blockDangerousAttachments', value)} />
+                    </div>
                   </>
                 )}
 

@@ -1768,7 +1768,7 @@ html[dir="rtl"] .pulse-meter-track > b { transform-origin: right center; }
   .analytics-dialog-sidebar { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
   .analytics-dialog-summary { grid-column: 1 / -1; }
   .analytics-bottom-grid { grid-template-columns: minmax(0, 1fr); }
-  .analytics-insights-column { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .analytics-insights-column { grid-template-columns: minmax(0, 1fr); }
   .analytics-location-note { grid-column: 1 / -1; }
 }
 

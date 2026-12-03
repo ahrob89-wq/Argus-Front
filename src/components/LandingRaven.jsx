@@ -412,6 +412,7 @@ export default function LandingRaven({ language, prefersReducedMotion }) {
             : [object.material];
           const clonedMaterials = sourceMaterials.map((sourceMaterial) => {
             const material = sourceMaterial.clone();
+            if (material.color) material.color.set(0xe3b98d);
             modelMaterials.add(material);
             return material;
           });
@@ -455,16 +456,25 @@ export default function LandingRaven({ language, prefersReducedMotion }) {
           }
         });
 
+        centeredModel.updateMatrixWorld(true);
+        const compositionBounds = new THREE.Box3().setFromObject(centeredModel);
+        const compositionSize = compositionBounds.getSize(new THREE.Vector3());
+        const compositionCenter = compositionBounds.getCenter(new THREE.Vector3());
+
         const fitCamera = () => {
           const { width, height } = hostRef.current.getBoundingClientRect();
           if (!width || !height) return;
           camera.aspect = width / height;
           const verticalFov = THREE.MathUtils.degToRad(camera.fov);
-          const verticalDistance = size.y * scale / (2 * Math.tan(verticalFov / 2));
-          const horizontalDistance = size.x * scale
+          const verticalDistance = compositionSize.y / (2 * Math.tan(verticalFov / 2));
+          const horizontalDistance = compositionSize.x
             / (2 * Math.tan(verticalFov / 2) * camera.aspect);
-          camera.position.set(0, 0, Math.max(verticalDistance, horizontalDistance) * 1.78);
-          camera.lookAt(0, 0, 0);
+          camera.position.set(
+            compositionCenter.x,
+            compositionCenter.y,
+            compositionCenter.z + Math.max(verticalDistance, horizontalDistance) * 1.5
+          );
+          camera.lookAt(compositionCenter);
           camera.updateProjectionMatrix();
           renderer.setSize(width, height, false);
           requestFrame();

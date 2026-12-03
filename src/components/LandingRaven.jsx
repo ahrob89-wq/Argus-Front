@@ -630,6 +630,42 @@ export default function LandingRaven({ language, prefersReducedMotion }) {
           <path d="M-12 49 C 7 54, 15 48, 27 51 S 43 59, 54 53 S 72 46, 83 51 S 99 57, 112 49" />
           <path d="M-12 61 C 5 57, 16 62, 28 59 S 45 53, 56 59 S 75 67, 87 61 S 101 56, 112 60" />
         </svg>
+        <span className="landing-raven-feather landing-raven-feather--emerald">
+          <svg viewBox="0 0 18 38">
+            <path
+              className="landing-raven-feather-shape"
+              d="M9 1C13 5 17 10 15 18C13 25 9 31 7 37C5 31 1 24 2 17C3 10 6 4 9 1Z"
+            />
+            <path
+              className="landing-raven-feather-vein"
+              d="M9 4C10 15 8 26 7 35M9 11L5 15M9 16L13 18M8 22L4 23M8 27L11 29"
+            />
+          </svg>
+        </span>
+        <span className="landing-raven-feather landing-raven-feather--dark">
+          <svg viewBox="0 0 18 38">
+            <path
+              className="landing-raven-feather-shape"
+              d="M9 1C13 5 17 10 15 18C13 25 9 31 7 37C5 31 1 24 2 17C3 10 6 4 9 1Z"
+            />
+            <path
+              className="landing-raven-feather-vein"
+              d="M9 4C10 15 8 26 7 35M9 11L5 15M9 16L13 18M8 22L4 23M8 27L11 29"
+            />
+          </svg>
+        </span>
+        <span className="landing-raven-feather landing-raven-feather--dark">
+          <svg viewBox="0 0 18 38">
+            <path
+              className="landing-raven-feather-shape"
+              d="M9 1C13 5 17 10 15 18C13 25 9 31 7 37C5 31 1 24 2 17C3 10 6 4 9 1Z"
+            />
+            <path
+              className="landing-raven-feather-vein"
+              d="M9 4C10 15 8 26 7 35M9 11L5 15M9 16L13 18M8 22L4 23M8 27L11 29"
+            />
+          </svg>
+        </span>
       </div>
       {status !== 'ready' && (
         <div className="landing-raven-fallback" aria-hidden="true">

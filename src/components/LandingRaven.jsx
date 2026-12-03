@@ -254,16 +254,22 @@ export default function LandingRaven({ language, prefersReducedMotion }) {
           }
           if (glanceActive) {
             const phase = elapsed - glanceStart;
-            if (phase < 0.22) {
-              const progress = phase / 0.22;
+            if (phase < 0.32) {
+              const progress = phase / 0.32;
               const eased = progress * progress * (3 - 2 * progress);
-              targetYaw = glanceSide * 0.26 * eased;
-              targetCant = glanceSide * 0.08 * eased;
-            } else if (phase < 0.48) {
-              const progress = (phase - 0.22) / 0.26;
+              targetYaw = glanceSide * 0.42 * eased;
+              targetPitch = -glanceSide * 0.06 * eased;
+              targetCant = glanceSide * 0.22 * eased;
+            } else if (phase < 0.50) {
+              targetYaw = glanceSide * 0.42;
+              targetPitch = -glanceSide * 0.06;
+              targetCant = glanceSide * 0.22;
+            } else if (phase < 0.92) {
+              const progress = (phase - 0.50) / 0.42;
               const eased = progress * progress * (3 - 2 * progress);
-              targetYaw = glanceSide * 0.26 * (1 - eased);
-              targetCant = glanceSide * 0.08 * (1 - eased);
+              targetYaw = glanceSide * 0.42 * (1 - eased);
+              targetPitch = -glanceSide * 0.06 * (1 - eased);
+              targetCant = glanceSide * 0.22 * (1 - eased);
             } else {
               glanceActive = false;
             }

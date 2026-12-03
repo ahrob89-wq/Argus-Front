@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Bird } from 'lucide-react';
 import ravenAssetUrl from '../../crow.glb?url';
-import stoneAssetUrl from '../../1796327688_95c49159_pixal3d_opt10000.glb?url';
+import stoneAssetUrl from '../../obj_nat_rock_01.glb?url';
 
 let ravenModelPromise;
 let stoneModelPromise;
@@ -166,6 +166,8 @@ function createRavenRig(THREE, sourceMesh, bounds) {
 export default function LandingRaven({ language, prefersReducedMotion }) {
   const hostRef = useRef(null);
   const canvasHostRef = useRef(null);
+  const rotationRootRef = useRef(null);
+  const dragRef = useRef({ pointerId: null, lastX: 0 });
   const pointerRef = useRef({ active: false, x: 0, y: 0 });
   const reducedMotionRef = useRef(prefersReducedMotion);
   const requestFrameRef = useRef(null);
@@ -399,10 +401,11 @@ export default function LandingRaven({ language, prefersReducedMotion }) {
         centeredModel.position.copy(center).multiplyScalar(-1);
         centeredModel.add(model);
         centeredModel.scale.setScalar(scale);
-        scene.add(centeredModel);
 
-        const stone = stoneGltf.scene.clone(true);
-        stone.scale.set(0.9, 0.82, 1.0);
+        const stone = new THREE.Group();
+        stone.rotation.y = Math.PI / 2;
+        stone.scale.setScalar(0.0088);
+        stone.add(stoneGltf.scene.clone(true));
         stone.traverse((object) => {
           if (!object.isMesh) return;
           object.geometry = object.geometry.clone();
@@ -462,6 +465,12 @@ export default function LandingRaven({ language, prefersReducedMotion }) {
         const compositionBounds = new THREE.Box3().setFromObject(centeredModel);
         const compositionSize = compositionBounds.getSize(new THREE.Vector3());
         const compositionCenter = compositionBounds.getCenter(new THREE.Vector3());
+        const rotationRoot = new THREE.Group();
+        rotationRoot.position.copy(compositionCenter);
+        centeredModel.position.sub(compositionCenter);
+        rotationRoot.add(centeredModel);
+        scene.add(rotationRoot);
+        rotationRootRef.current = rotationRoot;
 
         const fitCamera = () => {
           const { width, height } = hostRef.current.getBoundingClientRect();
@@ -469,7 +478,8 @@ export default function LandingRaven({ language, prefersReducedMotion }) {
           camera.aspect = width / height;
           const verticalFov = THREE.MathUtils.degToRad(camera.fov);
           const verticalDistance = compositionSize.y / (2 * Math.tan(verticalFov / 2));
-          const horizontalDistance = compositionSize.x
+          const horizontalDiameter = Math.hypot(compositionSize.x, compositionSize.z);
+          const horizontalDistance = horizontalDiameter
             / (2 * Math.tan(verticalFov / 2) * camera.aspect);
           camera.position.set(
             compositionCenter.x,
@@ -519,12 +529,24 @@ export default function LandingRaven({ language, prefersReducedMotion }) {
       modelMaterials.forEach((material) => material.dispose());
       modelGeometries.forEach((geometry) => geometry.dispose());
       modelSkeletons.forEach((skeleton) => skeleton.dispose());
+      rotationRootRef.current = null;
+      dragRef.current = { pointerId: null, lastX: 0 };
       renderer?.dispose();
       canvasHostRef.current?.replaceChildren();
     };
   }, []);
 
   const handlePointerMove = (event) => {
+    if (dragRef.current.pointerId === event.pointerId) {
+      const deltaX = event.clientX - dragRef.current.lastX;
+      dragRef.current.lastX = event.clientX;
+      if (rotationRootRef.current) {
+        rotationRootRef.current.rotation.y += deltaX * 0.012;
+        pointerRef.current.active = false;
+        requestFrameRef.current?.();
+      }
+      return;
+    }
     if (prefersReducedMotion || event.pointerType !== 'mouse') return;
     const bounds = event.currentTarget.getBoundingClientRect();
     if (!bounds.width || !bounds.height) return;
@@ -543,8 +565,36 @@ export default function LandingRaven({ language, prefersReducedMotion }) {
     };
   };
 
+  const handlePointerDown = (event) => {
+    if (event.button !== 0 || !rotationRootRef.current) return;
+    dragRef.current = { pointerId: event.pointerId, lastX: event.clientX };
+    pointerRef.current.active = false;
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+
+  const endPointerDrag = (event) => {
+    if (dragRef.current.pointerId !== event.pointerId) return;
+    dragRef.current = { pointerId: null, lastX: 0 };
+    pointerRef.current.active = false;
+    requestFrameRef.current?.();
+  };
+
+  const handleKeyDown = (event) => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    if (rotationRootRef.current) {
+      rotationRootRef.current.rotation.y += event.key === 'ArrowLeft' ? 0.15 : -0.15;
+      requestFrameRef.current?.();
+    }
+  };
+
   const resetPointer = () => {
     pointerRef.current.active = false;
+  };
+
+  const handlePointerCancel = (event) => {
+    endPointerDrag(event);
+    resetPointer();
   };
 
   return (
@@ -552,13 +602,18 @@ export default function LandingRaven({ language, prefersReducedMotion }) {
       ref={hostRef}
       className="landing-raven-scene"
       data-raven-status={status}
+      tabIndex={0}
       role="img"
       aria-label={language === 'ar'
-        ? 'نموذج غراب ثلاثي الأبعاد.'
-        : 'A three-dimensional raven model.'}
+        ? 'نموذج غراب ثلاثي الأبعاد. اسحب أفقيًا لتدويره مع الصخرة، أو استخدم الأسهم.'
+        : 'A three-dimensional raven model. Drag horizontally to rotate it with the rock, or use the arrow keys.'}
+      onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
+      onPointerUp={endPointerDrag}
+      onPointerCancel={handlePointerCancel}
+      onLostPointerCapture={endPointerDrag}
       onPointerLeave={resetPointer}
-      onPointerCancel={resetPointer}
+      onKeyDown={handleKeyDown}
     >
       <div ref={canvasHostRef} className="landing-raven-canvas-host" />
       {status !== 'ready' && (

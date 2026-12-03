@@ -2683,7 +2683,12 @@ html[dir="rtl"] .pulse-meter-track > b { transform-origin: right center; }
   display: grid;
   place-items: center;
   isolation: isolate;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
 }
+.landing-raven-scene:active { cursor: grabbing; }
+.landing-raven-scene:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
 .landing-hero > .landing-raven-scene { z-index: 3; }
 .landing-raven-scene::before {
   position: absolute;

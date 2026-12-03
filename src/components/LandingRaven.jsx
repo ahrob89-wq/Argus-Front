@@ -14,53 +14,142 @@ function loadRavenModel(GLTFLoader) {
   return ravenModelPromise;
 }
 
-function addHeadMotion(material, motion) {
-  const originalCompile = material.onBeforeCompile;
-  material.onBeforeCompile = (shader, renderer) => {
-    originalCompile.call(material, shader, renderer);
-    shader.uniforms.uArgusHeadRotation = { value: motion.rotation };
-    shader.uniforms.uArgusHeadPivot = { value: motion.pivot };
+function smoothStep(edge0, edge1, value) {
+  const amount = Math.max(0, Math.min(1, (value - edge0) / (edge1 - edge0)));
+  return amount * amount * (3 - 2 * amount);
+}
 
-    shader.vertexShader = shader.vertexShader
-      .replace(
-        '#include <common>',
-        `#include <common>
-        uniform vec2 uArgusHeadRotation;
-        uniform vec3 uArgusHeadPivot;
-        float argusHeadWeight(vec3 point) {
-          float horizontalWeight = 1.0 - smoothstep(-0.08, 0.08, point.x);
-          float verticalWeight = smoothstep(-0.14, 0.12, point.y);
-          return horizontalWeight * verticalWeight;
-        }
-        vec3 argusRotateHeadVector(vec3 value) {
-          float yawSine = sin(uArgusHeadRotation.x);
-          float yawCosine = cos(uArgusHeadRotation.x);
-          value.xz = mat2(yawCosine, -yawSine, yawSine, yawCosine) * value.xz;
-          float pitchSine = sin(uArgusHeadRotation.y);
-          float pitchCosine = cos(uArgusHeadRotation.y);
-          value.xy = mat2(pitchCosine, -pitchSine, pitchSine, pitchCosine) * value.xy;
-          return value;
-        }
-        vec3 argusRotateHeadPoint(vec3 point) {
-          return uArgusHeadPivot + argusRotateHeadVector(point - uArgusHeadPivot);
-        }`
-      )
-      .replace(
-        '#include <beginnormal_vertex>',
-        `#include <beginnormal_vertex>
-        float argusNormalWeight = argusHeadWeight(position);
-        vec3 argusHeadNormal = argusRotateHeadVector(objectNormal);
-        objectNormal = normalize(mix(objectNormal, argusHeadNormal, argusNormalWeight));`
-      )
-      .replace(
-        '#include <begin_vertex>',
-        `#include <begin_vertex>
-        float argusPositionWeight = argusHeadWeight(position);
-        vec3 argusHeadPosition = argusRotateHeadPoint(position);
-        transformed = mix(transformed, argusHeadPosition, argusPositionWeight);`
-      );
+function createRavenRig(THREE, sourceMesh, bounds) {
+  const geometry = sourceMesh.geometry.clone();
+  const positions = geometry.getAttribute('position');
+  const skinIndices = new Uint16Array(positions.count * 4);
+  const skinWeights = new Float32Array(positions.count * 4);
+  const size = bounds.getSize(new THREE.Vector3());
+  const min = bounds.min;
+  const hip = new THREE.Vector3(min.x + size.x * 0.36, min.y + size.y * 0.32, 0.01);
+  const knee = new THREE.Vector3(min.x + size.x * 0.43, min.y + size.y * 0.20, 0.01);
+  const ankle = new THREE.Vector3(min.x + size.x * 0.44, min.y + size.y * 0.07, 0.01);
+  const base = new THREE.Vector3(min.x + size.x * 0.46, min.y + size.y * 0.56, 0);
+  const mid = new THREE.Vector3(min.x + size.x * 0.37, min.y + size.y * 0.70, 0);
+  const head = new THREE.Vector3(min.x + size.x * 0.25, min.y + size.y * 0.80, 0);
+
+  for (let vertex = 0; vertex < positions.count; vertex += 1) {
+    const x = positions.getX(vertex);
+    const y = positions.getY(vertex);
+    const headWeight = (1 - smoothStep(-0.12, 0.10, x)) * smoothStep(0.13, 0.28, y);
+    const neckRegion = (1 - smoothStep(-0.20, 0.15, x))
+      * smoothStep(-0.15, 0.08, y)
+      * (1 - smoothStep(0.22, 0.31, y));
+    const neckWeight = neckRegion * (1 - headWeight) * 0.85;
+    const offset = vertex * 4;
+    const legProgress = Math.max(0, Math.min(1, (-0.12 - y) / 0.28));
+    const legCenterX = -0.15 + legProgress * 0.10;
+    const legWidth = 1 - smoothStep(0.025, 0.085, Math.abs(x - legCenterX));
+    const legDepth = 1 - smoothStep(0.025, 0.085, Math.abs(positions.getZ(vertex) - 0.01));
+    const legZone = legWidth * legDepth * (1 - smoothStep(-0.25, -0.13, y));
+
+    if (legZone > 0.01) {
+      const legWeight = legZone * 0.92;
+      const upperWeight = 1 - smoothStep(0.18, 0.52, legProgress);
+      const footWeight = smoothStep(0.72, 0.96, legProgress);
+      const kneeWeight = Math.max(0, 1 - upperWeight - footWeight);
+      skinIndices[offset] = 1;
+      skinIndices[offset + 1] = 5;
+      skinIndices[offset + 2] = 6;
+      skinIndices[offset + 3] = 7;
+      skinWeights[offset] = 1 - legWeight;
+      skinWeights[offset + 1] = legWeight * upperWeight;
+      skinWeights[offset + 2] = legWeight * kneeWeight;
+      skinWeights[offset + 3] = legWeight * footWeight;
+    } else {
+      const bodyWeight = 1 - headWeight - neckWeight;
+      skinIndices[offset] = 1;
+      skinIndices[offset + 1] = 2;
+      skinIndices[offset + 2] = 3;
+      skinIndices[offset + 3] = 4;
+      skinWeights[offset] = bodyWeight;
+      skinWeights[offset + 1] = neckWeight * 0.28;
+      skinWeights[offset + 2] = neckWeight * 0.72;
+      skinWeights[offset + 3] = headWeight;
+    }
+  }
+
+  geometry.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(skinIndices, 4));
+  geometry.setAttribute('skinWeight', new THREE.Float32BufferAttribute(skinWeights, 4));
+
+  const rootBone = new THREE.Bone();
+  const bodyBone = new THREE.Bone();
+  const neckBaseBone = new THREE.Bone();
+  const neckMidBone = new THREE.Bone();
+  const headBone = new THREE.Bone();
+  const legRootBone = new THREE.Bone();
+  const legKneeBone = new THREE.Bone();
+  const footBone = new THREE.Bone();
+  rootBone.name = 'ArgusRoot';
+  bodyBone.name = 'Body';
+  neckBaseBone.name = 'NeckBase';
+  neckMidBone.name = 'NeckMid';
+  headBone.name = 'Head';
+  legRootBone.name = 'LegRoot';
+  legKneeBone.name = 'LegKnee';
+  footBone.name = 'Foot';
+  rootBone.add(bodyBone);
+  bodyBone.add(neckBaseBone);
+  neckBaseBone.add(neckMidBone);
+  neckMidBone.add(headBone);
+  bodyBone.add(legRootBone);
+  legRootBone.add(legKneeBone);
+  legKneeBone.add(footBone);
+  neckBaseBone.position.copy(base);
+  neckMidBone.position.copy(mid).sub(base);
+  headBone.position.copy(head).sub(mid);
+  legRootBone.position.copy(hip);
+  legKneeBone.position.copy(knee).sub(hip);
+  footBone.position.copy(ankle).sub(knee);
+
+  const skinnedMesh = new THREE.SkinnedMesh(geometry, sourceMesh.material);
+  skinnedMesh.name = sourceMesh.name;
+  skinnedMesh.position.copy(sourceMesh.position);
+  skinnedMesh.quaternion.copy(sourceMesh.quaternion);
+  skinnedMesh.scale.copy(sourceMesh.scale);
+  skinnedMesh.matrix.copy(sourceMesh.matrix);
+  skinnedMesh.matrixAutoUpdate = sourceMesh.matrixAutoUpdate;
+  skinnedMesh.visible = sourceMesh.visible;
+  skinnedMesh.layers.mask = sourceMesh.layers.mask;
+  skinnedMesh.castShadow = sourceMesh.castShadow;
+  skinnedMesh.receiveShadow = sourceMesh.receiveShadow;
+  skinnedMesh.frustumCulled = sourceMesh.frustumCulled;
+  skinnedMesh.renderOrder = sourceMesh.renderOrder;
+  skinnedMesh.userData = { ...sourceMesh.userData };
+  sourceMesh.parent.add(skinnedMesh);
+  skinnedMesh.add(rootBone);
+  skinnedMesh.updateMatrixWorld(true);
+
+  const bones = [
+    rootBone,
+    bodyBone,
+    neckBaseBone,
+    neckMidBone,
+    headBone,
+    legRootBone,
+    legKneeBone,
+    footBone
+  ];
+  const skeleton = new THREE.Skeleton(bones);
+  skeleton.calculateInverses();
+  skinnedMesh.bind(skeleton, skinnedMesh.matrixWorld);
+  sourceMesh.parent.remove(sourceMesh);
+
+  return {
+    neckBaseBone,
+    neckMidBone,
+    headBone,
+    legRootBone,
+    legKneeBone,
+    footBone,
+    geometry,
+    skeleton
   };
-  material.customProgramCacheKey = () => 'argus-raven-local-head-motion-v2';
 }
 
 export default function LandingRaven({ language, prefersReducedMotion }) {
@@ -95,7 +184,12 @@ export default function LandingRaven({ language, prefersReducedMotion }) {
     let glanceSide = 1;
     let glanceActive = false;
     let wasTracking = false;
+    let nextLegLiftAt = 5;
+    let legLiftStart = 0;
+    let legLiftActive = false;
     const modelMaterials = new Set();
+    const modelGeometries = new Set();
+    const modelSkeletons = new Set();
     const draw = () => {
       if (!cancelled && renderer && scene && camera) renderer.render(scene, camera);
     };
@@ -104,6 +198,14 @@ export default function LandingRaven({ language, prefersReducedMotion }) {
       frame = 0;
       if (cancelled || !renderer || !headMotion) return;
       if (reducedMotionRef.current) {
+        headMotion.rotation.set(0, 0, 0);
+        headMotion.neckBaseBone.rotation.set(0, 0, 0);
+        headMotion.neckMidBone.rotation.set(0, 0, 0);
+        headMotion.headBone.rotation.set(0, 0, 0);
+        headMotion.legRootBone.rotation.set(0, 0, 0);
+        headMotion.legKneeBone.rotation.set(0, 0, 0);
+        headMotion.footBone.rotation.set(0, 0, 0);
+        headMotion.legLift = 0;
         draw();
         return;
       }
@@ -115,6 +217,7 @@ export default function LandingRaven({ language, prefersReducedMotion }) {
         const pointer = pointerRef.current;
         let targetYaw = 0;
         let targetPitch = 0;
+        let targetCant = 0;
 
         if (pointer.active) {
           if (!wasTracking) {
@@ -124,6 +227,7 @@ export default function LandingRaven({ language, prefersReducedMotion }) {
           wasTracking = true;
           targetYaw = pointer.x * 0.25;
           targetPitch = pointer.y * 0.17;
+          targetCant = pointer.x * 0.07;
         } else {
           if (wasTracking) {
             wasTracking = false;
@@ -140,11 +244,14 @@ export default function LandingRaven({ language, prefersReducedMotion }) {
             const phase = elapsed - glanceStart;
             if (phase < 0.22) {
               const progress = phase / 0.22;
-              targetYaw = glanceSide * 0.13 * progress * progress * (3 - 2 * progress);
+              const eased = progress * progress * (3 - 2 * progress);
+              targetYaw = glanceSide * 0.26 * eased;
+              targetCant = glanceSide * 0.08 * eased;
             } else if (phase < 0.48) {
               const progress = (phase - 0.22) / 0.26;
               const eased = progress * progress * (3 - 2 * progress);
-              targetYaw = glanceSide * 0.13 * (1 - eased);
+              targetYaw = glanceSide * 0.26 * (1 - eased);
+              targetCant = glanceSide * 0.08 * (1 - eased);
             } else {
               glanceActive = false;
             }
@@ -163,6 +270,39 @@ export default function LandingRaven({ language, prefersReducedMotion }) {
           9,
           delta
         );
+        headMotion.rotation.z = THREE.MathUtils.damp(
+          headMotion.rotation.z,
+          targetCant,
+          9,
+          delta
+        );
+        headMotion.neckBaseBone.rotation.y = headMotion.rotation.x * 0.12;
+        headMotion.neckMidBone.rotation.y = headMotion.rotation.x * 0.20;
+        headMotion.headBone.rotation.y = headMotion.rotation.x * 0.68;
+        const headTilt = headMotion.rotation.y + headMotion.rotation.z;
+        headMotion.neckBaseBone.rotation.z = headTilt * 0.12;
+        headMotion.neckMidBone.rotation.z = headTilt * 0.20;
+        headMotion.headBone.rotation.z = headTilt * 0.68;
+        if (!legLiftActive && elapsed >= nextLegLiftAt) {
+          legLiftActive = true;
+          legLiftStart = elapsed;
+          nextLegLiftAt = elapsed + 5;
+        }
+        let targetLegLift = 0;
+        if (legLiftActive) {
+          const phase = elapsed - legLiftStart;
+          if (phase < 0.40) {
+            targetLegLift = smoothStep(0, 0.40, phase);
+          } else if (phase < 0.88) {
+            targetLegLift = 1 - smoothStep(0.40, 0.88, phase);
+          } else {
+            legLiftActive = false;
+          }
+        }
+        headMotion.legLift = THREE.MathUtils.damp(headMotion.legLift, targetLegLift, 11, delta);
+        headMotion.legRootBone.rotation.z = -0.08 * headMotion.legLift;
+        headMotion.legKneeBone.rotation.z = 0.95 * headMotion.legLift;
+        headMotion.footBone.rotation.z = -0.35 * headMotion.legLift;
         draw();
       }
 
@@ -238,30 +378,30 @@ export default function LandingRaven({ language, prefersReducedMotion }) {
         centeredModel.scale.setScalar(scale);
         scene.add(centeredModel);
 
-        headMotion = {
-          rotation: new THREE.Vector2(),
-          pivot: new THREE.Vector3(
-            bounds.min.x + size.x * 0.30,
-            bounds.min.y + size.y * 0.64,
-            center.z
-          )
-        };
+        const meshObjects = [];
         model.traverse((object) => {
-          if (!object.isMesh) return;
+          if (object.isMesh) meshObjects.push(object);
+        });
+        meshObjects.forEach((object) => {
           const sourceMaterials = Array.isArray(object.material)
             ? object.material
             : [object.material];
           const clonedMaterials = sourceMaterials.map((sourceMaterial) => {
             const material = sourceMaterial.clone();
-            if (material.isMeshStandardMaterial || material.isMeshPhysicalMaterial) {
-              addHeadMotion(material, headMotion);
-            }
             modelMaterials.add(material);
             return material;
           });
-          object.material = Array.isArray(object.material)
-            ? clonedMaterials
-            : clonedMaterials[0];
+          object.material = Array.isArray(object.material) ? clonedMaterials : clonedMaterials[0];
+          if (!headMotion) {
+            const rig = createRavenRig(THREE, object, bounds);
+            modelGeometries.add(rig.geometry);
+            modelSkeletons.add(rig.skeleton);
+            headMotion = {
+              ...rig,
+              rotation: new THREE.Vector3(),
+              legLift: 0
+            };
+          }
         });
 
         const fitCamera = () => {
@@ -314,6 +454,8 @@ export default function LandingRaven({ language, prefersReducedMotion }) {
       resizeObserver?.disconnect();
       intersectionObserver?.disconnect();
       modelMaterials.forEach((material) => material.dispose());
+      modelGeometries.forEach((geometry) => geometry.dispose());
+      modelSkeletons.forEach((skeleton) => skeleton.dispose());
       renderer?.dispose();
       canvasHostRef.current?.replaceChildren();
     };

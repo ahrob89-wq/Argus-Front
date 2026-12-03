@@ -28,8 +28,8 @@ function addHeadMotion(material, motion) {
         uniform vec2 uArgusHeadRotation;
         uniform vec3 uArgusHeadPivot;
         float argusHeadWeight(vec3 point) {
-          float horizontalWeight = 1.0 - smoothstep(-0.30, 0.05, point.x);
-          float verticalWeight = smoothstep(-0.10, 0.16, point.y);
+          float horizontalWeight = 1.0 - smoothstep(-0.08, 0.08, point.x);
+          float verticalWeight = smoothstep(-0.14, 0.12, point.y);
           return horizontalWeight * verticalWeight;
         }
         vec3 argusRotateHeadVector(vec3 value) {
@@ -122,8 +122,8 @@ export default function LandingRaven({ language, prefersReducedMotion }) {
             nextGlanceAt = elapsed + 3;
           }
           wasTracking = true;
-          targetYaw = pointer.x * 0.16;
-          targetPitch = pointer.y * 0.11;
+          targetYaw = pointer.x * 0.25;
+          targetPitch = pointer.y * 0.17;
         } else {
           if (wasTracking) {
             wasTracking = false;
@@ -140,11 +140,11 @@ export default function LandingRaven({ language, prefersReducedMotion }) {
             const phase = elapsed - glanceStart;
             if (phase < 0.22) {
               const progress = phase / 0.22;
-              targetYaw = glanceSide * 0.10 * progress * progress * (3 - 2 * progress);
+              targetYaw = glanceSide * 0.13 * progress * progress * (3 - 2 * progress);
             } else if (phase < 0.48) {
               const progress = (phase - 0.22) / 0.26;
               const eased = progress * progress * (3 - 2 * progress);
-              targetYaw = glanceSide * 0.10 * (1 - eased);
+              targetYaw = glanceSide * 0.13 * (1 - eased);
             } else {
               glanceActive = false;
             }

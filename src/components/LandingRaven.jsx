@@ -1,133 +1,330 @@
+import { useEffect, useRef, useState } from 'react';
+import { Bird } from 'lucide-react';
+import ravenAssetUrl from '../../crow.glb?url';
+
+let ravenModelPromise;
+
+function loadRavenModel(GLTFLoader) {
+  if (!ravenModelPromise) {
+    ravenModelPromise = new GLTFLoader().loadAsync(ravenAssetUrl).catch((error) => {
+      ravenModelPromise = undefined;
+      throw error;
+    });
+  }
+  return ravenModelPromise;
+}
+
+function getPreenAngle(time) {
+  const cycle = time % 9;
+  const poses = [
+    [0, 0],
+    [6.8, 0],
+    [7.05, 0.15],
+    [7.28, 0.48],
+    [7.42, 0.18],
+    [7.58, 0.58],
+    [7.85, 0],
+    [9, 0]
+  ];
+
+  for (let index = 1; index < poses.length; index += 1) {
+    const [endTime, endAngle] = poses[index];
+    if (cycle > endTime) continue;
+    const [startTime, startAngle] = poses[index - 1];
+    const amount = (cycle - startTime) / (endTime - startTime);
+    const eased = amount * amount * (3 - 2 * amount);
+    return startAngle + (endAngle - startAngle) * eased;
+  }
+
+  return 0;
+}
+
+function addHeadMotion(THREE, material, headMotion) {
+  const originalCompile = material.onBeforeCompile;
+  material.onBeforeCompile = (shader, renderer) => {
+    originalCompile.call(material, shader, renderer);
+    shader.uniforms.uArgusHeadNod = headMotion.angle;
+    shader.uniforms.uArgusModelBounds = { value: headMotion.bounds };
+    shader.uniforms.uArgusHeadPivot = { value: headMotion.pivot };
+
+    shader.vertexShader = shader.vertexShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+        uniform float uArgusHeadNod;
+        uniform vec4 uArgusModelBounds;
+        uniform vec2 uArgusHeadPivot;
+        vec2 argusRotate2d(vec2 value, float angle) {
+          float sine = sin(angle);
+          float cosine = cos(angle);
+          return vec2(cosine * value.x - sine * value.y, sine * value.x + cosine * value.y);
+        }`
+      )
+      .replace(
+        '#include <beginnormal_vertex>',
+        `#include <beginnormal_vertex>
+        vec2 argusNormalizedPosition = (position.xy - uArgusModelBounds.xy) / uArgusModelBounds.zw;
+        float argusHeadWeight = smoothstep(0.58, 0.84, 1.0 - argusNormalizedPosition.x)
+          * smoothstep(0.48, 0.73, argusNormalizedPosition.y);
+        objectNormal.xy = mix(
+          objectNormal.xy,
+          argusRotate2d(objectNormal.xy, uArgusHeadNod),
+          argusHeadWeight
+        );`
+      )
+      .replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+        vec2 argusHeadOffset = transformed.xy - uArgusHeadPivot;
+        transformed.xy += (
+          argusRotate2d(argusHeadOffset, uArgusHeadNod) - argusHeadOffset
+        ) * argusHeadWeight;`
+      );
+  };
+  material.customProgramCacheKey = () => 'argus-raven-head-motion-v1';
+}
+
 export default function LandingRaven({ language, prefersReducedMotion }) {
+  const hostRef = useRef(null);
+  const canvasHostRef = useRef(null);
+  const pointerRef = useRef({ x: 0, y: 0 });
+  const prefersReducedMotionRef = useRef(prefersReducedMotion);
+  const requestFrameRef = useRef(null);
+  const [status, setStatus] = useState('loading');
+  prefersReducedMotionRef.current = prefersReducedMotion;
+
+  useEffect(() => {
+    requestFrameRef.current?.();
+  }, [prefersReducedMotion]);
+
+  useEffect(() => {
+    let cancelled = false;
+    let renderer;
+    let frame = 0;
+    let lastFrame = 0;
+    let visible = true;
+    let resizeObserver;
+    let intersectionObserver;
+    let scene;
+    let camera;
+    let modelMotion;
+    let headMotion;
+    const materials = new Set();
+    const draw = () => {
+      if (!cancelled && renderer && scene && camera) renderer.render(scene, camera);
+    };
+
+    const renderFrame = (timestamp) => {
+      frame = 0;
+      if (cancelled || !renderer || !modelMotion || !headMotion) return;
+      if (prefersReducedMotionRef.current) {
+        draw();
+        return;
+      }
+
+      if (timestamp - lastFrame >= 1000 / 30) {
+        lastFrame = timestamp;
+        const elapsed = (timestamp - animationStart) / 1000;
+        const pointer = pointerRef.current;
+        modelMotion.position.y = Math.sin(elapsed * 0.8) * 0.022;
+        modelMotion.rotation.y += (pointer.x * 0.2 - modelMotion.rotation.y) * 0.075;
+        modelMotion.rotation.x += (pointer.y * -0.09 - modelMotion.rotation.x) * 0.075;
+        modelMotion.rotation.z = Math.sin(elapsed * 0.42) * 0.008;
+        headMotion.angle.value = getPreenAngle(elapsed) + pointer.y * 0.08;
+        draw();
+      }
+
+      if (visible) frame = window.requestAnimationFrame(renderFrame);
+    };
+
+    const requestFrame = () => {
+      if (cancelled || !visible) return;
+      if (prefersReducedMotionRef.current) {
+        draw();
+      } else if (!frame) {
+        frame = window.requestAnimationFrame(renderFrame);
+      }
+    };
+
+    requestFrameRef.current = requestFrame;
+    let animationStart = 0;
+
+    const initialize = async () => {
+      try {
+        const [THREE, { GLTFLoader }] = await Promise.all([
+          import('three'),
+          import('three/addons/loaders/GLTFLoader.js')
+        ]);
+        if (cancelled || !hostRef.current || !canvasHostRef.current) return;
+
+        renderer = new THREE.WebGLRenderer({
+          alpha: true,
+          antialias: true,
+          powerPreference: 'low-power'
+        });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+        renderer.setClearColor(0x000000, 0);
+        renderer.outputColorSpace = THREE.SRGBColorSpace;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.08;
+        renderer.domElement.className = 'landing-raven-canvas';
+        renderer.domElement.setAttribute('aria-hidden', 'true');
+        canvasHostRef.current.replaceChildren(renderer.domElement);
+
+        scene = new THREE.Scene();
+        camera = new THREE.PerspectiveCamera(36, 1, 0.1, 40);
+        scene.add(new THREE.HemisphereLight(0xdff4e7, 0x141b17, 1.45));
+
+        const keyLight = new THREE.DirectionalLight(0xfff5e8, 2.1);
+        keyLight.position.set(-2.2, 3.2, 4);
+        scene.add(keyLight);
+
+        const fillLight = new THREE.DirectionalLight(0xd4f2e0, 0.85);
+        fillLight.position.set(2.5, 0.8, 2.7);
+        scene.add(fillLight);
+
+        const rimLight = new THREE.PointLight(0x65c995, 4.5, 7, 2);
+        rimLight.position.set(-1.6, 1.2, -1.2);
+        scene.add(rimLight);
+
+        const gltf = await loadRavenModel(GLTFLoader);
+        if (cancelled) {
+          renderer.dispose();
+          return;
+        }
+
+        const model = gltf.scene.clone(true);
+        const bounds = new THREE.Box3().setFromObject(model);
+        const size = bounds.getSize(new THREE.Vector3());
+        const center = bounds.getCenter(new THREE.Vector3());
+        const largestDimension = Math.max(size.x, size.y, size.z);
+        const scale = 1.9 / largestDimension;
+
+        modelMotion = new THREE.Group();
+        const centeredModel = new THREE.Group();
+        centeredModel.position.copy(center).multiplyScalar(-1);
+        centeredModel.add(model);
+        centeredModel.scale.setScalar(scale);
+        modelMotion.add(centeredModel);
+        scene.add(modelMotion);
+
+        headMotion = {
+          angle: { value: 0 },
+          bounds: new THREE.Vector4(bounds.min.x, bounds.min.y, size.x, size.y),
+          pivot: new THREE.Vector2(
+            bounds.min.x + size.x * 0.3,
+            bounds.min.y + size.y * 0.63
+          )
+        };
+
+        model.traverse((object) => {
+          if (!object.isMesh) return;
+          object.frustumCulled = false;
+          object.castShadow = true;
+          object.receiveShadow = true;
+          const sourceMaterials = Array.isArray(object.material)
+            ? object.material
+            : [object.material];
+          const clonedMaterials = sourceMaterials.map((sourceMaterial) => {
+            const material = sourceMaterial.clone();
+            if (material.isMeshStandardMaterial || material.isMeshPhysicalMaterial) {
+              addHeadMotion(THREE, material, headMotion);
+            }
+            materials.add(material);
+            return material;
+          });
+          object.material = Array.isArray(object.material)
+            ? clonedMaterials
+            : clonedMaterials[0];
+        });
+
+        const fitCamera = () => {
+          const { width, height } = hostRef.current.getBoundingClientRect();
+          if (!width || !height) return;
+          camera.aspect = width / height;
+          const verticalFov = THREE.MathUtils.degToRad(camera.fov);
+          const verticalDistance = size.y * scale / (2 * Math.tan(verticalFov / 2));
+          const horizontalDistance = size.x * scale
+            / (2 * Math.tan(verticalFov / 2) * camera.aspect);
+          camera.position.set(0, 0, Math.max(verticalDistance, horizontalDistance) * 1.78);
+          camera.lookAt(0, 0, 0);
+          camera.updateProjectionMatrix();
+          renderer.setSize(width, height, false);
+          requestFrame();
+        };
+
+        resizeObserver = new ResizeObserver(fitCamera);
+        resizeObserver.observe(hostRef.current);
+        fitCamera();
+
+        if ('IntersectionObserver' in window) {
+          intersectionObserver = new IntersectionObserver(([entry]) => {
+            visible = entry.isIntersecting;
+            if (visible) requestFrame();
+            else if (frame) {
+              window.cancelAnimationFrame(frame);
+              frame = 0;
+            }
+          }, { threshold: 0.01 });
+          intersectionObserver.observe(hostRef.current);
+        }
+
+        animationStart = performance.now();
+        setStatus('ready');
+        requestFrame();
+      } catch (error) {
+        if (cancelled) return;
+        console.error('Unable to load the Argus raven model.', error);
+        setStatus('error');
+      }
+    };
+
+    initialize();
+
+    return () => {
+      cancelled = true;
+      if (requestFrameRef.current === requestFrame) requestFrameRef.current = null;
+      if (frame) window.cancelAnimationFrame(frame);
+      resizeObserver?.disconnect();
+      intersectionObserver?.disconnect();
+      materials.forEach((material) => material.dispose());
+      renderer?.dispose();
+      canvasHostRef.current?.replaceChildren();
+    };
+  }, []);
+
   const handlePointerMove = (event) => {
     if (prefersReducedMotion || event.pointerType !== 'mouse') return;
-
     const bounds = event.currentTarget.getBoundingClientRect();
     if (!bounds.width || !bounds.height) return;
-
-    const x = ((event.clientX - bounds.left) / bounds.width - 0.5) * 2;
-    const y = ((event.clientY - bounds.top) / bounds.height - 0.5) * 2;
-    const scene = event.currentTarget.style;
-    scene.setProperty('--raven-shift-x', `${(x * 11).toFixed(2)}px`);
-    scene.setProperty('--raven-shift-y', `${(y * 8).toFixed(2)}px`);
-    scene.setProperty('--raven-tilt-x', `${(y * -3).toFixed(2)}deg`);
-    scene.setProperty('--raven-tilt-y', `${(x * 4).toFixed(2)}deg`);
-    scene.setProperty('--raven-counter-shift-x', `${(x * -14).toFixed(2)}px`);
-    scene.setProperty('--raven-counter-shift-y', `${(y * -10).toFixed(2)}px`);
+    pointerRef.current = {
+      x: Math.max(-1, Math.min(1, ((event.clientX - bounds.left) / bounds.width - 0.5) * 2)),
+      y: Math.max(-1, Math.min(1, ((event.clientY - bounds.top) / bounds.height - 0.5) * 2))
+    };
   };
 
-  const resetPointer = (event) => {
-    const scene = event.currentTarget.style;
-    scene.setProperty('--raven-shift-x', '0px');
-    scene.setProperty('--raven-shift-y', '0px');
-    scene.setProperty('--raven-tilt-x', '0deg');
-    scene.setProperty('--raven-tilt-y', '0deg');
-    scene.setProperty('--raven-counter-shift-x', '0px');
-    scene.setProperty('--raven-counter-shift-y', '0px');
+  const resetPointer = () => {
+    pointerRef.current = { x: 0, y: 0 };
   };
 
   return (
     <div
+      ref={hostRef}
       className="landing-raven-scene"
+      data-raven-status={status}
       role="img"
       aria-label={language === 'ar'
-        ? 'غراب هندسي بألوان أرغوس، يتحرك مع المؤشر وينظف ريشه بمنقاره.'
-        : 'An Argus-colored geometric raven that follows the pointer and preens its feathers.'}
+        ? 'غراب ثلاثي الأبعاد يتفاعل مع حركة المؤشر.'
+        : 'An interactive three-dimensional raven that responds to pointer movement.'}
       onPointerMove={handlePointerMove}
       onPointerLeave={resetPointer}
     >
-      <svg className="landing-raven-art" viewBox="0 0 620 480" aria-hidden="true">
-        <defs>
-          <radialGradient id="raven-aura">
-            <stop offset="0" stopColor="var(--raven-glow)" stopOpacity=".34" />
-            <stop offset=".58" stopColor="var(--raven-glow)" stopOpacity=".12" />
-            <stop offset="1" stopColor="var(--raven-glow)" stopOpacity="0" />
-          </radialGradient>
-          <linearGradient id="raven-body-gradient" x1=".15" y1=".1" x2=".86" y2=".95">
-            <stop stopColor="var(--raven-highlight)" />
-            <stop offset=".42" stopColor="var(--raven-mid)" />
-            <stop offset="1" stopColor="var(--raven-deep)" />
-          </linearGradient>
-          <linearGradient id="raven-wing-gradient" x1=".08" y1=".05" x2=".9" y2=".9">
-            <stop stopColor="var(--raven-wing-light)" />
-            <stop offset=".54" stopColor="var(--raven-mid)" />
-            <stop offset="1" stopColor="var(--raven-deep)" />
-          </linearGradient>
-          <linearGradient id="raven-feather-gradient" x1="0" y1="0" x2="1" y2="1">
-            <stop stopColor="var(--raven-feather-light)" />
-            <stop offset="1" stopColor="var(--raven-deep)" />
-          </linearGradient>
-          <linearGradient id="raven-beak-gradient" x1="0" y1="0" x2="1" y2="1">
-            <stop stopColor="var(--raven-beak-light)" />
-            <stop offset="1" stopColor="var(--raven-deep)" />
-          </linearGradient>
-          <filter id="raven-shadow" x="-.3" y="-.3" width="1.6" height="1.8">
-            <feDropShadow dx="0" dy="18" stdDeviation="13" floodColor="var(--raven-shadow)" floodOpacity=".42" />
-          </filter>
-          <filter id="raven-eye-glow" x="-300%" y="-300%" width="700%" height="700%">
-            <feGaussianBlur stdDeviation="4" result="blur" />
-            <feMerge>
-              <feMergeNode in="blur" />
-              <feMergeNode in="SourceGraphic" />
-            </feMerge>
-          </filter>
-        </defs>
-
-        <ellipse cx="314" cy="228" rx="217" ry="197" fill="url(#raven-aura)" />
-        <g className="landing-raven-orbits">
-          <ellipse cx="314" cy="228" rx="196" ry="151" transform="rotate(-24 314 228)" />
-          <ellipse cx="314" cy="228" rx="164" ry="180" transform="rotate(32 314 228)" />
-          <path d="M108 246a206 206 0 0 1 36-92M487 158a206 206 0 0 1 31 76" />
-        </g>
-        <g className="landing-raven-stars">
-          <circle cx="139" cy="204" r="2.5" />
-          <circle cx="489" cy="260" r="2" />
-          <circle cx="418" cy="88" r="2.5" />
-          <circle cx="197" cy="115" r="1.8" />
-          <path d="M475 119v12m-6-6h12M132 295v10m-5-5h10" />
-        </g>
-
-        <ellipse className="landing-raven-ground-shadow" cx="320" cy="397" rx="142" ry="17" />
-        <path className="landing-raven-perch" d="M201 385h233l-19 13H219z" />
-        <path className="landing-raven-perch-edge" d="M219 398h215" />
-
-        <g className="landing-raven-parallax">
-          <g className="landing-raven-bird" filter="url(#raven-shadow)">
-            <g className="landing-raven-legs">
-              <path d="M303 280l9 80-19 23h21l19-20-4-86z" />
-              <path d="M344 277l5 81-13 22h19l16-20-3-88z" />
-              <path d="M289 381l-17 8h55l8-5-10-5h-36zm58 0-17 8h67l-7-8-12-3-9 4z" />
-            </g>
-
-            <path className="landing-raven-tail" d="M282 230l-68 91-50 26 52-84 39-48z" />
-            <path className="landing-raven-tail-feather" d="M275 242l-50 80-35 22 47-82z" />
-            <path className="landing-raven-tail-feather landing-raven-tail-feather-two" d="M292 246l-43 74-31 22 42-79z" />
-
-            <path className="landing-raven-torso" d="M269 199c12-29 39-47 72-48 38-1 67 22 75 54l-17 65-48 40-65-17-48 28 24-62z" />
-            <path className="landing-raven-wing" d="M278 180c25-25 62-34 95-20l44 38-32 44-48 39-72-19-40 20 24-51z" />
-            <path className="landing-raven-feather feather-one" d="M275 184l37-21-26 57-46 43-26 3z" />
-            <path className="landing-raven-feather feather-two" d="M309 165l34-12-28 62-43 46-31 4z" />
-            <path className="landing-raven-feather feather-three" d="M340 157l32 5-28 56-39 40-31 7z" />
-            <path className="landing-raven-feather feather-four" d="M369 166l29 29-34 42-42 30-22 4z" />
-            <path className="landing-raven-wing-shine" d="M286 194c21-21 45-31 70-32" />
-            <path className="landing-raven-preen-mark" d="M374 211l11-8 9 10-10 9z" />
-
-            <g className="landing-raven-head">
-              <path className="landing-raven-neck" d="M306 185c-8-23-8-58 10-82 14-19 38-27 61-19 17 6 27 19 34 31l34 11-35 13c-10 8-14 23-10 43l-23 27-44-5z" />
-              <path className="landing-raven-crown" d="M316 108c16-28 48-38 73-21l18 16-43 7z" />
-              <path className="landing-raven-beak" d="M397 112l65 12-61 13-16-9z" />
-              <path className="landing-raven-beak-shine" d="M403 114l43 9-40 2z" />
-              <circle className="landing-raven-eye-halo" cx="380" cy="105" r="10" filter="url(#raven-eye-glow)" />
-              <circle className="landing-raven-eye" cx="380" cy="105" r="4.3" />
-              <circle className="landing-raven-eye-glint" cx="381.5" cy="103.5" r="1.2" />
-            </g>
-          </g>
-          <g className="landing-raven-foreground">
-            <path className="landing-raven-feather-float" d="M448 324c17-17 23-33 20-47 12 20 5 38-20 47z" />
-            <path className="landing-raven-feather-trail" d="M449 326c8-8 13-16 17-26" />
-          </g>
-        </g>
-      </svg>
+      <div ref={canvasHostRef} className="landing-raven-canvas-host" />
+      {status !== 'ready' && (
+        <div className="landing-raven-fallback" aria-hidden="true">
+          <Bird size={76} strokeWidth={1.1} />
+        </div>
+      )}
     </div>
   );
 }

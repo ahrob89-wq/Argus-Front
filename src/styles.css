@@ -2673,17 +2673,9 @@ html[dir="rtl"] .pulse-meter-track > b { transform-origin: right center; }
 .landing-primary-button:hover { background: light-dark(#9f0f2d, #fb2d5b); border-color: light-dark(#9f0f2d, #fb2d5b); box-shadow: 0 6px 24px rgba(91, 154, 120, .45); }
 .landing-promise { margin-top: 17px; color: light-dark(#4e4f56, #8b8d96); font-size: 12px; line-height: 1.7; }
 
-/* Geometric raven artwork for the landing hero */
+/* Three-dimensional raven artwork for the landing hero */
 .landing-raven-scene {
-  --raven-deep: light-dark(#173022, #101a14);
-  --raven-mid: light-dark(#3d7a5a, #347550);
-  --raven-highlight: light-dark(#8ab697, #69a982);
-  --raven-wing-light: light-dark(#6f9e79, #4e8d68);
-  --raven-feather-light: light-dark(#a6c8a9, #67a77f);
-  --raven-beak-light: light-dark(#c2d7b8, #a3c8a9);
-  --raven-glow: light-dark(rgba(61, 122, 90, .46), rgba(91, 154, 120, .56));
-  --raven-line: light-dark(rgba(61, 122, 90, .32), rgba(91, 154, 120, .34));
-  --raven-shadow: light-dark(#183323, #030907);
+  --raven-glow: light-dark(rgba(67, 140, 96, .24), rgba(54, 143, 93, .28));
   position: relative;
   z-index: 3;
   width: 100%;
@@ -2691,68 +2683,56 @@ html[dir="rtl"] .pulse-meter-track > b { transform-origin: right center; }
   display: grid;
   place-items: center;
   isolation: isolate;
-  perspective: 1100px;
 }
 .landing-hero > .landing-raven-scene { z-index: 3; }
 .landing-raven-scene::before {
   position: absolute;
-  inset: 9%;
+  inset: 11% 9%;
   z-index: -1;
   background: radial-gradient(ellipse, var(--raven-glow), transparent 68%);
   border-radius: 50%;
   content: "";
-  filter: blur(26px);
-  opacity: .46;
+  filter: blur(38px);
+  opacity: .8;
 }
-.landing-raven-art { width: 100%; height: 100%; overflow: visible; }
-.landing-raven-orbits ellipse, .landing-raven-orbits path { fill: none; stroke: var(--raven-line); stroke-width: 1; }
-.landing-raven-orbits ellipse:first-child { stroke-dasharray: 2 9; opacity: .7; }
-.landing-raven-orbits ellipse:nth-child(2) { stroke-dasharray: 1 11; opacity: .46; }
-.landing-raven-orbits path { stroke-dasharray: 1 7; opacity: .62; }
-.landing-raven-stars { fill: var(--raven-highlight); stroke: var(--raven-line); stroke-width: 1; opacity: .68; }
-.landing-raven-ground-shadow { fill: light-dark(rgba(25, 55, 36, .12), rgba(0, 0, 0, .4)); filter: blur(9px); }
-.landing-raven-perch { fill: var(--raven-deep); opacity: .88; }
-.landing-raven-perch-edge { fill: none; stroke: var(--raven-highlight); stroke-width: 1; opacity: .65; }
-.landing-raven-parallax { transform: perspective(1100px) rotateX(var(--raven-tilt-x, 0deg)) rotateY(var(--raven-tilt-y, 0deg)); transform-style: preserve-3d; transition: transform .24s ease-out; }
-.landing-raven-bird { transform: translate3d(var(--raven-shift-x, 0px), var(--raven-shift-y, 0px), 0); transform-origin: center; transition: transform .28s ease-out; }
-.landing-raven-legs { fill: var(--raven-deep); stroke: var(--raven-highlight); stroke-width: 1.1; stroke-linejoin: round; }
-.landing-raven-tail { fill: var(--raven-deep); }
-.landing-raven-tail-feather { fill: var(--raven-mid); }
-.landing-raven-tail-feather-two { fill: var(--raven-highlight); opacity: .76; }
-.landing-raven-torso, .landing-raven-neck { fill: url(#raven-body-gradient); stroke: var(--raven-line); stroke-width: 1.2; stroke-linejoin: round; }
-.landing-raven-wing { fill: url(#raven-wing-gradient); stroke: var(--raven-line); stroke-width: 1.1; stroke-linejoin: round; }
-.landing-raven-feather { fill: url(#raven-feather-gradient); stroke: var(--raven-line); stroke-width: .8; stroke-linejoin: round; }
-.landing-raven-feather.feather-two { opacity: .94; }
-.landing-raven-feather.feather-three { opacity: .88; }
-.landing-raven-feather.feather-four { opacity: .8; }
-.landing-raven-wing-shine { fill: none; stroke: light-dark(rgba(231, 248, 227, .64), rgba(197, 235, 205, .46)); stroke-width: 2; stroke-linecap: round; opacity: .64; }
-.landing-raven-head { transform-box: view-box; transform-origin: 380px 137px; animation: landing-raven-preen 7.2s ease-in-out infinite; }
-.landing-raven-crown { fill: var(--raven-deep); }
-.landing-raven-beak { fill: url(#raven-beak-gradient); stroke: var(--raven-line); stroke-width: .8; stroke-linejoin: round; }
-.landing-raven-beak-shine { fill: none; stroke: light-dark(rgba(235, 249, 232, .72), rgba(220, 244, 224, .52)); stroke-width: 1.4; stroke-linecap: round; }
-.landing-raven-eye-halo { fill: var(--raven-glow); opacity: .72; }
-.landing-raven-eye { fill: light-dark(#397c54, #8bdaa7); }
-.landing-raven-eye-glint { fill: #f5fff5; }
-.landing-raven-preen-mark { fill: var(--raven-feather-light); stroke: var(--raven-highlight); stroke-width: 1; transform-box: fill-box; transform-origin: center; animation: landing-raven-feather-twitch 7.2s ease-in-out infinite; }
-.landing-raven-foreground { transform: translate3d(var(--raven-counter-shift-x, 0px), var(--raven-counter-shift-y, 0px), 0); transition: transform .34s ease-out; }
-.landing-raven-feather-float { fill: var(--raven-feather-light); opacity: .82; transform-origin: center; animation: landing-raven-float 5s ease-in-out infinite; }
-.landing-raven-feather-trail { fill: none; stroke: var(--raven-line); stroke-width: 1; stroke-linecap: round; }
-@keyframes landing-raven-preen {
-  0%, 72%, 100% { transform: rotate(0deg) translateY(0); }
-  75% { transform: rotate(12deg) translateY(1px); }
-  77% { transform: rotate(34deg) translateY(3px); }
-  78% { transform: rotate(14deg) translateY(1px); }
-  80% { transform: rotate(31deg) translateY(3px); }
-  83% { transform: rotate(0deg) translateY(0); }
+.landing-raven-scene::after {
+  position: absolute;
+  bottom: 10%;
+  left: 18%;
+  z-index: -1;
+  width: 64%;
+  height: 13%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, light-dark(rgba(15, 30, 20, .2), rgba(0, 0, 0, .42)), transparent 72%);
+  content: "";
+  filter: blur(12px);
+  pointer-events: none;
 }
-@keyframes landing-raven-feather-twitch {
-  0%, 73%, 100% { transform: translate(0, 0) scale(1); }
-  77% { transform: translate(2px, 2px) scale(1.12); }
-  80% { transform: translate(-1px, 1px) scale(.96); }
+.landing-raven-canvas-host {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
 }
-@keyframes landing-raven-float {
-  0%, 100% { transform: translateY(0) rotate(-8deg); }
-  50% { transform: translateY(-9px) rotate(8deg); }
+.landing-raven-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.landing-raven-fallback {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  color: light-dark(rgba(50, 105, 72, .62), rgba(122, 190, 149, .7));
+  filter: drop-shadow(0 0 20px var(--raven-glow));
+  opacity: .64;
+  transition: opacity .3s ease;
+}
+.landing-raven-scene[data-raven-status="ready"] .landing-raven-fallback {
+  opacity: 0;
+  pointer-events: none;
 }
 .landing-features { padding: 65px max(32px, calc((100% - 1140px) / 2)) 76px; background: light-dark(#e5e6eb, #14151a); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
 .landing-section-heading { display: flex; align-items: end; justify-content: space-between; gap: 35px; margin-bottom: 26px; }
@@ -3006,8 +2986,6 @@ html[dir="rtl"] .pulse-meter-track > b { transform-origin: right center; }
   .landing-feature-card, .landing-feature-card:hover { transition: none; transform: none; }
   .landing-floating-icon { transition: none; transform: none; }
   .landing-floating-glyph { animation: none; }
-  .landing-raven-parallax, .landing-raven-bird, .landing-raven-foreground { transition: none; transform: none; }
-  .landing-raven-head, .landing-raven-preen-mark, .landing-raven-feather-float { animation: none; }
   .landing-footer-nav a, .landing-footer-link { transition: none; }
   .landing-privacy-orbiter { animation: none; }
   .landing-privacy-orbiter-two { transform: rotate(180deg); }

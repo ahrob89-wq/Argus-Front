@@ -14,6 +14,55 @@ function loadRavenModel(GLTFLoader) {
   return ravenModelPromise;
 }
 
+function addHeadMotion(material, motion) {
+  const originalCompile = material.onBeforeCompile;
+  material.onBeforeCompile = (shader, renderer) => {
+    originalCompile.call(material, shader, renderer);
+    shader.uniforms.uArgusHeadRotation = { value: motion.rotation };
+    shader.uniforms.uArgusHeadPivot = { value: motion.pivot };
+
+    shader.vertexShader = shader.vertexShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+        uniform vec2 uArgusHeadRotation;
+        uniform vec3 uArgusHeadPivot;
+        float argusHeadWeight(vec3 point) {
+          float horizontalWeight = 1.0 - smoothstep(-0.30, 0.05, point.x);
+          float verticalWeight = smoothstep(-0.10, 0.16, point.y);
+          return horizontalWeight * verticalWeight;
+        }
+        vec3 argusRotateHeadVector(vec3 value) {
+          float yawSine = sin(uArgusHeadRotation.x);
+          float yawCosine = cos(uArgusHeadRotation.x);
+          value.xz = mat2(yawCosine, -yawSine, yawSine, yawCosine) * value.xz;
+          float pitchSine = sin(uArgusHeadRotation.y);
+          float pitchCosine = cos(uArgusHeadRotation.y);
+          value.xy = mat2(pitchCosine, -pitchSine, pitchSine, pitchCosine) * value.xy;
+          return value;
+        }
+        vec3 argusRotateHeadPoint(vec3 point) {
+          return uArgusHeadPivot + argusRotateHeadVector(point - uArgusHeadPivot);
+        }`
+      )
+      .replace(
+        '#include <beginnormal_vertex>',
+        `#include <beginnormal_vertex>
+        float argusNormalWeight = argusHeadWeight(position);
+        vec3 argusHeadNormal = argusRotateHeadVector(objectNormal);
+        objectNormal = normalize(mix(objectNormal, argusHeadNormal, argusNormalWeight));`
+      )
+      .replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+        float argusPositionWeight = argusHeadWeight(position);
+        vec3 argusHeadPosition = argusRotateHeadPoint(position);
+        transformed = mix(transformed, argusHeadPosition, argusPositionWeight);`
+      );
+  };
+  material.customProgramCacheKey = () => 'argus-raven-local-head-motion-v1';
+}
+
 export default function LandingRaven({ language, prefersReducedMotion }) {
   const hostRef = useRef(null);
   const canvasHostRef = useRef(null);
@@ -39,20 +88,21 @@ export default function LandingRaven({ language, prefersReducedMotion }) {
     let scene;
     let camera;
     let THREE;
-    let motionPivot;
+    let headMotion;
     let animationStart = 0;
     let nextGlanceAt = 3;
     let glanceStart = 0;
     let glanceSide = 1;
     let glanceActive = false;
     let wasTracking = false;
+    const modelMaterials = new Set();
     const draw = () => {
       if (!cancelled && renderer && scene && camera) renderer.render(scene, camera);
     };
 
     const renderFrame = (timestamp) => {
       frame = 0;
-      if (cancelled || !renderer || !motionPivot) return;
+      if (cancelled || !renderer || !headMotion) return;
       if (reducedMotionRef.current) {
         draw();
         return;
@@ -72,8 +122,8 @@ export default function LandingRaven({ language, prefersReducedMotion }) {
             nextGlanceAt = elapsed + 3;
           }
           wasTracking = true;
-          targetYaw = pointer.x * 0.085;
-          targetPitch = pointer.y * 0.055;
+          targetYaw = pointer.x * 0.16;
+          targetPitch = pointer.y * 0.11;
         } else {
           if (wasTracking) {
             wasTracking = false;
@@ -90,25 +140,25 @@ export default function LandingRaven({ language, prefersReducedMotion }) {
             const phase = elapsed - glanceStart;
             if (phase < 0.22) {
               const progress = phase / 0.22;
-              targetYaw = glanceSide * 0.035 * progress * progress * (3 - 2 * progress);
+              targetYaw = glanceSide * 0.10 * progress * progress * (3 - 2 * progress);
             } else if (phase < 0.48) {
               const progress = (phase - 0.22) / 0.26;
               const eased = progress * progress * (3 - 2 * progress);
-              targetYaw = glanceSide * 0.035 * (1 - eased);
+              targetYaw = glanceSide * 0.10 * (1 - eased);
             } else {
               glanceActive = false;
             }
           }
         }
 
-        motionPivot.rotation.y = THREE.MathUtils.damp(
-          motionPivot.rotation.y,
+        headMotion.rotation.x = THREE.MathUtils.damp(
+          headMotion.rotation.x,
           targetYaw,
           9,
           delta
         );
-        motionPivot.rotation.z = THREE.MathUtils.damp(
-          motionPivot.rotation.z,
+        headMotion.rotation.y = THREE.MathUtils.damp(
+          headMotion.rotation.y,
           targetPitch,
           9,
           delta
@@ -182,23 +232,37 @@ export default function LandingRaven({ language, prefersReducedMotion }) {
         const largestDimension = Math.max(size.x, size.y, size.z);
         const scale = 1.9 / largestDimension;
 
-        const pivotPoint = new THREE.Vector3(
-          bounds.min.x + size.x * 0.32,
-          bounds.min.y + size.y * 0.62,
-          center.z
-        );
-        motionPivot = new THREE.Group();
-        motionPivot.position.copy(pivotPoint).multiplyScalar(scale).sub(center);
-
-        const modelFrame = new THREE.Group();
-        modelFrame.position.copy(motionPivot.position).multiplyScalar(-1);
         const centeredModel = new THREE.Group();
         centeredModel.position.copy(center).multiplyScalar(-1);
         centeredModel.add(model);
         centeredModel.scale.setScalar(scale);
-        modelFrame.add(centeredModel);
-        motionPivot.add(modelFrame);
-        scene.add(motionPivot);
+        scene.add(centeredModel);
+
+        headMotion = {
+          rotation: new THREE.Vector2(),
+          pivot: new THREE.Vector3(
+            bounds.min.x + size.x * 0.30,
+            bounds.min.y + size.y * 0.64,
+            center.z
+          )
+        };
+        model.traverse((object) => {
+          if (!object.isMesh) return;
+          const sourceMaterials = Array.isArray(object.material)
+            ? object.material
+            : [object.material];
+          const clonedMaterials = sourceMaterials.map((sourceMaterial) => {
+            const material = sourceMaterial.clone();
+            if (material.isMeshStandardMaterial || material.isMeshPhysicalMaterial) {
+              addHeadMotion(material, headMotion);
+            }
+            modelMaterials.add(material);
+            return material;
+          });
+          object.material = Array.isArray(object.material)
+            ? clonedMaterials
+            : clonedMaterials[0];
+        });
 
         const fitCamera = () => {
           const { width, height } = hostRef.current.getBoundingClientRect();
@@ -249,6 +313,7 @@ export default function LandingRaven({ language, prefersReducedMotion }) {
       if (frame) window.cancelAnimationFrame(frame);
       resizeObserver?.disconnect();
       intersectionObserver?.disconnect();
+      modelMaterials.forEach((material) => material.dispose());
       renderer?.dispose();
       canvasHostRef.current?.replaceChildren();
     };

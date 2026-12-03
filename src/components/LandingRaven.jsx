@@ -402,7 +402,7 @@ export default function LandingRaven({ language, prefersReducedMotion }) {
         scene.add(centeredModel);
 
         const stone = stoneGltf.scene.clone(true);
-        stone.scale.set(1.35, 0.55, 1.15);
+        stone.scale.set(0.9, 0.82, 1.0);
         stone.traverse((object) => {
           if (!object.isMesh) return;
           object.geometry = object.geometry.clone();
@@ -412,7 +412,9 @@ export default function LandingRaven({ language, prefersReducedMotion }) {
             : [object.material];
           const clonedMaterials = sourceMaterials.map((sourceMaterial) => {
             const material = sourceMaterial.clone();
-            if (material.color) material.color.set(0xe3b98d);
+            if (material.color) material.color.set(0xe8ba84);
+            if ('roughness' in material) material.roughness = 0.94;
+            if ('metalness' in material) material.metalness = 0.02;
             modelMaterials.add(material);
             return material;
           });
@@ -472,7 +474,7 @@ export default function LandingRaven({ language, prefersReducedMotion }) {
           camera.position.set(
             compositionCenter.x,
             compositionCenter.y,
-            compositionCenter.z + Math.max(verticalDistance, horizontalDistance) * 1.5
+            compositionCenter.z + Math.max(verticalDistance, horizontalDistance) * 1.2
           );
           camera.lookAt(compositionCenter);
           camera.updateProjectionMatrix();

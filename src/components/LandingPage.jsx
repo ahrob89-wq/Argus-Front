@@ -153,6 +153,9 @@ export default function LandingPage({ language, authenticated, onLanguageToggle,
 
           <aside className="landing-model" aria-label={copy.modelTitle}>
             <div className="landing-model-heading">
+              <span className="landing-model-icon" aria-hidden="true">
+                <ShieldCheck size={21} strokeWidth={1.7} />
+              </span>
               <div><p>{copy.modelLabel}</p><h2>{copy.modelTitle}</h2></div>
             </div>
             <ul>
@@ -163,7 +166,10 @@ export default function LandingPage({ language, authenticated, onLanguageToggle,
                 </li>
               ))}
             </ul>
-            <p className="landing-model-footnote">{copy.modelFootnote}</p>
+            <p className="landing-model-footnote">
+              <ShieldCheck size={16} aria-hidden="true" />
+              <span>{copy.modelFootnote}</span>
+            </p>
           </aside>
         </section>
 

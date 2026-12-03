@@ -301,8 +301,8 @@ export default function LandingRaven({ language, prefersReducedMotion }) {
         }
         headMotion.legLift = THREE.MathUtils.damp(headMotion.legLift, targetLegLift, 11, delta);
         headMotion.legRootBone.rotation.z = -0.08 * headMotion.legLift;
-        headMotion.legKneeBone.rotation.z = 0.95 * headMotion.legLift;
-        headMotion.footBone.rotation.z = -0.35 * headMotion.legLift;
+        headMotion.legKneeBone.rotation.z = 1.10 * headMotion.legLift;
+        headMotion.footBone.rotation.z = -0.45 * headMotion.legLift;
         draw();
       }
 

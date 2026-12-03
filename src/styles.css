@@ -2724,6 +2724,38 @@ html[dir="rtl"] .pulse-meter-track > b { transform-origin: right center; }
   width: 100%;
   height: 100%;
 }
+.landing-raven-wind {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .5s ease;
+}
+.landing-raven-scene[data-raven-status="ready"] .landing-raven-wind { opacity: 1; }
+.landing-raven-wind svg { display: block; width: 100%; height: 100%; }
+.landing-raven-wind path {
+  fill: none;
+  stroke: url(#raven-wind-gradient);
+  stroke-width: .68;
+  stroke-linecap: round;
+  stroke-dasharray: 26 94;
+  filter: drop-shadow(0 0 2px rgba(172, 245, 194, .48));
+  animation: raven-wind-flow 4.4s linear infinite;
+}
+.landing-raven-wind path:nth-of-type(2) { animation-delay: -1.45s; }
+.landing-raven-wind path:nth-of-type(3) { animation-delay: -2.9s; }
+@keyframes raven-wind-flow {
+  0% { stroke-dashoffset: 130; opacity: 0; }
+  12% { opacity: .76; }
+  82% { opacity: .48; }
+  100% { stroke-dashoffset: -130; opacity: 0; }
+}
+.landing-raven-scene[data-reduced-motion="true"] .landing-raven-wind path { animation: none; opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .landing-raven-wind path { animation: none; opacity: 0; }
+}
 .landing-raven-fallback {
   position: absolute;
   inset: 0;

@@ -602,6 +602,7 @@ export default function LandingRaven({ language, prefersReducedMotion }) {
       ref={hostRef}
       className="landing-raven-scene"
       data-raven-status={status}
+      data-reduced-motion={prefersReducedMotion}
       tabIndex={0}
       role="img"
       aria-label={language === 'ar'
@@ -616,6 +617,20 @@ export default function LandingRaven({ language, prefersReducedMotion }) {
       onKeyDown={handleKeyDown}
     >
       <div ref={canvasHostRef} className="landing-raven-canvas-host" />
+      <div className="landing-raven-wind" aria-hidden="true">
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="raven-wind-gradient" x1="0" x2="1">
+              <stop offset="0" stopColor="#c8f4d8" stopOpacity="0" />
+              <stop offset="0.5" stopColor="#d8ffe7" stopOpacity="0.82" />
+              <stop offset="1" stopColor="#a9e8c1" stopOpacity="0" />
+            </linearGradient>
+          </defs>
+          <path d="M-12 37 C 3 30, 13 34, 24 39 S 40 44, 49 39 S 67 31, 78 36 S 94 42, 112 34" />
+          <path d="M-12 49 C 7 54, 15 48, 27 51 S 43 59, 54 53 S 72 46, 83 51 S 99 57, 112 49" />
+          <path d="M-12 61 C 5 57, 16 62, 28 59 S 45 53, 56 59 S 75 67, 87 61 S 101 56, 112 60" />
+        </svg>
+      </div>
       {status !== 'ready' && (
         <div className="landing-raven-fallback" aria-hidden="true">
           <Bird size={76} strokeWidth={1.1} />

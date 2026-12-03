@@ -14,24 +14,129 @@ function loadRavenModel(GLTFLoader) {
   return ravenModelPromise;
 }
 
-export default function LandingRaven({ language }) {
+export default function LandingRaven({ language, prefersReducedMotion }) {
   const hostRef = useRef(null);
   const canvasHostRef = useRef(null);
+  const pointerRef = useRef({ active: false, x: 0, y: 0 });
+  const reducedMotionRef = useRef(prefersReducedMotion);
+  const requestFrameRef = useRef(null);
   const [status, setStatus] = useState('loading');
+  reducedMotionRef.current = prefersReducedMotion;
+
+  useEffect(() => {
+    if (prefersReducedMotion) pointerRef.current.active = false;
+    requestFrameRef.current?.();
+  }, [prefersReducedMotion]);
 
   useEffect(() => {
     let cancelled = false;
     let renderer;
+    let frame = 0;
+    let lastFrame = 0;
+    let visible = true;
     let resizeObserver;
+    let intersectionObserver;
     let scene;
     let camera;
+    let THREE;
+    let motionPivot;
+    let animationStart = 0;
+    let nextGlanceAt = 3;
+    let glanceStart = 0;
+    let glanceSide = 1;
+    let glanceActive = false;
+    let wasTracking = false;
+    const draw = () => {
+      if (!cancelled && renderer && scene && camera) renderer.render(scene, camera);
+    };
+
+    const renderFrame = (timestamp) => {
+      frame = 0;
+      if (cancelled || !renderer || !motionPivot) return;
+      if (reducedMotionRef.current) {
+        draw();
+        return;
+      }
+
+      const delta = lastFrame ? Math.min((timestamp - lastFrame) / 1000, 0.05) : 1 / 30;
+      if (timestamp - lastFrame >= 1000 / 30) {
+        lastFrame = timestamp;
+        const elapsed = (timestamp - animationStart) / 1000;
+        const pointer = pointerRef.current;
+        let targetYaw = 0;
+        let targetPitch = 0;
+
+        if (pointer.active) {
+          if (!wasTracking) {
+            glanceActive = false;
+            nextGlanceAt = elapsed + 3;
+          }
+          wasTracking = true;
+          targetYaw = pointer.x * 0.085;
+          targetPitch = pointer.y * 0.055;
+        } else {
+          if (wasTracking) {
+            wasTracking = false;
+            glanceActive = false;
+            nextGlanceAt = elapsed + 3;
+          }
+          if (!glanceActive && elapsed >= nextGlanceAt) {
+            glanceActive = true;
+            glanceStart = elapsed;
+            glanceSide *= -1;
+            nextGlanceAt = elapsed + 3;
+          }
+          if (glanceActive) {
+            const phase = elapsed - glanceStart;
+            if (phase < 0.22) {
+              const progress = phase / 0.22;
+              targetYaw = glanceSide * 0.035 * progress * progress * (3 - 2 * progress);
+            } else if (phase < 0.48) {
+              const progress = (phase - 0.22) / 0.26;
+              const eased = progress * progress * (3 - 2 * progress);
+              targetYaw = glanceSide * 0.035 * (1 - eased);
+            } else {
+              glanceActive = false;
+            }
+          }
+        }
+
+        motionPivot.rotation.y = THREE.MathUtils.damp(
+          motionPivot.rotation.y,
+          targetYaw,
+          9,
+          delta
+        );
+        motionPivot.rotation.z = THREE.MathUtils.damp(
+          motionPivot.rotation.z,
+          targetPitch,
+          9,
+          delta
+        );
+        draw();
+      }
+
+      if (visible) frame = window.requestAnimationFrame(renderFrame);
+    };
+
+    const requestFrame = () => {
+      if (cancelled || !visible) return;
+      if (reducedMotionRef.current) {
+        draw();
+      } else if (!frame) {
+        frame = window.requestAnimationFrame(renderFrame);
+      }
+    };
+
+    requestFrameRef.current = requestFrame;
 
     const initialize = async () => {
       try {
-        const [THREE, { GLTFLoader }] = await Promise.all([
+        const [threeModule, { GLTFLoader }] = await Promise.all([
           import('three'),
           import('three/addons/loaders/GLTFLoader.js')
         ]);
+        THREE = threeModule;
         if (cancelled || !hostRef.current || !canvasHostRef.current) return;
 
         renderer = new THREE.WebGLRenderer({
@@ -77,11 +182,23 @@ export default function LandingRaven({ language }) {
         const largestDimension = Math.max(size.x, size.y, size.z);
         const scale = 1.9 / largestDimension;
 
+        const pivotPoint = new THREE.Vector3(
+          bounds.min.x + size.x * 0.32,
+          bounds.min.y + size.y * 0.62,
+          center.z
+        );
+        motionPivot = new THREE.Group();
+        motionPivot.position.copy(pivotPoint).multiplyScalar(scale).sub(center);
+
+        const modelFrame = new THREE.Group();
+        modelFrame.position.copy(motionPivot.position).multiplyScalar(-1);
         const centeredModel = new THREE.Group();
         centeredModel.position.copy(center).multiplyScalar(-1);
         centeredModel.add(model);
         centeredModel.scale.setScalar(scale);
-        scene.add(centeredModel);
+        modelFrame.add(centeredModel);
+        motionPivot.add(modelFrame);
+        scene.add(motionPivot);
 
         const fitCamera = () => {
           const { width, height } = hostRef.current.getBoundingClientRect();
@@ -95,14 +212,28 @@ export default function LandingRaven({ language }) {
           camera.lookAt(0, 0, 0);
           camera.updateProjectionMatrix();
           renderer.setSize(width, height, false);
-          renderer.render(scene, camera);
+          requestFrame();
         };
 
         resizeObserver = new ResizeObserver(fitCamera);
         resizeObserver.observe(hostRef.current);
         fitCamera();
 
+        animationStart = performance.now();
+        if ('IntersectionObserver' in window) {
+          intersectionObserver = new IntersectionObserver(([entry]) => {
+            visible = entry.isIntersecting;
+            if (visible) requestFrame();
+            else if (frame) {
+              window.cancelAnimationFrame(frame);
+              frame = 0;
+            }
+          }, { threshold: 0.01 });
+          intersectionObserver.observe(hostRef.current);
+        }
+
         setStatus('ready');
+        requestFrame();
       } catch (error) {
         if (cancelled) return;
         console.error('Unable to load the Argus raven model.', error);
@@ -114,11 +245,37 @@ export default function LandingRaven({ language }) {
 
     return () => {
       cancelled = true;
+      if (requestFrameRef.current === requestFrame) requestFrameRef.current = null;
+      if (frame) window.cancelAnimationFrame(frame);
       resizeObserver?.disconnect();
+      intersectionObserver?.disconnect();
       renderer?.dispose();
       canvasHostRef.current?.replaceChildren();
     };
   }, []);
+
+  const handlePointerMove = (event) => {
+    if (prefersReducedMotion || event.pointerType !== 'mouse') return;
+    const bounds = event.currentTarget.getBoundingClientRect();
+    if (!bounds.width || !bounds.height) return;
+    const x = (event.clientX - bounds.left) / bounds.width;
+    const y = (event.clientY - bounds.top) / bounds.height;
+    const headArea = { left: 0.16, right: 0.46, top: 0.07, bottom: 0.36 };
+    if (x < headArea.left || x > headArea.right || y < headArea.top || y > headArea.bottom) {
+      pointerRef.current.active = false;
+      return;
+    }
+
+    pointerRef.current = {
+      active: true,
+      x: Math.max(-1, Math.min(1, ((x - headArea.left) / (headArea.right - headArea.left) - 0.5) * 2)),
+      y: Math.max(-1, Math.min(1, ((y - headArea.top) / (headArea.bottom - headArea.top) - 0.5) * 2))
+    };
+  };
+
+  const resetPointer = () => {
+    pointerRef.current.active = false;
+  };
 
   return (
     <div
@@ -129,6 +286,9 @@ export default function LandingRaven({ language }) {
       aria-label={language === 'ar'
         ? 'نموذج غراب ثلاثي الأبعاد.'
         : 'A three-dimensional raven model.'}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={resetPointer}
+      onPointerCancel={resetPointer}
     >
       <div ref={canvasHostRef} className="landing-raven-canvas-host" />
       {status !== 'ready' && (

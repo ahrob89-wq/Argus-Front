@@ -152,7 +152,7 @@ export default function LandingPage({ language, authenticated, onLanguageToggle,
             <p className="landing-promise">{copy.promise}</p>
           </div>
 
-          <LandingRaven language={language} />
+          <LandingRaven language={language} prefersReducedMotion={prefersReducedMotion} />
         </section>
 
         <section className="landing-features" id="features" aria-labelledby="features-title">

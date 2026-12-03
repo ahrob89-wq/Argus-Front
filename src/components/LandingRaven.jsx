@@ -42,25 +42,23 @@ function createRavenRig(THREE, sourceMesh, bounds) {
       * (1 - smoothStep(0.22, 0.31, y));
     const neckWeight = neckRegion * (1 - headWeight) * 0.85;
     const offset = vertex * 4;
-    const legProgress = Math.max(0, Math.min(1, (-0.12 - y) / 0.28));
-    const legCenterX = -0.15 + legProgress * 0.10;
-    const legWidth = 1 - smoothStep(0.025, 0.085, Math.abs(x - legCenterX));
-    const legDepth = 1 - smoothStep(0.025, 0.085, Math.abs(positions.getZ(vertex) - 0.01));
-    const legZone = legWidth * legDepth * (1 - smoothStep(-0.25, -0.13, y));
+    const legProgress = Math.max(0, Math.min(1, (-0.25 - y) / 0.16));
+    const legCenterX = knee.x + legProgress * (ankle.x - knee.x);
+    const legWidth = 1 - smoothStep(0.02, 0.075, Math.abs(x - legCenterX));
+    const legDepth = 1 - smoothStep(0.025, 0.075, Math.abs(positions.getZ(vertex) - 0.01));
+    const legZone = legWidth * legDepth * (1 - smoothStep(-0.40, -0.24, y));
 
     if (legZone > 0.01) {
       const legWeight = legZone * 0.92;
-      const upperWeight = 1 - smoothStep(0.18, 0.52, legProgress);
       const footWeight = smoothStep(0.72, 0.96, legProgress);
-      const kneeWeight = Math.max(0, 1 - upperWeight - footWeight);
       skinIndices[offset] = 1;
-      skinIndices[offset + 1] = 5;
-      skinIndices[offset + 2] = 6;
+      skinIndices[offset + 1] = 6;
+      skinIndices[offset + 2] = 7;
       skinIndices[offset + 3] = 7;
       skinWeights[offset] = 1 - legWeight;
-      skinWeights[offset + 1] = legWeight * upperWeight;
-      skinWeights[offset + 2] = legWeight * kneeWeight;
-      skinWeights[offset + 3] = legWeight * footWeight;
+      skinWeights[offset + 1] = legWeight * (1 - footWeight);
+      skinWeights[offset + 2] = legWeight * footWeight;
+      skinWeights[offset + 3] = 0;
     } else {
       const bodyWeight = 1 - headWeight - neckWeight;
       skinIndices[offset] = 1;
@@ -147,6 +145,7 @@ function createRavenRig(THREE, sourceMesh, bounds) {
     legRootBone,
     legKneeBone,
     footBone,
+    footRestPosition: footBone.position.clone(),
     geometry,
     skeleton
   };
@@ -205,6 +204,7 @@ export default function LandingRaven({ language, prefersReducedMotion }) {
         headMotion.legRootBone.rotation.set(0, 0, 0);
         headMotion.legKneeBone.rotation.set(0, 0, 0);
         headMotion.footBone.rotation.set(0, 0, 0);
+        headMotion.footBone.position.copy(headMotion.footRestPosition);
         headMotion.legLift = 0;
         draw();
         return;
@@ -303,6 +303,8 @@ export default function LandingRaven({ language, prefersReducedMotion }) {
         headMotion.legRootBone.rotation.z = -0.08 * headMotion.legLift;
         headMotion.legKneeBone.rotation.z = 1.10 * headMotion.legLift;
         headMotion.footBone.rotation.z = -0.45 * headMotion.legLift;
+        headMotion.footBone.position.y = headMotion.footRestPosition.y
+          + 0.035 * headMotion.legLift;
         draw();
       }
 

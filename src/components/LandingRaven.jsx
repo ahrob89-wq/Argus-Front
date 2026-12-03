@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { Bird } from 'lucide-react';
 import ravenAssetUrl from '../../crow.glb?url';
-import treeBranchAssetUrl from '../../tree-branch.glb?url';
+import branchAssetUrl from '../../forked-fallen-branch.glb?url';
 
 let ravenModelPromise;
-let treeBranchModelPromise;
+let branchModelPromise;
 
 function loadRavenModel(GLTFLoader) {
   if (!ravenModelPromise) {
@@ -16,14 +16,14 @@ function loadRavenModel(GLTFLoader) {
   return ravenModelPromise;
 }
 
-function loadTreeBranchModel(GLTFLoader) {
-  if (!treeBranchModelPromise) {
-    treeBranchModelPromise = new GLTFLoader().loadAsync(treeBranchAssetUrl).catch((error) => {
-      treeBranchModelPromise = undefined;
+function loadBranchModel(GLTFLoader) {
+  if (!branchModelPromise) {
+    branchModelPromise = new GLTFLoader().loadAsync(branchAssetUrl).catch((error) => {
+      branchModelPromise = undefined;
       throw error;
     });
   }
-  return treeBranchModelPromise;
+  return branchModelPromise;
 }
 
 function smoothStep(edge0, edge1, value) {
@@ -381,7 +381,7 @@ export default function LandingRaven({ language, prefersReducedMotion }) {
 
         const [gltf, branchGltf] = await Promise.all([
           loadRavenModel(GLTFLoader),
-          loadTreeBranchModel(GLTFLoader)
+          loadBranchModel(GLTFLoader)
         ]);
         if (cancelled) {
           renderer.dispose();
@@ -402,8 +402,7 @@ export default function LandingRaven({ language, prefersReducedMotion }) {
         scene.add(centeredModel);
 
         const branchRoot = new THREE.Group();
-        branchRoot.rotation.y = THREE.MathUtils.degToRad(111.6);
-        branchRoot.scale.setScalar(1.15);
+        branchRoot.scale.set(1.25, 1.15, 1.15);
         branchRoot.add(branchGltf.scene.clone(true));
         const branchTint = new THREE.Color(0.52, 0.40, 0.28);
         branchRoot.traverse((object) => {
@@ -422,8 +421,8 @@ export default function LandingRaven({ language, prefersReducedMotion }) {
         const branchBounds = new THREE.Box3().setFromObject(branchRoot);
         const branchCenter = branchBounds.getCenter(new THREE.Vector3());
         branchRoot.position.set(
-          bounds.min.x + size.x * 0.44 - branchBounds.min.x - 0.25,
-          bounds.min.y - branchBounds.max.y + 0.03,
+          bounds.min.x + size.x * 0.44 - branchBounds.min.x,
+          bounds.min.y - branchBounds.min.y + 0.03,
           center.z - branchCenter.z - 0.12
         );
         centeredModel.add(branchRoot);

@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { Bird } from 'lucide-react';
 import ravenAssetUrl from '../../crow.glb?url';
+import treeBranchAssetUrl from '../../tree-branch.glb?url';
 
 let ravenModelPromise;
+let treeBranchModelPromise;
 
 function loadRavenModel(GLTFLoader) {
   if (!ravenModelPromise) {
@@ -12,6 +14,16 @@ function loadRavenModel(GLTFLoader) {
     });
   }
   return ravenModelPromise;
+}
+
+function loadTreeBranchModel(GLTFLoader) {
+  if (!treeBranchModelPromise) {
+    treeBranchModelPromise = new GLTFLoader().loadAsync(treeBranchAssetUrl).catch((error) => {
+      treeBranchModelPromise = undefined;
+      throw error;
+    });
+  }
+  return treeBranchModelPromise;
 }
 
 function smoothStep(edge0, edge1, value) {
@@ -361,7 +373,10 @@ export default function LandingRaven({ language, prefersReducedMotion }) {
         rimLight.position.set(-1.6, 1.2, -1.2);
         scene.add(rimLight);
 
-        const gltf = await loadRavenModel(GLTFLoader);
+        const [gltf, branchGltf] = await Promise.all([
+          loadRavenModel(GLTFLoader),
+          loadTreeBranchModel(GLTFLoader)
+        ]);
         if (cancelled) {
           renderer.dispose();
           return;
@@ -379,6 +394,33 @@ export default function LandingRaven({ language, prefersReducedMotion }) {
         centeredModel.add(model);
         centeredModel.scale.setScalar(scale);
         scene.add(centeredModel);
+
+        const branchRoot = new THREE.Group();
+        branchRoot.rotation.y = THREE.MathUtils.degToRad(111.6);
+        branchRoot.scale.setScalar(1.15);
+        branchRoot.add(branchGltf.scene.clone(true));
+        const branchTint = new THREE.Color(0.52, 0.40, 0.28);
+        branchRoot.traverse((object) => {
+          if (object.isMesh) {
+            const tintMaterial = (material) => {
+              const tintedMaterial = material.clone();
+              if (tintedMaterial.color) tintedMaterial.color.multiply(branchTint);
+              return tintedMaterial;
+            };
+            object.material = Array.isArray(object.material)
+              ? object.material.map(tintMaterial)
+              : tintMaterial(object.material);
+          }
+        });
+        branchRoot.updateMatrixWorld(true);
+        const branchBounds = new THREE.Box3().setFromObject(branchRoot);
+        const branchCenter = branchBounds.getCenter(new THREE.Vector3());
+        branchRoot.position.set(
+          bounds.min.x + size.x * 0.44 - branchBounds.min.x - 0.25,
+          bounds.min.y - branchBounds.max.y + 0.03,
+          center.z - branchCenter.z - 0.12
+        );
+        centeredModel.add(branchRoot);
 
         const meshObjects = [];
         model.traverse((object) => {

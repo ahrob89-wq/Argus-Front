@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { Bird } from 'lucide-react';
 import ravenAssetUrl from '../../crow.glb?url';
+import stoneAssetUrl from '../../1796327688_95c49159_pixal3d_opt10000.glb?url';
 
 let ravenModelPromise;
+let stoneModelPromise;
 
 function loadRavenModel(GLTFLoader) {
   if (!ravenModelPromise) {
@@ -12,6 +14,16 @@ function loadRavenModel(GLTFLoader) {
     });
   }
   return ravenModelPromise;
+}
+
+function loadStoneModel(GLTFLoader) {
+  if (!stoneModelPromise) {
+    stoneModelPromise = new GLTFLoader().loadAsync(stoneAssetUrl).catch((error) => {
+      stoneModelPromise = undefined;
+      throw error;
+    });
+  }
+  return stoneModelPromise;
 }
 
 function smoothStep(edge0, edge1, value) {
@@ -367,7 +379,10 @@ export default function LandingRaven({ language, prefersReducedMotion }) {
         rimLight.position.set(-1.6, 1.2, -1.2);
         scene.add(rimLight);
 
-        const gltf = await loadRavenModel(GLTFLoader);
+        const [gltf, stoneGltf] = await Promise.all([
+          loadRavenModel(GLTFLoader),
+          loadStoneModel(GLTFLoader)
+        ]);
         if (cancelled) {
           renderer.dispose();
           return;
@@ -385,6 +400,34 @@ export default function LandingRaven({ language, prefersReducedMotion }) {
         centeredModel.add(model);
         centeredModel.scale.setScalar(scale);
         scene.add(centeredModel);
+
+        const stone = stoneGltf.scene.clone(true);
+        stone.scale.set(1.35, 0.55, 1.15);
+        stone.traverse((object) => {
+          if (!object.isMesh) return;
+          object.geometry = object.geometry.clone();
+          modelGeometries.add(object.geometry);
+          const sourceMaterials = Array.isArray(object.material)
+            ? object.material
+            : [object.material];
+          const clonedMaterials = sourceMaterials.map((sourceMaterial) => {
+            const material = sourceMaterial.clone();
+            modelMaterials.add(material);
+            return material;
+          });
+          object.material = Array.isArray(object.material) ? clonedMaterials : clonedMaterials[0];
+          object.castShadow = true;
+          object.receiveShadow = true;
+        });
+        stone.updateMatrixWorld(true);
+        const stoneBounds = new THREE.Box3().setFromObject(stone);
+        const stoneCenter = stoneBounds.getCenter(new THREE.Vector3());
+        stone.position.set(
+          bounds.min.x + size.x * 0.44 - stoneCenter.x,
+          bounds.min.y - stoneBounds.max.y + 0.025,
+          center.z - stoneCenter.z
+        );
+        centeredModel.add(stone);
 
         const meshObjects = [];
         model.traverse((object) => {

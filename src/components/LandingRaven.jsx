@@ -60,7 +60,7 @@ function addHeadMotion(material, motion) {
         transformed = mix(transformed, argusHeadPosition, argusPositionWeight);`
       );
   };
-  material.customProgramCacheKey = () => 'argus-raven-local-head-motion-v1';
+  material.customProgramCacheKey = () => 'argus-raven-local-head-motion-v2';
 }
 
 export default function LandingRaven({ language, prefersReducedMotion }) {

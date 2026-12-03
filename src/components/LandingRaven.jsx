@@ -402,7 +402,7 @@ export default function LandingRaven({ language, prefersReducedMotion }) {
         scene.add(centeredModel);
 
         const branchRoot = new THREE.Group();
-        branchRoot.scale.set(1.25, 1.15, 1.15);
+        branchRoot.scale.set(2.4, 1.15, 1.15);
         branchRoot.add(branchGltf.scene.clone(true));
         const branchTint = new THREE.Color(0.52, 0.40, 0.28);
         branchRoot.traverse((object) => {
@@ -422,7 +422,7 @@ export default function LandingRaven({ language, prefersReducedMotion }) {
         const branchCenter = branchBounds.getCenter(new THREE.Vector3());
         branchRoot.position.set(
           bounds.min.x + size.x * 0.44 - branchBounds.min.x,
-          bounds.min.y - branchBounds.min.y + 0.03,
+          bounds.min.y - branchBounds.min.y - 0.15,
           center.z - branchCenter.z - 0.12
         );
         centeredModel.add(branchRoot);

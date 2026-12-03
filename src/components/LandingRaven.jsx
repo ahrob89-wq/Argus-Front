@@ -81,7 +81,7 @@ export default function LandingRaven({ language }) {
         centeredModel.position.copy(center).multiplyScalar(-1);
         centeredModel.add(model);
         centeredModel.scale.setScalar(scale);
-        centeredModel.rotation.y = -Math.PI * 0.53;
+        centeredModel.rotation.y = Math.PI * 2 / 3;
         scene.add(centeredModel);
         const framedSize = new THREE.Box3()
           .setFromObject(centeredModel)

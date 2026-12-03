@@ -81,15 +81,19 @@ export default function LandingRaven({ language }) {
         centeredModel.position.copy(center).multiplyScalar(-1);
         centeredModel.add(model);
         centeredModel.scale.setScalar(scale);
+        centeredModel.rotation.y = -Math.PI * 0.75;
         scene.add(centeredModel);
+        const framedSize = new THREE.Box3()
+          .setFromObject(centeredModel)
+          .getSize(new THREE.Vector3());
 
         const fitCamera = () => {
           const { width, height } = hostRef.current.getBoundingClientRect();
           if (!width || !height) return;
           camera.aspect = width / height;
           const verticalFov = THREE.MathUtils.degToRad(camera.fov);
-          const verticalDistance = size.y * scale / (2 * Math.tan(verticalFov / 2));
-          const horizontalDistance = size.x * scale
+          const verticalDistance = framedSize.y / (2 * Math.tan(verticalFov / 2));
+          const horizontalDistance = framedSize.x
             / (2 * Math.tan(verticalFov / 2) * camera.aspect);
           camera.position.set(0, 0, Math.max(verticalDistance, horizontalDistance) * 1.78);
           camera.lookAt(0, 0, 0);

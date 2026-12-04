@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
-import { Activity, AlertTriangle, Archive, Check, CircleAlert, Gauge, HelpCircle, Link2, LogOut, Menu, Shield, ShieldAlert, Users } from 'lucide-react';
+import { Activity, AlertTriangle, Archive, ArrowUpRight, Check, CircleAlert, Gauge, HelpCircle, Link2, LogOut, Menu, Shield, ShieldAlert, Users } from 'lucide-react';
 import AppSidebar from './AppSidebar.jsx';
 import ThemeToggle from './ThemeToggle.jsx';
 import { ContentSkeleton } from './LoadingSkeleton.jsx';
@@ -101,7 +101,7 @@ function ProtectionPanel({ protection, botStatus, t }) {
   );
 }
 
-function RecentEvent({ event, language, t }) {
+function RecentEvent({ event, language, t, onOpen, viewLabel }) {
   const severity = event.severity === 'critical' ? 'urgent' : event.severity === 'warning' ? 'review' : 'info';
   const Icon = severity === 'urgent' ? AlertTriangle : severity === 'review' ? ShieldAlert : Check;
   const severityLabel = event.severity === 'critical' ? t.critical : event.severity === 'warning' ? t.warning : t.severityInfo;
@@ -114,6 +114,10 @@ function RecentEvent({ event, language, t }) {
         <div><h3>{type}</h3><span className={`event-tag ${severity}`}>{severityLabel}</span></div>
         <p title={event.summary}>{event.summary}</p>
       </div>
+      <button className="live-event-action" type="button" onClick={() => onOpen(event.id)} aria-label={`${viewLabel}: ${type}`}>
+        <span>{viewLabel}</span>
+        <ArrowUpRight size={14} aria-hidden="true" />
+      </button>
     </li>
   );
 }
@@ -263,7 +267,20 @@ export default function GuildOverviewPage({ t, language, guild, user, siteAdmin,
 
                 <section className="panel events-panel live-events-panel" aria-labelledby="live-events-heading">
                   <div className="panel-heading"><div><h2 id="live-events-heading">{t.recentEvents}</h2><p>{t.eventsUtc}</p></div><span className="live-event-count">{recentEvents.length}</span></div>
-                  {recentEvents.length ? <ol className="event-list">{recentEvents.map((event) => <RecentEvent key={event.id} event={event} language={language} t={t} />)}</ol> : <p className="live-empty-events">{t.noEvents}</p>}
+                  {recentEvents.length ? (
+                    <ol className="event-list">
+                      {recentEvents.map((event) => (
+                        <RecentEvent
+                          key={event.id}
+                          event={event}
+                          language={language}
+                          t={t}
+                          viewLabel={language === 'ar' ? 'عرض الحدث' : 'View event'}
+                          onOpen={(eventId) => onNavigate(`/guilds/${guild.id}/events?event=${encodeURIComponent(eventId)}`)}
+                        />
+                      ))}
+                    </ol>
+                  ) : <p className="live-empty-events">{t.noEvents}</p>}
                 </section>
               </div>
               {overview.activity?.available !== true && <p className="live-activity-note"><span><Gauge size={15} aria-hidden="true" /></span><span><strong>{t.activityUnavailable}</strong><small>{t.activityUnavailableDetail}</small></span></p>}

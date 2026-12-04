@@ -61,7 +61,7 @@ export default function GuildEventsPage({ t, language, guild, user, siteAdmin, o
   const [state, setState] = useState('loading');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [refreshToken, setRefreshToken] = useState(0);
-  const [selectedId, setSelectedId] = useState(null);
+  const [selectedId, setSelectedId] = useState(() => new URLSearchParams(window.location.search).get('event'));
   const [copiedId, setCopiedId] = useState(false);
   const handledExpiry = useRef(false);
 
@@ -108,13 +108,13 @@ export default function GuildEventsPage({ t, language, guild, user, siteAdmin, o
 
   useEffect(() => {
     if (!items.length) {
-      setSelectedId(null);
+      if (state === 'ready') setSelectedId(null);
       return;
     }
     if (!selectedId || !items.some((item) => item.id === selectedId)) {
       setSelectedId(items[0].id);
     }
-  }, [items, selectedId]);
+  }, [items, selectedId, state]);
 
   const selectedEvent = useMemo(
     () => items.find((item) => item.id === selectedId) || items[0] || null,

@@ -106,11 +106,16 @@ function DashboardApp() {
   }, [language]);
 
   const navigate = useCallback((path, { replace = false } = {}) => {
-    if (window.location.pathname !== path) {
+    const nextUrl = new URL(path, window.location.origin);
+    if (
+      window.location.pathname !== nextUrl.pathname
+      || window.location.search !== nextUrl.search
+      || window.location.hash !== nextUrl.hash
+    ) {
       const method = replace ? 'replaceState' : 'pushState';
-      window.history[method]({}, '', path);
+      window.history[method]({}, '', `${nextUrl.pathname}${nextUrl.search}${nextUrl.hash}`);
     }
-    setPathname(path);
+    setPathname(nextUrl.pathname);
     window.scrollTo(0, 0);
   }, []);
 

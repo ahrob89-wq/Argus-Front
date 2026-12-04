@@ -937,11 +937,38 @@ html[dir="rtl"] .skeleton-block::after { transform: translateX(100%); animation-
 .live-posture-panel, .live-events-panel { min-height: 0; }
 .live-panel-icon { width: 28px; height: 28px; display: grid; place-items: center; color: var(--rose-hi); background: var(--rose-soft); border: 1px solid light-dark(rgba(120, 113, 108, .24), rgba(168, 162, 152, .24)); border-radius: 8px; }
 .live-event-count { min-width: 24px; padding: 4px 7px; color: var(--rose-hi); background: var(--rose-soft); border: 1px solid light-dark(rgba(120, 113, 108, .24), rgba(168, 162, 152, .24)); border-radius: 6px; text-align: center; font-size: 11px; font-weight: 650; }
-.live-event-item { grid-template-columns: 105px 28px minmax(0, 1fr); min-height: 68px; padding-inline: 8px; border-radius: 8px; transition: background .16s ease; }
+.live-event-item { grid-template-columns: minmax(92px, .34fr) 28px minmax(0, 1fr) auto; min-height: 72px; gap: 10px; padding: 8px 7px; border-radius: 9px; transition: background .16s ease; }
 .live-event-item:hover { background: light-dark(rgba(120, 113, 108, .05), rgba(168, 162, 152, .06)); }
 .live-event-item > time { color: light-dark(#4d4f56, #858791); font-size: 12px; line-height: 1.4; }
 .live-event-item .event-copy h3 { text-transform: capitalize; }
 .live-event-item .event-copy p { max-width: 55ch; font-size: 12px; }
+.live-event-item .event-copy > div { min-width: 0; gap: 7px; }
+.live-event-item .event-copy h3 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.live-event-item .event-tag { flex: 0 0 auto; padding: 3px 6px; border: 1px solid light-dark(rgba(18, 39, 145, .08), rgba(140, 157, 241, .12)); border-radius: 5px; font-size: 10px; line-height: 1.2; }
+.live-event-item .event-tag.review { border-color: light-dark(rgba(120, 113, 108, .12), rgba(168, 162, 152, .14)); }
+.live-event-item .event-tag.urgent { border-color: light-dark(rgba(138, 25, 31, .12), rgba(231, 125, 130, .14)); }
+.live-event-action {
+  min-height: 29px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 0 8px;
+  color: light-dark(#496b55, #9bc9aa);
+  background: light-dark(rgba(61, 122, 90, .045), rgba(91, 154, 120, .07));
+  border: 1px solid light-dark(rgba(61, 122, 90, .12), rgba(91, 154, 120, .16));
+  border-radius: 7px;
+  font: inherit;
+  font-size: 10px;
+  white-space: nowrap;
+  transition: color .16s ease, background .16s ease, border-color .16s ease;
+}
+.live-event-action:hover {
+  color: light-dark(#315d3e, #c0e8cc);
+  background: light-dark(rgba(61, 122, 90, .1), rgba(91, 154, 120, .13));
+  border-color: light-dark(rgba(61, 122, 90, .24), rgba(91, 154, 120, .3));
+}
+.live-event-action:focus-visible { outline: 2px solid light-dark(#3d7a5a, #72af90); outline-offset: 2px; }
 .live-empty-events { margin-top: 22px; padding: 18px 8px; color: light-dark(#4d4f56, #858791); text-align: center; font-size: 12px; }
 .live-activity-note { display: flex; align-items: center; gap: 10px; margin-top: 14px; padding: 12px 14px; color: light-dark(#4e4f55, #9899a1); background: light-dark(#e2e3e8, #17181d); border: 1px solid var(--border); border-radius: 9px; }
 .live-activity-note > span:first-child { width: 29px; height: 29px; display: grid; place-items: center; color: light-dark(#4c4e58, #9a9da8); background: light-dark(#d4d5db, #24252b); border-radius: 7px; }
@@ -2669,10 +2696,12 @@ html[dir="rtl"] .pulse-meter-track > b { transform-origin: right center; }
   .metric-copy p { max-width: 120px; font-size: 12px; }
   .metric-arrow { display: none; }
   .activity-grid { gap: 9px; margin-top: 12px; }
-  .live-event-item { grid-template-columns: 1fr 25px minmax(0, 1fr); gap: 6px; }
+  .live-event-item { grid-template-columns: minmax(0, .8fr) 25px minmax(0, 1.2fr) 28px; gap: 6px; }
   .live-event-item > time { font-size: 12px; }
   .live-event-item .event-copy > div { flex-wrap: wrap; gap: 5px; }
   .live-event-item .event-copy p { max-width: 100%; font-size: 12px; }
+  .live-event-action { min-width: 27px; padding: 0 5px; }
+  .live-event-action > span { display: none; }
   .activity-panel, .posture-panel, .tracking-panel, .events-panel { padding: 13px 11px; }
   .chart-heading { display: block; }
   .segmented-control { width: fit-content; margin-top: 10px; }

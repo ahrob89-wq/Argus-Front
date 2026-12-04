@@ -894,7 +894,44 @@ html[dir="rtl"] .skeleton-block::after { transform: translateX(100%); animation-
 .live-loading-state, .live-error-state, .live-stale-state { margin: 14px 0; padding: 11px 13px; color: light-dark(#7f6424, #d9bd7a); background: light-dark(#e6e4df, #201e19); border: 1px solid light-dark(#d6cec1, #3e3629); border-radius: 8px; font-size: 12px; }
 .live-error-state { color: light-dark(#802326, #e5a0a2); background: light-dark(#e6dedf, #21191a); border-color: light-dark(#cfb7ba, #483033); }
 .live-stale-state { color: light-dark(#5a5649, #b5b1a4); }
-.live-overview-grid { align-items: stretch; }
+.live-overview-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 14px;
+}
+.live-overview-grid .live-posture-panel,
+.live-overview-grid .live-events-panel {
+  min-height: 332px;
+  height: 332px;
+  overflow: hidden;
+  border-radius: 16px;
+  background:
+    linear-gradient(135deg, light-dark(rgba(255, 255, 255, .82), rgba(255, 255, 255, .045)), transparent 58%),
+    light-dark(rgba(248, 248, 246, .84), rgba(22, 24, 30, .68));
+  backdrop-filter: blur(14px) saturate(135%);
+  -webkit-backdrop-filter: blur(14px) saturate(135%);
+  border: 1px solid light-dark(rgba(15, 23, 42, .09), rgba(255, 255, 255, .09));
+  box-shadow: 0 16px 40px light-dark(rgba(30, 45, 34, .09), rgba(0, 0, 0, .20)), inset 0 1px 0 light-dark(rgba(255, 255, 255, .94), rgba(255, 255, 255, .08));
+}
+.live-overview-grid .live-posture-panel { border-inline-start: 1px solid light-dark(rgba(61, 122, 90, .24), rgba(91, 154, 120, .28)); }
+.live-overview-grid .live-events-panel { border-inline-start: 1px solid light-dark(rgba(61, 122, 90, .24), rgba(91, 154, 120, .28)); }
+.live-overview-grid .live-posture-panel .panel-heading,
+.live-overview-grid .live-events-panel .panel-heading {
+  min-height: 44px;
+  padding-bottom: 13px;
+  border-bottom: 1px solid light-dark(rgba(15, 23, 42, .07), rgba(255, 255, 255, .065));
+}
+.live-overview-grid .posture-list { margin-top: 10px; }
+.live-overview-grid .posture-list li { min-height: 51px; }
+.live-overview-grid .event-list {
+  max-height: 258px;
+  overflow: hidden;
+  margin-top: 7px;
+}
+.live-overview-grid .live-event-item {
+  min-height: 51px;
+  padding-inline: 6px;
+}
 .security-analytics-panel { margin-top: 16px; padding: 18px 19px 16px; background: radial-gradient(ellipse at 92% 0%, var(--gold-soft), transparent 48%), var(--panel); border-inline-start: 2px solid light-dark(rgba(61, 122, 90, .42), rgba(91, 154, 120, .48)); transition: border-color .2s ease, box-shadow .2s ease; }
 .security-analytics-panel:hover { border-color: light-dark(rgba(61, 122, 90, .32), rgba(91, 154, 120, .34)); box-shadow: 0 10px 28px light-dark(rgba(61, 122, 90, .06), rgba(0, 0, 0, .28)); }
 .security-analytics-heading { padding-bottom: 14px; border-bottom: 1px solid light-dark(#cfd0d6, #292a30); }
@@ -2586,6 +2623,10 @@ html[dir="rtl"] .pulse-meter-track > b { transform-origin: right center; }
   .events-filters .tracking-filter-title { grid-column: 1 / -1; }
   .posture-panel { min-height: auto; }
   .posture-list li { min-height: 52px; }
+  .live-overview-grid .live-posture-panel,
+  .live-overview-grid .live-events-panel {
+    height: auto;
+  }
 }
 
 @media (max-width: 650px) {

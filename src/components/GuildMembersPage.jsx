@@ -497,10 +497,10 @@ export default function GuildMembersPage({ t, language, guild, user, siteAdmin, 
               )}
             </div>
             <form className="members-filters" onSubmit={onSearch}>
-              <label className="members-search">
-                <span className="sr-only">{copy.search}</span>
+              <div className="members-search">
+                <label className="sr-only" htmlFor="members-search-input">{copy.search}</label>
                 <Search size={15} aria-hidden="true" />
-                <input type="search" value={searchInput} maxLength={80} placeholder={copy.search} onChange={(event) => setSearchInput(event.target.value)} />
+                <input id="members-search-input" type="search" value={searchInput} maxLength={80} placeholder={copy.search} onChange={(event) => setSearchInput(event.target.value)} />
                 {searchInput && (
                   <button
                     type="button"
@@ -512,7 +512,7 @@ export default function GuildMembersPage({ t, language, guild, user, siteAdmin, 
                   </button>
                 )}
                 <button type="submit" className="members-search-submit" aria-label={copy.search}><Filter size={14} /></button>
-              </label>
+              </div>
               <label><span className="sr-only">{copy.role}</span><select aria-label={copy.role} value={roleId} onChange={(event) => { setRoleId(event.target.value); resetPagination(); }}><option value="">{copy.anyRole}</option>{availableRoles.map((role) => <option key={role.id} value={role.id}>{role.name}</option>)}</select></label>
               <label><span className="sr-only">{copy.limit}</span><select aria-label={copy.limit} value={limit} onChange={(event) => { setLimit(Number(event.target.value)); resetPagination(); }}>{PAGE_LIMITS.map((size) => <option key={size} value={size}>{size}</option>)}</select></label>
             </form>

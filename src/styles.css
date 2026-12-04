@@ -977,6 +977,7 @@ html[dir="rtl"] .skeleton-block::after { transform: translateX(100%); animation-
 .live-activity-note small { margin-top: 4px; color: light-dark(#4e4f56, #8b8d96); font-size: 12px; }
 .live-overview .page-footer { margin-top: 22px; }
 .live-analytics-page { --chart-total: var(--gold); display: flex; flex-direction: column; }
+.live-overview .security-analytics-panel > table.sr-only,
 .live-analytics-page > table.sr-only { position: fixed; }
 .live-analytics-page .page-heading { margin-bottom: 12px; }
 .analytics-context-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: -3px 0 17px; color: light-dark(#62636b, #898b94); font-size: 11px; }
@@ -5989,6 +5990,21 @@ html.theme-curtain-transition::view-transition-group(theme-curtain-beam) {
 @media (max-width: 560px) {
   .argus-chatbot-root { inset-inline-end: 14px; bottom: 14px; }
   .raven-toast-stack { inset-inline-end: 14px; bottom: 78px; }
+}
+@media (max-width: 650px) {
+  .dashboard-shell ~ .argus-chatbot-root {
+    top: 66px;
+    bottom: auto;
+    inset-inline-end: 14px;
+    flex-direction: column-reverse;
+  }
+  .dashboard-shell ~ .argus-chatbot-root .argus-chatbot-panel {
+    max-height: min(520px, calc(100vh - 142px));
+    transform-origin: right top;
+  }
+  :root[dir="rtl"] .dashboard-shell ~ .argus-chatbot-root .argus-chatbot-panel {
+    transform-origin: left top;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .argus-chatbot-panel { animation: none; }

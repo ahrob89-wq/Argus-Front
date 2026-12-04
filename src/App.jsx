@@ -128,6 +128,45 @@ function DashboardApp() {
   }, [language]);
 
   useEffect(() => {
+    if (!window.matchMedia('(pointer: fine)').matches) return undefined;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let frame = 0;
+    let nextX = 0;
+    let nextY = 0;
+
+    const updateGlow = () => {
+      frame = 0;
+      document.documentElement.style.setProperty('--argus-pointer-x', `${nextX}px`);
+      document.documentElement.style.setProperty('--argus-pointer-y', `${nextY}px`);
+    };
+
+    const handlePointerMove = (event) => {
+      if (reducedMotion.matches) return;
+      nextX = event.clientX;
+      nextY = event.clientY;
+      document.documentElement.classList.add('argus-pointer-active');
+      if (!frame) frame = window.requestAnimationFrame(updateGlow);
+    };
+
+    const handlePointerLeave = () => {
+      document.documentElement.classList.remove('argus-pointer-active');
+      if (frame) window.cancelAnimationFrame(frame);
+      frame = 0;
+    };
+
+    window.addEventListener('pointermove', handlePointerMove, { passive: true });
+    document.documentElement.addEventListener('mouseleave', handlePointerLeave);
+    return () => {
+      window.removeEventListener('pointermove', handlePointerMove);
+      document.documentElement.removeEventListener('mouseleave', handlePointerLeave);
+      if (frame) window.cancelAnimationFrame(frame);
+      document.documentElement.classList.remove('argus-pointer-active');
+      document.documentElement.style.removeProperty('--argus-pointer-x');
+      document.documentElement.style.removeProperty('--argus-pointer-y');
+    };
+  }, []);
+
+  useEffect(() => {
     if (auth.status !== 'authenticated' || !auth.user) return undefined;
     try {
       if (sessionStorage.getItem('argus-raven-welcomed') === auth.user.id) return undefined;

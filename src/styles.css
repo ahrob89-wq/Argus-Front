@@ -59,23 +59,23 @@ body::before {
   top: 0;
   left: 0;
   z-index: 9998;
-  width: 280px;
-  height: 280px;
+  width: 170px;
+  height: 170px;
   border-radius: 50%;
   background:
     radial-gradient(circle,
-      light-dark(rgba(35, 38, 34, .13), rgba(205, 255, 224, .13)) 0,
-      light-dark(rgba(73, 137, 104, .10), rgba(98, 201, 141, .10)) 18%,
-      light-dark(rgba(73, 137, 104, .045), rgba(98, 201, 141, .055)) 38%,
-      transparent 68%);
+      light-dark(rgba(35, 38, 34, .045), rgba(205, 255, 224, .045)) 0,
+      light-dark(rgba(73, 137, 104, .035), rgba(98, 201, 141, .04)) 22%,
+      light-dark(rgba(73, 137, 104, .018), rgba(98, 201, 141, .022)) 42%,
+      transparent 72%);
   content: "";
   opacity: 0;
   pointer-events: none;
-  transform: translate3d(calc(var(--argus-pointer-x, -300px) - 140px), calc(var(--argus-pointer-y, -300px) - 140px), 0);
-  transition: opacity .18s ease;
+  transform: translate3d(calc(var(--argus-pointer-x, -300px) - 85px), calc(var(--argus-pointer-y, -300px) - 85px), 0);
+  transition: opacity .32s ease;
   will-change: transform, opacity;
 }
-html.argus-pointer-active body::before { opacity: 1; }
+html.argus-pointer-active body::before { opacity: .55; }
 .argus-ambient-stars {
   position: fixed;
   inset: 0;

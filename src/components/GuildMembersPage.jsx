@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Bot, CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, Clock3, Copy, Filter, LogOut, Menu, MoreHorizontal, RefreshCw, Search, ShieldAlert, ShieldCheck, UserRound, UsersRound, X } from 'lucide-react';
+import { Bot, CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, Clock3, Copy, LogOut, Menu, MoreHorizontal, RefreshCw, Search, ShieldAlert, ShieldCheck, UserRound, UsersRound, X } from 'lucide-react';
 import AppSidebar from './AppSidebar.jsx';
 import ThemeToggle from './ThemeToggle.jsx';
 import { showRavenToast } from './RavenToast.jsx';
@@ -482,7 +482,7 @@ export default function GuildMembersPage({ t, language, guild, user, siteAdmin, 
 
           <div className="members-toolbar panel smoked-glass-panel">
             <div className="members-toolbar-top">
-              <div className="members-tabs" role="tablist" aria-label={copy.listLabel}>
+              <div className="members-tabs" role="tablist" aria-label={copy.listLabel} data-active={type}>
                 {['all', 'humans', 'bots'].map((value) => <button key={value} type="button" role="tab" aria-selected={type === value} className={type === value ? 'selected' : ''} onClick={() => { setType(value); resetPagination(); }}><span>{value === 'all' ? <UsersRound size={15} /> : value === 'bots' ? <Bot size={15} /> : <UserRound size={15} />}</span>{copy[value]}</button>)}
               </div>
               {(type !== 'all' || search || roleId) && (
@@ -511,10 +511,10 @@ export default function GuildMembersPage({ t, language, guild, user, siteAdmin, 
                     <X size={13} aria-hidden="true" />
                   </button>
                 )}
-                <button type="submit" className="members-search-submit" aria-label={copy.search}><Filter size={14} /></button>
               </div>
               <label><span className="sr-only">{copy.role}</span><select aria-label={copy.role} value={roleId} onChange={(event) => { setRoleId(event.target.value); resetPagination(); }}><option value="">{copy.anyRole}</option>{availableRoles.map((role) => <option key={role.id} value={role.id}>{role.name}</option>)}</select></label>
               <label><span className="sr-only">{copy.limit}</span><select aria-label={copy.limit} value={limit} onChange={(event) => { setLimit(Number(event.target.value)); resetPagination(); }}>{PAGE_LIMITS.map((size) => <option key={size} value={size}>{size}</option>)}</select></label>
+              <button type="submit" className="sr-only" tabIndex={-1} aria-hidden="true" />
             </form>
           </div>
 

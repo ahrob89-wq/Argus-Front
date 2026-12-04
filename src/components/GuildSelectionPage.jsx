@@ -28,7 +28,27 @@ export default function GuildSelectionPage({ language, user, state, authBusy, si
   const t = copy[language];
   const adminCopy = getDashboardCopy(language);
   return (
-    <main className="guild-selection-page">
+    <main
+      className="guild-selection-page"
+      onPointerMove={(event) => {
+        const bounds = event.currentTarget.getBoundingClientRect();
+        event.currentTarget.style.setProperty('--guild-pointer-x', `${event.clientX - bounds.left}px`);
+        event.currentTarget.style.setProperty('--guild-pointer-y', `${event.clientY - bounds.top}px`);
+      }}
+      onPointerLeave={(event) => {
+        event.currentTarget.style.removeProperty('--guild-pointer-x');
+        event.currentTarget.style.removeProperty('--guild-pointer-y');
+      }}
+    >
+      <div className="guild-selection-signals" aria-hidden="true">
+        <span />
+        <span />
+        <span />
+        <span />
+        <span />
+        <i />
+        <i />
+      </div>
       <header className="route-header guild-selection-header">
         <a className="route-brand" href="/" onClick={(event) => { event.preventDefault(); onHome(); }}>
           <span><ArgusMark size={21} /></span>Argus<span className="route-brand-period">.</span>

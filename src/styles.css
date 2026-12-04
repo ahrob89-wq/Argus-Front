@@ -3125,7 +3125,55 @@ html[lang="ar"] .route-message h1 { letter-spacing: 0; line-height: 1.4; }
   overflow: hidden;
   color: var(--text);
   background:
+    radial-gradient(180px 180px at var(--guild-pointer-x, 82%) var(--guild-pointer-y, 24%), light-dark(rgba(73, 137, 104, .035), rgba(80, 151, 112, .05)), transparent 72%),
     radial-gradient(ellipse 580px 300px at 82% 24%, light-dark(rgba(73, 137, 104, .07), rgba(80, 151, 112, .075)), transparent 72%);
+}
+.guild-selection-signals {
+  position: absolute;
+  top: 210px;
+  left: 50%;
+  z-index: 0;
+  width: min(1050px, calc(100% - 64px));
+  height: 200px;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.guild-selection-signals > span {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: light-dark(rgba(58, 130, 89, .48), rgba(111, 202, 148, .55));
+  box-shadow: 0 0 8px light-dark(rgba(67, 137, 96, .24), rgba(98, 201, 141, .28));
+  opacity: .42;
+  animation: guild-selection-pulse 6.4s ease-in-out infinite;
+}
+.guild-selection-signals > span:nth-child(1) { top: 34px; left: 9%; animation-delay: -1.2s; }
+.guild-selection-signals > span:nth-child(2) { top: 118px; left: 28%; animation-delay: -4.1s; }
+.guild-selection-signals > span:nth-child(3) { top: 52px; left: 48%; animation-delay: -2.7s; }
+.guild-selection-signals > span:nth-child(4) { top: 128px; right: 24%; animation-delay: -5.3s; }
+.guild-selection-signals > span:nth-child(5) { top: 24px; right: 7%; animation-delay: -.4s; }
+.guild-selection-signals > i {
+  position: absolute;
+  width: 54px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, light-dark(rgba(67, 137, 96, .25), rgba(111, 202, 148, .38)), transparent);
+  opacity: 0;
+  filter: drop-shadow(0 0 3px rgba(87, 211, 139, .22));
+  animation: guild-selection-scan 8.5s linear infinite;
+}
+.guild-selection-signals > i:nth-of-type(1) { top: 79px; left: 2%; animation-delay: -2.1s; }
+.guild-selection-signals > i:nth-of-type(2) { top: 154px; left: 58%; animation-delay: -6.2s; }
+@keyframes guild-selection-pulse {
+  0%, 100% { opacity: .22; transform: scale(.8); }
+  46% { opacity: .58; transform: scale(1.32); }
+  72% { opacity: .34; transform: scale(1); }
+}
+@keyframes guild-selection-scan {
+  0% { opacity: 0; transform: translateX(-18px); }
+  18% { opacity: .38; }
+  72% { opacity: .22; }
+  100% { opacity: 0; transform: translateX(620px); }
 }
 .guild-selection-page::before {
   position: absolute;
@@ -3242,10 +3290,14 @@ html[lang="ar"] .guild-selection-content h1 { letter-spacing: 0; }
   .guild-card { transition: none; }
   .guild-card::before { animation: none; }
   .guild-card:hover { transform: none; }
+  .guild-selection-signals > span,
+  .guild-selection-signals > i { animation: none; opacity: .18; }
 }
 
 @media (max-width: 600px) {
   .route-header { width: calc(100% - 36px); min-height: 66px; gap: 12px; }
+  .guild-selection-signals { width: calc(100% - 36px); top: 190px; }
+  .guild-selection-signals > i { width: 38px; }
   .route-header nav { gap: 7px; }
   .route-language-button, .route-home-link { min-height: 32px; padding: 0 8px; font-size: 12px; }
   .route-message { margin-top: 70px; padding: 22px; }

@@ -15,6 +15,7 @@ const pageCopy = {
     all: 'Everyone', humans: 'People', bots: 'Bots', search: 'Search by name, username, or ID',
     clearSearch: 'Clear search', clearFilters: 'Reset filters',
     role: 'Filter by role', anyRole: 'Every role', limit: 'Members per page',
+    showMoreRoles: 'Show more', showFewerRoles: 'Show less',
     refresh: 'Refresh', loading: 'Loading Discord members…', retry: 'Retry',
     unavailable: 'Discord could not load the member list. Check the connection and try again.',
     denied: 'Manage Server permission is required to view server members.',
@@ -55,6 +56,7 @@ const pageCopy = {
     all: 'الكل', humans: 'الأشخاص', bots: 'البوتات', search: 'ابحث بالاسم أو اسم المستخدم أو المعرّف',
     clearSearch: 'مسح البحث', clearFilters: 'إعادة تعيين الفلاتر',
     role: 'تصفية حسب الرتبة', anyRole: 'كل الرتب', limit: 'عدد الأعضاء في الصفحة',
+    showMoreRoles: 'إظهار المزيد', showFewerRoles: 'إظهار أقل',
     refresh: 'تحديث', loading: 'جارٍ تحميل أعضاء Discord…', retry: 'إعادة المحاولة',
     unavailable: 'تعذر تحميل قائمة الأعضاء من Discord. تحقق من الاتصال ثم أعد المحاولة.',
     denied: 'تحتاج إلى صلاحية إدارة السيرفر لعرض الأعضاء.',
@@ -101,6 +103,7 @@ function displayDate(value, language, fallback) {
 }
 
 function MemberCard({ guildId, member, index = 0, actorId, capabilities, copy, language, selectedAction, activeRoleId, onFilterRole, onSelectAction, onToggleWhitelist, onCopy, copiedId, busy, actionError, actionState, reason, setReason, durationHours, setDurationHours, onSubmitAction, onCancelAction }) {
+  const [rolesExpanded, setRolesExpanded] = useState(false);
   const timedOut = member.timedOutUntil && Date.parse(member.timedOutUntil) > Date.now();
   const selected = selectedAction?.memberId === member.id ? selectedAction.action : null;
   const actionTitle = selected === 'kick' ? copy.kick : selected === 'timeout' ? copy.timeout : copy.release;
@@ -210,7 +213,7 @@ function MemberCard({ guildId, member, index = 0, actorId, capabilities, copy, l
         <span className="members-roles-label"><ShieldAlert size={13} aria-hidden="true" />{copy.role}</span>
         {member.roles.length ? (
           <div className="members-role-list">
-            {member.roles.slice(0, 5).map((role) => (
+            {member.roles.slice(0, rolesExpanded ? member.roles.length : 2).map((role) => (
               <button
                 key={role.id}
                 type="button"
@@ -222,7 +225,16 @@ function MemberCard({ guildId, member, index = 0, actorId, capabilities, copy, l
                 {role.name}
               </button>
             ))}
-            {member.roles.length > 5 && <span className="members-role-more">+{member.roles.length - 5}</span>}
+            {member.roles.length > 2 && (
+              <button
+                type="button"
+                className="members-role-more"
+                aria-expanded={rolesExpanded}
+                onClick={() => setRolesExpanded((expanded) => !expanded)}
+              >
+                {rolesExpanded ? copy.showFewerRoles : `${copy.showMoreRoles} +${member.roles.length - 2}`}
+              </button>
+            )}
           </div>
         ) : <span className="members-no-roles">{copy.noRoles}</span>}
         {member.roles.length > 0 && (

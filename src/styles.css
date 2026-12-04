@@ -4675,7 +4675,7 @@ html[dir="rtl"] .members-tabs[data-active="bots"]::before { transform: translate
 .members-tabs button.selected { color: var(--text); background: transparent; border-color: transparent; }
 .members-reset-filters { min-height: 32px; display: inline-flex; align-items: center; gap: 5px; padding: 0 10px; color: var(--rose-hi); background: var(--rose-soft); border: 1px solid light-dark(rgba(120, 113, 108, .25), rgba(168, 162, 152, .25)); border-radius: 8px; font-size: 11px; font-weight: 600; cursor: pointer; transition: background .16s ease, color .16s ease, border-color .16s ease; }
 .members-reset-filters:hover { color: #fff; background: var(--gold); border-color: var(--gold); }
-.members-filters { flex: 1 1 420px; display: grid; grid-template-columns: minmax(180px, 1fr) minmax(135px, 190px) 84px; gap: 8px; }
+.members-filters { min-width: 0; flex: 1 1 420px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(90px, 190px) 84px; gap: 8px; }
 .members-filters > label, .members-search { min-width: 0; }
 .members-filters select, .members-search { width: 100%; min-height: 37px; color: var(--text); background: light-dark(rgba(255, 255, 255, .58), rgba(15, 17, 22, .58)); border: 1px solid var(--border); border-radius: 9px; font-size: 12px; transition: border-color .16s ease, box-shadow .16s ease; }
 .members-filters select { padding: 0 10px; cursor: pointer; }
@@ -4735,7 +4735,8 @@ html[dir="rtl"] .members-tabs[data-active="bots"]::before { transform: translate
 .members-role-chip { max-width: 180px; overflow: hidden; padding: 4px 8px; color: var(--role-color, var(--muted)); background: color-mix(in srgb, var(--role-color, var(--rose)) 10%, var(--panel)); border: 1px solid color-mix(in srgb, var(--role-color, var(--rose)) 25%, var(--border)); border-radius: 999px; font: inherit; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; transition: transform .14s ease, border-color .14s ease, box-shadow .14s ease; }
 .members-role-chip:hover { transform: translateY(-1px); border-color: var(--role-color, var(--rose)); }
 .members-role-chip.is-active-filter { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold-soft); }
-.members-role-more { align-self: center; color: var(--soft); font-size: 10px; }
+.members-role-more { align-self: center; padding: 3px 7px; color: var(--gold); background: var(--gold-soft); border: 1px solid light-dark(rgba(61, 122, 90, .22), rgba(91, 154, 120, .25)); border-radius: 999px; font: inherit; font-size: 10px; white-space: nowrap; cursor: pointer; transition: background .14s ease, border-color .14s ease, color .14s ease; }
+.members-role-more:hover { color: var(--text); background: var(--rose-soft); border-color: var(--rose); }
 .members-no-roles { margin-top: 3px; color: var(--soft); font-size: 10px; }
 .members-role-ids { position: relative; color: var(--soft); font-size: 10px; }
 .members-role-ids summary { padding: 3px 8px; border: 1px solid transparent; border-radius: 6px; cursor: pointer; transition: color .14s ease, background .14s ease, border-color .14s ease; }
@@ -4776,9 +4777,10 @@ html[dir="rtl"] .members-tabs[data-active="bots"]::before { transform: translate
 }
 @media (max-width: 650px) {
   .members-toolbar { padding: 10px; }
-  .members-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .members-toolbar-top { width: 100%; }
+  .members-tabs { width: 0; min-width: 0; flex: 1 1 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .members-tabs button { justify-content: center; gap: 5px; padding-inline: 5px; font-size: 10px; }
-  .members-filters { grid-template-columns: minmax(0, 1fr) minmax(90px, .65fr); }
+  .members-filters { width: 100%; min-width: 0; flex: 0 0 auto; grid-template-columns: minmax(0, 1fr) minmax(90px, .65fr); }
   .members-search { grid-column: 1 / -1; }
   .members-card { padding: 11px; }
   .members-card-main { gap: 8px; }

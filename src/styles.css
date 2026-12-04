@@ -2019,7 +2019,7 @@ html[dir="rtl"] .pulse-meter-track > b { transform-origin: right center; }
 .tracking-reset-button:hover:not(:disabled) { color: #fff; background: var(--gold); border-color: var(--gold); }
 .tracking-reset-button:disabled { cursor: not-allowed; opacity: .45; }
 .tracking-list-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 21px 0 10px; }
-.tracking-entry-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.tracking-entry-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 12px; }
 .tracking-entry { min-width: 0; padding: 15px; border-radius: 13px; }
 .tracking-entry:hover { transform: translateY(-2px); }
 .tracking-entry-heading { display: flex; align-items: center; gap: 10px; min-width: 0; }

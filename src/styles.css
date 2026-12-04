@@ -3181,10 +3181,10 @@ html[lang="ar"] .route-message h1 { letter-spacing: 0; line-height: 1.4; }
   background:
     conic-gradient(from var(--guild-card-border-angle, 0deg),
       transparent 0deg 338deg,
-      rgba(72, 177, 119, .18) 342deg,
-      rgba(113, 224, 163, .95) 350deg,
-      rgba(196, 255, 218, 1) 354deg,
-      rgba(113, 224, 163, .95) 358deg,
+      light-dark(rgba(45, 112, 76, .28), rgba(72, 177, 119, .18)) 342deg,
+      light-dark(rgba(73, 153, 108, .9), rgba(113, 224, 163, .95)) 348deg,
+      light-dark(rgba(36, 38, 35, 1), rgba(234, 255, 242, 1)) 354deg,
+      light-dark(rgba(73, 153, 108, .9), rgba(113, 224, 163, .95)) 358deg,
       transparent 360deg)
     border-box;
   content: "";

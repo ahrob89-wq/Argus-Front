@@ -89,7 +89,7 @@ function ProtectionPanel({ protection, botStatus, t }) {
   const backupStatus = featureStatus(protection?.backupsEnabled, protection, botStatus);
   return (
     <section className="panel posture-panel live-posture-panel" aria-labelledby="live-posture-heading">
-      <div className="panel-heading"><div><h2 id="live-posture-heading">{t.posture}</h2><p>{t.protection}</p></div><ShieldAlert size={17} className="live-panel-icon" aria-hidden="true" /></div>
+      <div className="panel-heading"><div><h2 id="live-posture-heading">{t.posture}</h2><p>{t.protection}</p></div></div>
       <ul className="posture-list">
         <StatusRow icon={Activity} label={t.argusServerStatus} detail={featureDetail(protection?.guildEnabled, protection, botStatus, t.serverEnabledDetail, t)} status={serverStatus} t={t} />
         <StatusRow icon={ShieldAlert} label={t.antiNukeStatus} detail={featureDetail(protection?.antiNukeEnabled, protection, botStatus, t.antinukeDetail, t)} status={featureStatus(protection?.antiNukeEnabled, protection, botStatus)} t={t} />

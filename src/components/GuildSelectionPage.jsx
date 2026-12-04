@@ -57,6 +57,8 @@ export default function GuildSelectionPage({ language, user, state, authBusy, si
               const src = iconUrl(guild);
               return (
                 <button className="guild-card" key={guild.id} type="button" onClick={() => onSelect(guild.id)} aria-label={`${t.open}: ${guild.name}`}>
+                  <span className="guild-card-ornament guild-card-ornament--top" aria-hidden="true" />
+                  <span className="guild-card-ornament guild-card-ornament--bottom" aria-hidden="true" />
                   <span className="guild-card-icon">
                     {src ? <img src={src} alt="" loading="lazy" /> : <Building2 size={21} aria-hidden="true" />}
                   </span>

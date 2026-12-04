@@ -31,6 +31,7 @@ import {
 import AppSidebar from './AppSidebar.jsx';
 import ArgusMark from './ArgusMark.jsx';
 import ThemeToggle from './ThemeToggle.jsx';
+import UserProfileBadge from './UserProfileBadge.jsx';
 import { ContentSkeleton } from './LoadingSkeleton.jsx';
 import { getGuildOverview, runGuildSecurityAudit } from '../lib/api.js';
 import { formatDashboardChartDate, formatDashboardTimestamp } from '../lib/formatters.js';
@@ -709,7 +710,7 @@ export default function GuildAnalyticsPage({
           <button className="mobile-menu icon-button" type="button" aria-label={mobileMenuOpen ? t.closeMenu : t.menu} aria-expanded={mobileMenuOpen} aria-controls="dashboard-sidebar" onClick={() => setMobileMenuOpen((open) => !open)}><Menu size={20} /></button>
           <nav className="breadcrumbs" aria-label={t.breadcrumb}><span>{guild.name}</span><span className="breadcrumb-separator">/</span><strong>{t.analytics}</strong></nav>
           <div className="topbar-actions live-topbar-actions">
-            <span className="live-user-name">{user?.globalName || user?.username}</span>
+            <UserProfileBadge user={user} />
             <div className="language-toggle" role="group" aria-label={t.language}><button type="button" aria-pressed={language === 'en'} onClick={() => onLanguageToggle('en')}>EN</button><button type="button" aria-pressed={language === 'ar'} onClick={() => onLanguageToggle('ar')}>عربي</button></div>
             <ThemeToggle language={language} />
             <button className="live-topbar-signout" type="button" onClick={onSignOut} disabled={authBusy} aria-label={authBusy ? t.signingOut : t.signOut}><LogOut size={15} aria-hidden="true" /></button>

@@ -2,6 +2,7 @@ import { Activity, ArrowUpRight, Building2, LogOut, RefreshCw } from 'lucide-rea
 import { getDashboardCopy } from '../dashboardCopy.js';
 import ArgusMark from './ArgusMark.jsx';
 import ThemeToggle from './ThemeToggle.jsx';
+import UserProfileBadge from './UserProfileBadge.jsx';
 import { ContentSkeleton } from './LoadingSkeleton.jsx';
 
 const copy = {
@@ -54,7 +55,8 @@ export default function GuildSelectionPage({ language, user, state, authBusy, si
           <span><ArgusMark size={21} /></span>Argus<span className="route-brand-period">.</span>
         </a>
         <nav className="guild-selection-actions" aria-label={t.navigation}>
-          <span className="guild-selection-user">{t.signedIn} <strong>{user?.username}</strong></span>
+          <span className="guild-selection-signed-in">{t.signedIn}</span>
+          <UserProfileBadge user={user} className="guild-selection-profile" />
           <ThemeToggle language={language} />
           {siteAdmin && <button type="button" className="route-home-link" onClick={onAdminHealth}><Activity size={14} aria-hidden="true" />{adminCopy.adminDashboard}</button>}
           <button type="button" className="route-language-button" onClick={() => onLanguageToggle(language === 'en' ? 'ar' : 'en')}>{t.language}</button>

@@ -886,7 +886,11 @@ html[dir="rtl"] .skeleton-block::after { transform: translateX(100%); animation-
 }
 
 .live-topbar-actions { margin-inline-start: auto; }
-.live-user-name { max-width: 180px; overflow: hidden; color: light-dark(#4d4e56, #a1a2aa); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.live-user-profile { min-width: 0; max-width: 240px; display: inline-flex; align-items: center; gap: 8px; padding: 4px 9px 4px 5px; background: light-dark(rgba(255, 255, 255, .52), rgba(25, 27, 32, .76)); border: 1px solid var(--border); border-radius: 999px; }
+.live-user-avatar { width: 30px; height: 30px; display: grid; flex: 0 0 30px; overflow: hidden; place-items: center; color: light-dark(#1e293b, #f1f5f9); background: linear-gradient(145deg, light-dark(#e2e8f0, #252832), light-dark(#cbd5e1, #17191f)); border: 1px solid light-dark(#cbd5e1, #383b45); border-radius: 50%; font-size: 11px; font-weight: 700; }
+.live-user-avatar img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.live-user-name { min-width: 0; max-width: 180px; overflow: hidden; color: light-dark(#4d4e56, #d0d0d5); font-size: 12px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.live-user-settings { display: grid; flex: 0 0 auto; place-items: center; margin-inline-start: 2px; padding-inline-start: 8px; color: light-dark(#777981, #a4a6ae); border-inline-start: 1px solid var(--border); }
 .live-topbar-signout { width: 30px; height: 30px; display: grid; place-items: center; color: light-dark(#4e4f55, #9b9ca4); background: transparent; border: 1px solid transparent; border-radius: 7px; cursor: pointer; }
 .live-topbar-signout:hover { color: light-dark(#8a691a, #e6c679); background: light-dark(#e2ded6, #29251d); border-color: light-dark(#d8d0bf, #403827); }
 .live-data-window { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: -7px 0 20px; color: light-dark(#4e4f56, #8b8d96); font-size: 12px; }
@@ -2641,7 +2645,10 @@ html[dir="rtl"] .pulse-meter-track > b { transform-origin: right center; }
   .breadcrumbs > span:first-child { overflow: hidden; max-width: 100px; text-overflow: ellipsis; white-space: nowrap; }
   .search-box { display: none; }
   .topbar-actions { gap: 5px; }
-  .live-user-name { max-width: 80px; font-size: 12px; }
+  .live-user-profile { max-width: 140px; gap: 5px; padding: 3px 6px 3px 4px; }
+  .live-user-avatar { width: 26px; height: 26px; flex-basis: 26px; }
+  .live-user-name { max-width: 76px; font-size: 11px; }
+  .live-user-settings { margin-inline-start: 0; padding-inline-start: 5px; }
   .live-topbar-signout { width: 25px; height: 27px; }
   .topbar-actions .notification-button { width: 29px; }
   .language-toggle { padding: 2px; }
@@ -2714,6 +2721,13 @@ html[dir="rtl"] .pulse-meter-track > b { transform-origin: right center; }
   .event-copy p { max-width: 100%; font-size: 12px; }
   .page-footer { align-items: flex-start; font-size: 12px; }
   .page-footer > span:last-child { white-space: nowrap; }
+}
+
+@media (max-width: 380px) {
+  .topbar { gap: 5px; padding-inline: 10px; }
+  .live-user-profile { max-width: 118px; gap: 4px; padding-inline: 4px; }
+  .live-user-name { max-width: 54px; }
+  .live-user-settings { padding-inline-start: 4px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -3301,8 +3315,8 @@ html[lang="ar"] .route-message h1 { letter-spacing: 0; line-height: 1.4; }
 }
 .guild-selection-header { justify-content: space-between; }
 .guild-selection-actions { display: flex; align-items: center; gap: 12px; margin-inline-start: auto; }
-.guild-selection-user { color: light-dark(#4e4f55, #8f9099); font-size: 12px; }
-.guild-selection-user strong { margin-inline-start: 4px; color: light-dark(#262521, #deddd9); font-weight: 600; }
+.guild-selection-signed-in { color: light-dark(#4e4f55, #8f9099); font-size: 12px; }
+.guild-selection-profile { max-width: 220px; }
 .guild-selection-content { position: relative; z-index: 1; width: min(1050px, calc(100% - 64px)); margin: 0 auto; padding: 72px 0 90px; }
 .guild-selection-content h1 { margin-top: 15px; color: light-dark(#12110e, #f1f0ed); font-size: clamp(27px, 4vw, 38px); font-weight: 650; letter-spacing: -.8px; }
 .guild-selection-description { max-width: 570px; margin-top: 11px; color: light-dark(#4d4e56, #a1a2aa); font-size: 13px; line-height: 1.8; }
@@ -3412,8 +3426,10 @@ html[lang="ar"] .guild-selection-content h1 { letter-spacing: 0; }
   .route-language-button, .route-home-link { min-height: 32px; padding: 0 8px; font-size: 12px; }
   .route-message { margin-top: 70px; padding: 22px; }
   .guild-selection-header { flex-wrap: wrap; padding: 10px 0; }
-  .guild-selection-actions { gap: 6px; }
-  .guild-selection-user { display: none; }
+  .guild-selection-actions { flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+  .guild-selection-signed-in { display: none; }
+  .guild-selection-profile { max-width: 135px; }
+  .guild-selection-profile .live-user-name { max-width: 70px; }
   .guild-selection-content { width: calc(100% - 36px); padding: 48px 0 60px; }
   .guild-selection-grid { grid-template-columns: 1fr; gap: 9px; margin-top: 24px; }
   .guild-card { min-height: 78px; padding: 12px; border-radius: 12px; }

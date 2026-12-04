@@ -76,7 +76,7 @@ function TrackingActions({ entry, t, onAction, busy, feedback }) {
 
 function TrackingEntry({ entry, now, language, t, onAction, actionState, copiedId, onCopy }) {
   return (
-    <article className="tracking-entry">
+    <article className="tracking-entry smoked-glass-panel">
       <div className="tracking-entry-heading">
         <span className="tracking-entry-icon"><Users size={17} aria-hidden="true" /></span>
         <div className="tracking-entry-member">
@@ -257,7 +257,7 @@ export default function GuildTrackingPage({ t, language, guild, user, siteAdmin,
             </div>
           </div>
 
-          <form className="tracking-filters panel" onSubmit={onApplyFilters}>
+          <form className="tracking-filters panel smoked-glass-panel" onSubmit={onApplyFilters}>
             <div className="tracking-filter-title"><span className="tracking-filter-badge"><Filter size={15} aria-hidden="true" /></span><div><h2>{t.filters}</h2><p>{t.trackingFilterDescription}</p></div></div>
             <label><span>{t.minimumScore}</span><input type="number" inputMode="numeric" min="0" max="999999999" step="1" value={filterInput.minScore} onChange={(event) => setFilterInput((value) => ({ ...value, minScore: event.target.value }))} placeholder={t.anyScore} /></label>
             <label><span>{t.discordUserId}</span><input type="text" inputMode="numeric" dir="ltr" maxLength="24" pattern="[0-9]{1,24}" value={filterInput.userId} onChange={(event) => setFilterInput((value) => ({ ...value, userId: event.target.value.replace(/\D/g, '') }))} placeholder={t.userIdPlaceholder} /></label>

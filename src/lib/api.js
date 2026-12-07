@@ -177,13 +177,6 @@ export function resolveGuildMembers(guildId, ids = [], signal) {
   return getAuthorizedJson(`/api/v1/guilds/${encodeURIComponent(guildId)}/members/resolve?${query}`, signal);
 }
 
-export function resolveGuildMembers(guildId, ids = [], signal) {
-  const cleanIds = [...new Set((ids || []).filter((id) => /^\d{17,20}$/.test(String(id))))].slice(0, 50);
-  if (!cleanIds.length) return Promise.resolve({ profiles: {} });
-  const query = new URLSearchParams({ ids: cleanIds.join(',') });
-  return getAuthorizedJson(`/api/v1/guilds/${encodeURIComponent(guildId)}/members/resolve?${query}`, signal);
-}
-
 export function inspectGuildMember(guildId, userId, signal) {
   return getAuthorizedJson(`/api/v1/guilds/${encodeURIComponent(guildId)}/members/${encodeURIComponent(userId)}/inspect`, signal);
 }

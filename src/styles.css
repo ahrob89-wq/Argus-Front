@@ -4015,6 +4015,55 @@ html[dir="rtl"] .settings-switch input:checked + .settings-switch-track .setting
   color: var(--muted);
   font-size: 12px;
 }
+.link-channel-rules-list {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+.link-channel-rules-heading {
+  display: grid;
+  gap: 3px;
+}
+.link-channel-rules-heading strong {
+  color: var(--text);
+  font-size: 13px;
+}
+.link-channel-rules-heading small {
+  color: var(--muted);
+  font-size: 11.5px;
+}
+.link-channel-rule-card {
+  display: grid;
+  gap: 12px;
+  padding: 13px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--surface);
+}
+.link-channel-rule-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.link-channel-rule-head strong {
+  color: var(--gold);
+  font-size: 13px;
+}
+.link-channel-rule-head select {
+  min-width: 220px;
+  height: 36px;
+  padding: 0 10px;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font: inherit;
+  font-size: 12px;
+}
 @media (max-width: 720px) {
   .link-exceptions-subtabs {
     grid-template-columns: repeat(2, minmax(0, 1fr));

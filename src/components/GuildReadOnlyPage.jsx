@@ -38,6 +38,7 @@ const LINK_POLICY_DEFAULTS = {
   allowedUserIds: [],
   allowedChannelIds: [],
   allowedInviteGuildIds: [],
+  channelRules: {},
   allowedLinks: [],
   blockedLinks: []
 };
@@ -203,6 +204,9 @@ function createSettingsDraft(settings = {}) {
       allowedUserIds: Array.isArray(modules.linkPolicy?.allowedUserIds) ? modules.linkPolicy.allowedUserIds : [],
       allowedChannelIds: Array.isArray(modules.linkPolicy?.allowedChannelIds) ? modules.linkPolicy.allowedChannelIds : [],
       allowedInviteGuildIds: Array.isArray(modules.linkPolicy?.allowedInviteGuildIds) ? modules.linkPolicy.allowedInviteGuildIds : [],
+      channelRules: modules.linkPolicy?.channelRules && typeof modules.linkPolicy.channelRules === 'object' && !Array.isArray(modules.linkPolicy.channelRules)
+        ? modules.linkPolicy.channelRules
+        : {},
       allowedLinks: Array.isArray(modules.linkPolicy?.allowedLinks) ? modules.linkPolicy.allowedLinks : [],
       blockedLinks: Array.isArray(modules.linkPolicy?.blockedLinks) ? modules.linkPolicy.blockedLinks : []
     },
@@ -388,6 +392,7 @@ function serializeSettingsDraft(draft, changedSections) {
       allowedInviteGuildIds: [...(draft.linkPolicy.allowedInviteGuildIds || [])]
         .map((id) => String(id).trim())
         .filter((id) => /^\d{17,20}$/.test(id)),
+      channelRules: draft.linkPolicy.channelRules && typeof draft.linkPolicy.channelRules === 'object' ? draft.linkPolicy.channelRules : {},
       allowedLinks: [...(draft.linkPolicy.allowedLinks || [])],
       blockedLinks: [...(draft.linkPolicy.blockedLinks || [])]
     };
@@ -1497,6 +1502,9 @@ function LinkPolicyContent({
   const invalidUserIds = [...draft.allowedUserIds].filter((id) => !/^\d{17,20}$/.test(String(id).trim()));
   const allowedChannelIds = Array.isArray(draft.allowedChannelIds) ? draft.allowedChannelIds : [];
   const allowedInviteGuildIds = Array.isArray(draft.allowedInviteGuildIds) ? draft.allowedInviteGuildIds : [];
+  const channelRules = draft.channelRules && typeof draft.channelRules === 'object' && !Array.isArray(draft.channelRules)
+    ? draft.channelRules
+    : {};
   const allowedLinks = Array.isArray(draft.allowedLinks) ? draft.allowedLinks : [];
   const blockedLinks = Array.isArray(draft.blockedLinks) ? draft.blockedLinks : [];
 
@@ -1537,9 +1545,28 @@ function LinkPolicyContent({
   const updateAllowedChannels = (channelId, checked) => {
     setDraft((current) => {
       const selected = new Set(current.allowedChannelIds || []);
-      if (checked) selected.add(channelId);
-      else selected.delete(channelId);
-      return { ...current, allowedChannelIds: [...selected] };
+      const nextRules = { ...(current.channelRules || {}) };
+      if (checked) {
+        selected.add(channelId);
+      } else {
+        selected.delete(channelId);
+        delete nextRules[channelId];
+      }
+      return { ...current, allowedChannelIds: [...selected], channelRules: nextRules };
+    });
+  };
+
+  const updateChannelRule = (channelId, patch) => {
+    setDraft((current) => {
+      const prev = current.channelRules?.[channelId] || { mode: 'allow_all', allowedLinks: [], blockedLinks: [] };
+      const nextRule = { ...prev, ...patch };
+      return {
+        ...current,
+        channelRules: {
+          ...(current.channelRules || {}),
+          [channelId]: nextRule
+        }
+      };
     });
   };
 
@@ -1572,6 +1599,7 @@ function LinkPolicyContent({
           allowedUserIds: [...draft.allowedUserIds].map((id) => String(id).trim()).filter((id) => /^\d{17,20}$/.test(id)),
           allowedChannelIds: [...allowedChannelIds],
           allowedInviteGuildIds: [...allowedInviteGuildIds],
+          channelRules,
           allowedLinks: [...allowedLinks],
           blockedLinks: [...blockedLinks]
         }
@@ -1869,7 +1897,7 @@ function LinkPolicyContent({
                           </span>
                           {canManageSettings && allowedChannelIds.length > 0 && (
                             <button type="button" className="settings-inline-action" disabled={busy}
-                              onClick={() => setDraft((current) => ({ ...current, allowedChannelIds: [] }))}>
+                              onClick={() => setDraft((current) => ({ ...current, allowedChannelIds: [], channelRules: {} }))}>
                               {t.linkPolicyClearRoles}
                             </button>
                           )}
@@ -1891,6 +1919,69 @@ function LinkPolicyContent({
                         )}
                         {!channelOptions.length && <small>{language === 'ar' ? 'لا توجد قنوات متاحة.' : 'No channels available.'}</small>}
                       </div>
+                      {allowedChannelIds.length > 0 && (
+                        <div className="link-channel-rules-list">
+                          <div className="link-channel-rules-heading">
+                            <strong>{language === 'ar' ? 'تخصيص قواعد الروابط لكل قناة محددة' : 'Per-channel link rules'}</strong>
+                            <small>{language === 'ar' ? 'يمكنك تقييد أي قناة محددة بقائمة بيضاء (مثل discord.gg فقط) أو قائمة سوداء خاصة بها.' : 'Restrict any selected channel to its own whitelist (e.g. discord.gg only) or blacklist.'}</small>
+                          </div>
+                          {allowedChannelIds.map((channelId) => {
+                            const chObj = channelOptions.find((c) => c.id === channelId);
+                            const chName = chObj?.name || channelId;
+                            const rule = channelRules[channelId] || { mode: 'allow_all', allowedLinks: [], blockedLinks: [] };
+                            return (
+                              <div key={channelId} className="link-channel-rule-card">
+                                <div className="link-channel-rule-head">
+                                  <strong dir="ltr">#{chName}</strong>
+                                  <select
+                                    value={rule.mode}
+                                    disabled={!canManageSettings || busy}
+                                    onChange={(event) => updateChannelRule(channelId, { mode: event.target.value })}
+                                  >
+                                    <option value="allow_all">{language === 'ar' ? 'السماح بجميع الروابط' : 'Allow all links'}</option>
+                                    <option value="whitelist_only">{language === 'ar' ? 'سماح بروابط محددة فقط (Whitelist)' : 'Allow specific links only (Whitelist)'}</option>
+                                    <option value="blacklist_only">{language === 'ar' ? 'حظر روابط محددة فقط (Blacklist)' : 'Block specific links only (Blacklist)'}</option>
+                                  </select>
+                                </div>
+                                {rule.mode === 'whitelist_only' && (
+                                  <LinkRuleListEditor
+                                    variant="whitelist"
+                                    items={rule.allowedLinks || []}
+                                    conflictingItems={[]}
+                                    presets={['discord.gg', 'discord.com/invite', 'youtube.com', 'github.com']}
+                                    label={language === 'ar' ? 'الروابط المسموحة في هذه القناة فقط' : 'Channel whitelist'}
+                                    placeholder={t.linkPolicyAllowedLinksPlaceholder}
+                                    addLabel={t.linkPolicyAllowedLinksAdd}
+                                    emptyLabel={language === 'ar' ? 'أضف نطاقات مسموحة (مثل discord.gg) وسيتم حظر أي رابط آخر في هذه القناة.' : 'Add allowed domains (e.g. discord.gg). All other links will be blocked in this channel.'}
+                                    canManageSettings={canManageSettings}
+                                    busy={busy}
+                                    resetSignal={resetSignal}
+                                    t={t}
+                                    onChange={(nextLinks) => updateChannelRule(channelId, { allowedLinks: nextLinks })}
+                                  />
+                                )}
+                                {rule.mode === 'blacklist_only' && (
+                                  <LinkRuleListEditor
+                                    variant="blacklist"
+                                    items={rule.blockedLinks || []}
+                                    conflictingItems={[]}
+                                    presets={LINK_POLICY_BLACKLIST_PRESETS}
+                                    label={language === 'ar' ? 'الروابط المحظورة في هذه القناة' : 'Channel blacklist'}
+                                    placeholder={t.linkPolicyBlockedLinksPlaceholder}
+                                    addLabel={t.linkPolicyBlockedLinksAdd}
+                                    emptyLabel={language === 'ar' ? 'أضف الروابط التي تريد حظرها داخل هذه القناة فقط.' : 'Add links to block specifically in this channel.'}
+                                    canManageSettings={canManageSettings}
+                                    busy={busy}
+                                    resetSignal={resetSignal}
+                                    t={t}
+                                    onChange={(nextLinks) => updateChannelRule(channelId, { blockedLinks: nextLinks })}
+                                  />
+                                )}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
                     </div>
                   </SettingField>
                 )}

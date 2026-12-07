@@ -1488,7 +1488,9 @@ function LinkPolicyContent({
   const [draft, setDraft] = useState(initial);
   const [baseline, setBaseline] = useState(initial);
   const [activeTab, setActiveTab] = useState('mode');
+  const [exceptionsTab, setExceptionsTab] = useState('roles');
   const [roleSearch, setRoleSearch] = useState('');
+  const [channelSearch, setChannelSearch] = useState('');
   const [inviteGuildInput, setInviteGuildInput] = useState('');
   const [resetSignal, setResetSignal] = useState(0);
   const dirty = JSON.stringify(draft) !== JSON.stringify(baseline);
@@ -1503,6 +1505,7 @@ function LinkPolicyContent({
     setDraft(next);
     setBaseline(next);
     setRoleSearch('');
+    setChannelSearch('');
     setResetSignal((count) => count + 1);
   }, [data]);
 
@@ -1518,6 +1521,10 @@ function LinkPolicyContent({
   const filteredRoles = roleSearch.trim()
     ? roleOptions.filter((role) => role.name.toLowerCase().includes(roleSearch.trim().toLowerCase()))
     : roleOptions;
+
+  const filteredChannels = channelSearch.trim()
+    ? channelOptions.filter((channel) => channel.name.toLowerCase().includes(channelSearch.trim().toLowerCase()))
+    : channelOptions;
 
   const activeModeLabel = draft.enabled
     ? t.linkSecurityModeStrict
@@ -1750,127 +1757,202 @@ function LinkPolicyContent({
               <header className="settings-panel-header">
                 <div className="settings-panel-title-wrap">
                   <span className="settings-panel-icon"><Users size={18} aria-hidden="true" /></span>
-                  <div><h2>{t.linkSecurityTabExceptions}</h2><p>{t.linkPolicyRoleExceptionsHelp}</p></div>
+                  <div>
+                    <h2>{language === 'ar' ? 'الاستثناءات وقواعد السماح' : 'Exceptions & Scoped Allowlists'}</h2>
+                    <p>{t.linkPolicyRoleExceptionsHelp}</p>
+                  </div>
                 </div>
                 <span className={`settings-module-pill ${exceptionsCount > 0 ? 'is-on' : 'is-off'}`}>
                   <span className="settings-status-dot" aria-hidden="true" />{exceptionsCount}
                 </span>
               </header>
               <div className="settings-panel-body">
-                <SettingField label={t.linkPolicyRoleExceptions} help={t.linkPolicyRoleExceptionsHelp} t={t}>
-                  <div className="link-roles-panel">
-                    {roleOptions.length > 0 && (
-                      <div className="link-role-toolbar">
-                        <div className="link-policy-filter-row">
-                          <Search size={14} aria-hidden="true" />
-                          <input
-                            type="search"
-                            value={roleSearch}
-                            placeholder={t.linkPolicySearchRolesPlaceholder}
-                            aria-label={t.linkPolicySearchRolesPlaceholder}
-                            onChange={(event) => setRoleSearch(event.target.value)}
-                          />
+                <div className="link-exceptions-subtabs" role="tablist" aria-label={language === 'ar' ? 'أقسام الاستثناءات' : 'Exception categories'}>
+                  {[
+                    { id: 'roles', label: language === 'ar' ? 'الرتب' : 'Roles', count: draft.allowedRoleIds.length },
+                    { id: 'members', label: language === 'ar' ? 'الأعضاء' : 'Members', count: draft.allowedUserIds.length },
+                    { id: 'channels', label: language === 'ar' ? 'القنوات' : 'Channels', count: allowedChannelIds.length },
+                    { id: 'invites', label: language === 'ar' ? 'دعوات السيرفرات' : 'Server Invites', count: allowedInviteGuildIds.length }
+                  ].map((sub) => (
+                    <button
+                      key={sub.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={exceptionsTab === sub.id}
+                      className={`link-exceptions-subtab${exceptionsTab === sub.id ? ' is-active' : ''}`}
+                      onClick={() => setExceptionsTab(sub.id)}
+                    >
+                      <span>{sub.label}</span>
+                      <span className="link-exceptions-subtab-count">{sub.count}</span>
+                    </button>
+                  ))}
+                </div>
+
+                {exceptionsTab === 'roles' && (
+                  <SettingField label={t.linkPolicyRoleExceptions} help={t.linkPolicyRoleExceptionsHelp} t={t}>
+                    <div className="link-roles-panel">
+                      {roleOptions.length > 0 && (
+                        <div className="link-role-toolbar">
+                          <div className="link-policy-filter-row">
+                            <Search size={14} aria-hidden="true" />
+                            <input
+                              type="search"
+                              value={roleSearch}
+                              placeholder={t.linkPolicySearchRolesPlaceholder}
+                              aria-label={t.linkPolicySearchRolesPlaceholder}
+                              onChange={(event) => setRoleSearch(event.target.value)}
+                            />
+                          </div>
+                          <span className="link-role-count">{t.linkPolicyRolesSelectedCount(draft.allowedRoleIds.length)}</span>
+                          {canManageSettings && draft.allowedRoleIds.length > 0 && (
+                            <button type="button" className="settings-inline-action" disabled={busy}
+                              onClick={() => setDraft((current) => ({ ...current, allowedRoleIds: [] }))}>
+                              {t.linkPolicyClearRoles}
+                            </button>
+                          )}
                         </div>
-                        <span className="link-role-count">{t.linkPolicyRolesSelectedCount(draft.allowedRoleIds.length)}</span>
-                        {canManageSettings && draft.allowedRoleIds.length > 0 && (
-                          <button type="button" className="settings-inline-action" disabled={busy}
-                            onClick={() => setDraft((current) => ({ ...current, allowedRoleIds: [] }))}>
-                            {t.linkPolicyClearRoles}
+                      )}
+                      <div className="link-policy-role-grid">
+                        {filteredRoles.map((role) => {
+                          const checked = draft.allowedRoleIds.includes(role.id);
+                          return (
+                            <label key={role.id} className={`link-policy-role-option${checked ? ' is-checked' : ''}`}>
+                              <input type="checkbox" checked={checked} disabled={!canManageSettings || busy}
+                                onChange={(event) => updateAllowedRoles(role.id, event.target.checked)} />
+                              <span>{role.name}</span>
+                            </label>
+                          );
+                        })}
+                        {roleOptions.length > 0 && !filteredRoles.length && <small>{t.linkPolicyNoMatchingRoles}</small>}
+                        {!roleOptions.length && <small>{channelsState === 'error' ? t.channelOptionsError : t.linkPolicyNoRoles}</small>}
+                        {channelsState === 'error' && <button type="button" className="settings-inline-action" onClick={onReloadChannels} disabled={busy}>{t.reloadChannels}</button>}
+                      </div>
+                    </div>
+                  </SettingField>
+                )}
+
+                {exceptionsTab === 'members' && (
+                  <SettingField label={t.linkPolicyUserExceptions} description={t.linkPolicyUserExceptionsHelp} help={t.linkPolicyUserExceptionsHelp} t={t}>
+                    <AllowedUsersEditor
+                      guildId={data?.guild?.id}
+                      userIds={draft.allowedUserIds}
+                      canManageSettings={canManageSettings}
+                      busy={busy}
+                      resetSignal={resetSignal}
+                      t={t}
+                      onChange={(nextUsers) => setDraft((current) => ({ ...current, allowedUserIds: nextUsers }))}
+                    />
+                  </SettingField>
+                )}
+
+                {exceptionsTab === 'channels' && (
+                  <SettingField
+                    label={language === 'ar' ? 'القنوات المسموح فيها بالروابط' : 'Allowed channels for links'}
+                    description={language === 'ar' ? 'السماح بإرسال الروابط داخل قنوات محددة حتى عند تفعيل حظر جميع الروابط.' : 'Allow posting links inside selected channels even when all-links blocking is active.'}
+                    t={t}
+                  >
+                    <div className="link-roles-panel">
+                      {channelOptions.length > 0 && (
+                        <div className="link-role-toolbar">
+                          <div className="link-policy-filter-row">
+                            <Search size={14} aria-hidden="true" />
+                            <input
+                              type="search"
+                              value={channelSearch}
+                              placeholder={language === 'ar' ? 'ابحث عن قناة…' : 'Search channels…'}
+                              aria-label={language === 'ar' ? 'ابحث عن قناة' : 'Search channels'}
+                              onChange={(event) => setChannelSearch(event.target.value)}
+                            />
+                          </div>
+                          <span className="link-role-count">
+                            {language === 'ar' ? `${allowedChannelIds.length} محدد` : `${allowedChannelIds.length} selected`}
+                          </span>
+                          {canManageSettings && allowedChannelIds.length > 0 && (
+                            <button type="button" className="settings-inline-action" disabled={busy}
+                              onClick={() => setDraft((current) => ({ ...current, allowedChannelIds: [] }))}>
+                              {t.linkPolicyClearRoles}
+                            </button>
+                          )}
+                        </div>
+                      )}
+                      <div className="link-policy-role-grid">
+                        {filteredChannels.map((channel) => {
+                          const checked = allowedChannelIds.includes(channel.id);
+                          return (
+                            <label key={channel.id} className={`link-policy-role-option${checked ? ' is-checked' : ''}`}>
+                              <input type="checkbox" checked={checked} disabled={!canManageSettings || busy}
+                                onChange={(event) => updateAllowedChannels(channel.id, event.target.checked)} />
+                              <span><bdi dir="ltr">#{channel.name}</bdi></span>
+                            </label>
+                          );
+                        })}
+                        {channelOptions.length > 0 && !filteredChannels.length && (
+                          <small>{language === 'ar' ? 'لا توجد قنوات مطابقة للبحث.' : 'No matching channels found.'}</small>
+                        )}
+                        {!channelOptions.length && <small>{language === 'ar' ? 'لا توجد قنوات متاحة.' : 'No channels available.'}</small>}
+                      </div>
+                    </div>
+                  </SettingField>
+                )}
+
+                {exceptionsTab === 'invites' && (
+                  <SettingField
+                    label={language === 'ar' ? 'السيرفرات المسموح بدعواتها (Discord Invites)' : 'Allowed Discord invite server IDs'}
+                    description={language === 'ar' ? 'السماح فقط بروابط دعوة Discord التابعة لمعرّفات السيرفرات المحددة (مثل سيرفرك الحالي) وحظر أي دعوة لسيرفر آخر.' : 'Allow Discord invites only for specific server IDs (such as your own server) while blocking external invites.'}
+                    t={t}
+                  >
+                    <div className="link-policy-rule-editor">
+                      <div className="link-policy-rule-input-row">
+                        <input
+                          dir="ltr"
+                          type="text"
+                          value={inviteGuildInput}
+                          disabled={!canManageSettings || busy}
+                          placeholder={data?.guild?.id ? `${data.guild.id}` : '1464310306892415129'}
+                          onChange={(event) => setInviteGuildInput(event.target.value)}
+                          onKeyDown={(event) => {
+                            if (event.key === 'Enter') {
+                              event.preventDefault();
+                              addAllowedInviteGuild(inviteGuildInput);
+                            }
+                          }}
+                        />
+                        <button type="button" className="settings-inline-action" disabled={!canManageSettings || busy || !/^\d{17,20}$/.test(inviteGuildInput.trim())}
+                          onClick={() => addAllowedInviteGuild(inviteGuildInput)}>
+                          {language === 'ar' ? 'إضافة معرّف' : 'Add ID'}
+                        </button>
+                        {data?.guild?.id && !allowedInviteGuildIds.includes(data.guild.id) && (
+                          <button type="button" className="settings-inline-action is-accent" disabled={!canManageSettings || busy}
+                            onClick={() => addAllowedInviteGuild(data.guild.id)}>
+                            {language === 'ar' ? '+ سيرفري الحالي' : '+ Current server'}
                           </button>
                         )}
                       </div>
-                    )}
-                    <div className="link-policy-role-grid">
-                      {filteredRoles.map((role) => {
-                        const checked = draft.allowedRoleIds.includes(role.id);
-                        return (
-                          <label key={role.id} className={`link-policy-role-option${checked ? ' is-checked' : ''}`}>
-                            <input type="checkbox" checked={checked} disabled={!canManageSettings || busy}
-                              onChange={(event) => updateAllowedRoles(role.id, event.target.checked)} />
-                            <span>{role.name}</span>
-                          </label>
-                        );
-                      })}
-                      {roleOptions.length > 0 && !filteredRoles.length && <small>{t.linkPolicyNoMatchingRoles}</small>}
-                      {!roleOptions.length && <small>{channelsState === 'error' ? t.channelOptionsError : t.linkPolicyNoRoles}</small>}
-                      {channelsState === 'error' && <button type="button" className="settings-inline-action" onClick={onReloadChannels} disabled={busy}>{t.reloadChannels}</button>}
-                    </div>
-                  </div>
-                </SettingField>
-
-                <SettingField label={t.linkPolicyUserExceptions} description={t.linkPolicyUserExceptionsHelp} help={t.linkPolicyUserExceptionsHelp} t={t}>
-                  <AllowedUsersEditor
-                    guildId={data?.guild?.id}
-                    userIds={draft.allowedUserIds}
-                    canManageSettings={canManageSettings}
-                    busy={busy}
-                    resetSignal={resetSignal}
-                    t={t}
-                    onChange={(nextUsers) => setDraft((current) => ({ ...current, allowedUserIds: nextUsers }))}
-                  />
-                </SettingField>
-                <SettingField
-                  label={language === 'ar' ? 'القنوات المسموح فيها بالروابط' : 'Allowed channels for links'}
-                  description={language === 'ar' ? 'السماح بإرسال الروابط داخل قنوات محددة حتى عند تفعيل حظر جميع الروابط.' : 'Allow posting links inside selected channels even when all-links blocking is active.'}
-                  t={t}
-                >
-                  <div className="link-policy-role-grid">
-                    {channelOptions.map((channel) => {
-                      const checked = allowedChannelIds.includes(channel.id);
-                      return (
-                        <label key={channel.id} className={`link-policy-role-option${checked ? ' is-checked' : ''}`}>
-                          <input type="checkbox" checked={checked} disabled={!canManageSettings || busy}
-                            onChange={(event) => updateAllowedChannels(channel.id, event.target.checked)} />
-                          <span>#{channel.name}</span>
-                        </label>
-                      );
-                    })}
-                    {!channelOptions.length && <small>{language === 'ar' ? 'لا توجد قنوات متاحة.' : 'No channels available.'}</small>}
-                  </div>
-                </SettingField>
-                <SettingField
-                  label={language === 'ar' ? 'السيرفرات المسموح بدعواتها (Discord Invites)' : 'Allowed Discord invite server IDs'}
-                  description={language === 'ar' ? 'السماح فقط بروابط دعوة Discord التابعة لمعرّفات السيرفرات المحددة (مثل سيرفرك الحالي) وحظر أي دعوة لسيرفر آخر.' : 'Allow Discord invites only for specific server IDs (such as your own server) while blocking external invites.'}
-                  t={t}
-                >
-                  <div className="link-policy-rule-editor">
-                    <div className="link-policy-rule-input-row">
-                      <input
-                        dir="ltr"
-                        type="text"
-                        value={inviteGuildInput}
-                        disabled={!canManageSettings || busy}
-                        placeholder={data?.guild?.id ? `${data.guild.id}` : '1464310306892415129'}
-                        onChange={(event) => setInviteGuildInput(event.target.value)}
-                      />
-                      <button type="button" className="settings-inline-action" disabled={!canManageSettings || busy || !/^\d{17,20}$/.test(inviteGuildInput.trim())}
-                        onClick={() => addAllowedInviteGuild(inviteGuildInput)}>
-                        {language === 'ar' ? 'إضافة معرّف' : 'Add ID'}
-                      </button>
-                      {data?.guild?.id && !allowedInviteGuildIds.includes(data.guild.id) && (
-                        <button type="button" className="settings-inline-action" disabled={!canManageSettings || busy}
-                          onClick={() => addAllowedInviteGuild(data.guild.id)}>
-                          {language === 'ar' ? '+ سيرفري الحالي' : '+ Current server'}
-                        </button>
+                      {allowedInviteGuildIds.length > 0 ? (
+                        <div className="link-policy-rule-chips">
+                          {allowedInviteGuildIds.map((id) => (
+                            <span key={id} className="link-policy-rule-chip is-allow" dir="ltr">
+                              <code>{id}{data?.guild?.id === id ? (language === 'ar' ? ' (سيرفرك)' : ' (This server)') : ''}</code>
+                              {canManageSettings && (
+                                <button type="button" disabled={busy} aria-label={`Remove ${id}`} onClick={() => setDraft((current) => ({
+                                  ...current,
+                                  allowedInviteGuildIds: (current.allowedInviteGuildIds || []).filter((item) => item !== id)
+                                }))}>×</button>
+                              )}
+                            </span>
+                          ))}
+                        </div>
+                      ) : (
+                        <p className="link-policy-rule-empty">
+                          {language === 'ar'
+                            ? 'لم يتم تحديد أي معرّف سيرفر بعد. أضف معرّف سيرفرك أو أي سيرفر شريك للسماح بدعواته فقط.'
+                            : 'No server IDs added yet. Add your server ID or partner server IDs to allow only their invites.'}
+                        </p>
                       )}
                     </div>
-                    {allowedInviteGuildIds.length > 0 && (
-                      <div className="link-policy-rule-chips">
-                        {allowedInviteGuildIds.map((id) => (
-                          <span key={id} className="link-policy-rule-chip is-allow" dir="ltr">
-                            <code>{id}</code>
-                            {canManageSettings && (
-                              <button type="button" disabled={busy} onClick={() => setDraft((current) => ({
-                                ...current,
-                                allowedInviteGuildIds: (current.allowedInviteGuildIds || []).filter((item) => item !== id)
-                              }))}>×</button>
-                            )}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                </SettingField>
+                  </SettingField>
+                )}
+
                 {!!invalidUserIds.length && <p className="settings-validation" role="alert">{t.linkPolicyInvalidUserIds}</p>}
                 <p className="settings-owner-note panel"><Shield size={16} aria-hidden="true" /><span>{t.linkPolicyAutoExceptions}</span></p>
               </div>

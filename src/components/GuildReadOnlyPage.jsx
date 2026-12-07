@@ -6,6 +6,7 @@ import UserProfileBadge from './UserProfileBadge.jsx';
 import MemberSearchAutocomplete from './MemberSearchAutocomplete.jsx';
 import { ContentSkeleton } from './LoadingSkeleton.jsx';
 import { argusConfirm } from './ConfirmDialog.jsx';
+import { showRavenToast } from './RavenToast.jsx';
 import { getGuildBackups, getGuildSettings, postGuildAction, resolveGuildMembers } from '../lib/api.js';
 import { formatDashboardTimestamp } from '../lib/formatters.js';
 
@@ -946,7 +947,7 @@ function BackupsContent({
           </form>
         </section>
       )}
-      {backupAction && <p className={`backup-action-feedback ${backupAction.status === 'error' ? 'error' : backupAction.status === 'success' ? 'success' : ''}`} role={backupAction.status === 'error' ? 'alert' : 'status'}>{backupAction.message}</p>}
+      {backupAction?.status === 'pending' && <p className="backup-action-feedback" role="status">{backupAction.message}</p>}
       {restorePreview && <section className="read-info-card panel restore-preview">
         <div className="read-section-heading">
           <div>
@@ -2134,7 +2135,9 @@ export default function GuildReadOnlyPage({ page, t, language, guild, user, site
         action: 'backup-create',
         ...(trimmedName ? { backupName: trimmedName } : {})
       });
-      setBackupAction({ status: 'success', message: t.backupCreated(response.backup?.id || t.notAvailable) });
+      const createdMsg = t.backupCreated(response.backup?.id || t.notAvailable);
+      setBackupAction(null);
+      showRavenToast(createdMsg, 'success');
       refresh();
       return true;
     } catch (error) {
@@ -2146,7 +2149,8 @@ export default function GuildReadOnlyPage({ page, t, language, guild, user, site
       const message = error.message === 'DUPLICATE_BACKUP_NAME'
         ? duplicateBackupNameMessage
         : t.backupCreateFailed(error.message);
-      setBackupAction({ status: 'error', message });
+      setBackupAction(null);
+      showRavenToast(message, 'error', 5000);
       refresh();
       return false;
     }
@@ -2157,10 +2161,9 @@ export default function GuildReadOnlyPage({ page, t, language, guild, user, site
     try {
       await postGuildAction(guild.id, { action: 'settings-save', settings: { backups: { autoSchedule } } });
       setAutoBackupConfig((prev) => ({ ...prev, autoSchedule }));
-      setBackupAction({
-        status: 'success',
-        message: language === 'ar' ? 'تم حفظ جدول النسخ الاحتياطي التلقائي.' : 'Automatic backup schedule saved.'
-      });
+      const savedMsg = language === 'ar' ? 'تم حفظ جدول النسخ الاحتياطي التلقائي.' : 'Automatic backup schedule saved.';
+      setBackupAction(null);
+      showRavenToast(savedMsg, 'success');
       refresh();
     } catch (error) {
       if (['AUTHENTICATION_REQUIRED', 'SESSION_EXPIRED'].includes(error.message) && !handledExpiry.current) {
@@ -2168,7 +2171,8 @@ export default function GuildReadOnlyPage({ page, t, language, guild, user, site
         onSessionExpired();
         return;
       }
-      setBackupAction({ status: 'error', message: t.settingsSaveFailed(error.message) });
+      setBackupAction(null);
+      showRavenToast(t.settingsSaveFailed(error.message), 'error', 5000);
     } finally {
       setAutoScheduleBusy(false);
     }
@@ -2178,7 +2182,8 @@ export default function GuildReadOnlyPage({ page, t, language, guild, user, site
     setBackupAction({ status: 'pending', message: t.backupDeleteInProgress });
     try {
       await postGuildAction(guild.id, { action: 'backup-delete', snapshotId });
-      setBackupAction({ status: 'success', message: t.backupDeleted });
+      setBackupAction(null);
+      showRavenToast(t.backupDeleted, 'success');
       refresh();
     } catch (error) {
       if (['AUTHENTICATION_REQUIRED', 'SESSION_EXPIRED'].includes(error.message) && !handledExpiry.current) {
@@ -2193,7 +2198,8 @@ export default function GuildReadOnlyPage({ page, t, language, guild, user, site
           : error.message === 'RESTORATION_BUSY'
             ? t.backupDeleteBusy
             : t.backupDeleteFailed(error.message);
-      setBackupAction({ status: 'error', message });
+      setBackupAction(null);
+      showRavenToast(message, 'error', 5000);
       refresh();
     }
   };
@@ -2203,7 +2209,8 @@ export default function GuildReadOnlyPage({ page, t, language, guild, user, site
     setBackupAction({ status: 'pending', message: t.backupRenameInProgress });
     try {
       await postGuildAction(guild.id, { action: 'backup-rename', snapshotId, backupName: normalizedName });
-      setBackupAction({ status: 'success', message: t.backupRenamed });
+      setBackupAction(null);
+      showRavenToast(t.backupRenamed, 'success');
       refresh();
     } catch (error) {
       if (['AUTHENTICATION_REQUIRED', 'SESSION_EXPIRED'].includes(error.message) && !handledExpiry.current) {
@@ -2216,7 +2223,8 @@ export default function GuildReadOnlyPage({ page, t, language, guild, user, site
         : error.message === 'BACKUP_RENAME_AUDIT_FAILED'
           ? t.backupRenamePartial
           : t.backupRenameFailed(error.message);
-      setBackupAction({ status: 'error', message });
+      setBackupAction(null);
+      showRavenToast(message, 'error', 5000);
     }
   };
   const previewBackupRestore = async (snapshotId, nextScope = restoreScope) => {
@@ -2238,14 +2246,16 @@ export default function GuildReadOnlyPage({ page, t, language, guild, user, site
         restoreScope: activeScope
       });
       setRestorePreview(preview);
-      setBackupAction({ status: 'success', message: t.restorePreviewReady });
+      setBackupAction(null);
+      showRavenToast(t.restorePreviewReady, 'success');
     } catch (error) {
       if (['AUTHENTICATION_REQUIRED', 'SESSION_EXPIRED'].includes(error.message) && !handledExpiry.current) {
         handledExpiry.current = true;
         onSessionExpired();
         return;
       }
-      setBackupAction({ status: 'error', message: t.backupCreateFailed(error.message) });
+      setBackupAction(null);
+      showRavenToast(t.backupCreateFailed(error.message), 'error', 5000);
     }
   };
   const confirmBackupRestore = async (snapshotId) => {
@@ -2259,7 +2269,8 @@ export default function GuildReadOnlyPage({ page, t, language, guild, user, site
         challengeCode: restoreConfirmCode,
         nonce: restorePreview.challenge.nonce
       });
-      setBackupAction({ status: 'success', message: t.restoreCompleted });
+      setBackupAction(null);
+      showRavenToast(t.restoreCompleted, 'success');
       setRestorePreview(null);
       setRestoreConfirmCode('');
       refresh();
@@ -2270,7 +2281,8 @@ export default function GuildReadOnlyPage({ page, t, language, guild, user, site
         return;
       }
       const partial = ['RESTORE_PARTIAL', 'RESTORE_AUDIT_FAILED'].includes(error.message);
-      setBackupAction({ status: 'error', message: partial ? t.restorePartial : t.backupCreateFailed(error.message) });
+      setBackupAction(null);
+      showRavenToast(partial ? t.restorePartial : t.backupCreateFailed(error.message), 'error', 5000);
       setRestorePreview(null);
       setRestoreConfirmCode('');
       refresh();
@@ -2287,7 +2299,9 @@ export default function GuildReadOnlyPage({ page, t, language, guild, user, site
         : action === 'lockdown-end'
           ? response.summary?.isFullRestoration === false ? t.lockdownEndedPartial : t.lockdownEnded
           : t.settingsActionSucceeded;
-      setSettingsAction({ status: response.partial ? 'error' : 'success', message: response.partial && action === 'settings-save' ? t.settingsSavePartial : message });
+      const finalMsg = response.partial && action === 'settings-save' ? t.settingsSavePartial : message;
+      setSettingsAction(null);
+      showRavenToast(finalMsg, response.partial ? 'error' : 'success');
       refresh();
     } catch (error) {
       if (['AUTHENTICATION_REQUIRED', 'SESSION_EXPIRED'].includes(error.message) && !handledExpiry.current) {
@@ -2305,7 +2319,8 @@ export default function GuildReadOnlyPage({ page, t, language, guild, user, site
           ? action === 'lockdown-start' ? t.lockdownStartedPartial : t.lockdownEndedPartial
           : error.message === 'SETTINGS_CHANNEL_UNAVAILABLE' ? t.channelOptionsError
           : t.actionFailed(error.message);
-      setSettingsAction({ status: 'error', message });
+      setSettingsAction(null);
+      showRavenToast(message, 'error', 5000);
       refresh();
     }
   };
@@ -2404,7 +2419,7 @@ export default function GuildReadOnlyPage({ page, t, language, guild, user, site
           {result && page === 'settings' && <SettingsContent data={result} language={language} t={t} guild={guild} canManageSettings={canManageSettings} onSaveSettings={(settings) => runGuildAction('settings-save', { settings })} busy={settingsAction?.status === 'pending'} channelOptions={channelOptions} roleOptions={roleOptions} channelsState={channelsState} onReloadChannels={refresh} />}
           {result && page === 'link-security' && <LinkPolicyContent data={result} language={language} t={t} roleOptions={roleOptions} channelOptions={channelOptions} channelsState={channelsState} canManageSettings={canManageSettings} busy={settingsAction?.status === 'pending'} onSaveSettings={(settings) => runGuildAction('settings-save', { settings })} onReloadChannels={refresh} />}
           {result && page === 'settings' && <LockdownControls canManageGuild={canManageProtection} language={language} t={t} onAction={runGuildAction} busy={settingsAction?.status === 'pending'} />}
-          {['settings', 'link-security'].includes(page) && settingsAction && <p className={`backup-action-feedback ${settingsAction.status === 'error' ? 'error' : settingsAction.status === 'success' ? 'success' : ''}`} role={settingsAction.status === 'error' ? 'alert' : 'status'}>{settingsAction.message}</p>}
+          {['settings', 'link-security'].includes(page) && settingsAction?.status === 'pending' && <p className="backup-action-feedback" role="status">{settingsAction.message}</p>}
           {result && page === 'backups' && <BackupsContent result={result} page={backupPage} limit={backupLimit} onPageChange={(nextPage) => { setBackupPage(nextPage); setRefreshToken((value) => value + 1); }} setLimit={(value) => { setBackupLimit(value); setBackupPage(1); setResult(null); }} state={state} language={language} t={t} onCreateBackup={createBackup} canCreateBackup={canCreateBackup} onDeleteBackup={deleteBackupFromDashboard} onRenameBackup={renameBackupFromDashboard} onPreviewRestore={previewBackupRestore} onConfirmRestore={confirmBackupRestore} isGuildOwner={guild.owner === true} backupAction={backupAction} restorePreview={restorePreview} restoreScope={restoreScope} restoreConfirmCode={restoreConfirmCode} setRestoreConfirmCode={setRestoreConfirmCode} canManageSettings={canManageSettings} autoBackupConfig={autoBackupConfig} onSaveAutoSchedule={saveAutoBackupSchedule} autoScheduleBusy={autoScheduleBusy} />}
 
           <footer className="page-footer"><span><Shield size={14} aria-hidden="true" />{page === 'backups' ? t.backupsActionsNote : t.settingsFooter}</span><span>ARGUS SECURITY · {new Date().getUTCFullYear()}</span></footer>

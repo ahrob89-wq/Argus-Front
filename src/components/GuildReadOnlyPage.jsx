@@ -2294,6 +2294,10 @@ export default function GuildReadOnlyPage({ page, t, language, guild, user, site
       const response = await postGuildAction(guild.id, { action, ...details });
       const message = action === 'settings-save'
         ? t.settingsSaved
+        : action === 'server-setup'
+          ? (response?.partial
+            ? (language === 'ar' ? 'تم تجهيز السيرفر مع بعض الملاحظات البسيطة.' : 'Server setup completed with minor warnings.')
+            : (language === 'ar' ? 'تم تجهيز السيرفر وربط القنوات والرتب بنجاح!' : 'Server setup completed and linked successfully!'))
         : action === 'lockdown-start'
         ? response.summary?.isFullChannelCoverage === false ? t.lockdownStartedPartial : t.lockdownStarted
         : action === 'lockdown-end'
@@ -2418,6 +2422,38 @@ export default function GuildReadOnlyPage({ page, t, language, guild, user, site
 
           {result && page === 'settings' && <SettingsContent data={result} language={language} t={t} guild={guild} canManageSettings={canManageSettings} onSaveSettings={(settings) => runGuildAction('settings-save', { settings })} busy={settingsAction?.status === 'pending'} channelOptions={channelOptions} roleOptions={roleOptions} channelsState={channelsState} onReloadChannels={refresh} />}
           {result && page === 'link-security' && <LinkPolicyContent data={result} language={language} t={t} roleOptions={roleOptions} channelOptions={channelOptions} channelsState={channelsState} canManageSettings={canManageSettings} busy={settingsAction?.status === 'pending'} onSaveSettings={(settings) => runGuildAction('settings-save', { settings })} onReloadChannels={refresh} />}
+          {result && page === 'settings' && canManageSettings && (
+            <section className="read-info-card panel">
+              <div className="read-section-heading">
+                <div>
+                  <h2>{language === 'ar' ? 'تجهيز السيرفر التلقائي (Setup)' : 'Automatic Server Setup'}</h2>
+                  <p>{language === 'ar'
+                    ? 'تشغيل أمر التجهيز التلقائي (/argus-setup) مباشرة من الموقع لإنشاء وربط قنوات السجلات والتنبيهات والتتبع ورتب الحماية والعزل بدون كتابة أي أمر في Discord.'
+                    : 'Run /argus-setup directly from the dashboard to create and link security logs, alerts, tracking, appeals channels, and protection/quarantine roles automatically.'}</p>
+                </div>
+                <ShieldCheck size={17} aria-hidden="true" />
+              </div>
+              <div className="tracking-action-buttons">
+                <button
+                  type="button"
+                  disabled={settingsAction?.status === 'pending'}
+                  onClick={async () => {
+                    if (await argusConfirm({
+                      message: language === 'ar'
+                        ? 'سيقوم Argus بإنشاء أو ربط فئة (⚙️ Argus System) والقنوات والرتب الأمنية في السيرفر. هل تريد المتابعة؟'
+                        : 'Argus will create or link the (⚙️ Argus System) category, channels, and security roles in this server. Continue?'
+                    })) {
+                      runGuildAction('server-setup', {});
+                    }
+                  }}
+                >
+                  {settingsAction?.status === 'pending'
+                    ? (language === 'ar' ? 'جارٍ التجهيز…' : 'Setting up…')
+                    : (language === 'ar' ? 'تجهيز السيرفر الآن' : 'Run Server Setup')}
+                </button>
+              </div>
+            </section>
+          )}
           {result && page === 'settings' && <LockdownControls canManageGuild={canManageProtection} language={language} t={t} onAction={runGuildAction} busy={settingsAction?.status === 'pending'} />}
           {['settings', 'link-security'].includes(page) && settingsAction?.status === 'pending' && <p className="backup-action-feedback" role="status">{settingsAction.message}</p>}
           {result && page === 'backups' && <BackupsContent result={result} page={backupPage} limit={backupLimit} onPageChange={(nextPage) => { setBackupPage(nextPage); setRefreshToken((value) => value + 1); }} setLimit={(value) => { setBackupLimit(value); setBackupPage(1); setResult(null); }} state={state} language={language} t={t} onCreateBackup={createBackup} canCreateBackup={canCreateBackup} onDeleteBackup={deleteBackupFromDashboard} onRenameBackup={renameBackupFromDashboard} onPreviewRestore={previewBackupRestore} onConfirmRestore={confirmBackupRestore} isGuildOwner={guild.owner === true} backupAction={backupAction} restorePreview={restorePreview} restoreScope={restoreScope} restoreConfirmCode={restoreConfirmCode} setRestoreConfirmCode={setRestoreConfirmCode} canManageSettings={canManageSettings} autoBackupConfig={autoBackupConfig} onSaveAutoSchedule={saveAutoBackupSchedule} autoScheduleBusy={autoScheduleBusy} />}

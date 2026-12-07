@@ -1421,8 +1421,17 @@ function LinkTesterPanel({ draft, t }) {
       <section className="link-tester-card panel">
         <header className="link-tester-header">
           <span className="settings-panel-icon"><ShieldCheck size={17} aria-hidden="true" /></span>
-          <div>
-            <h3>{t.linkTesterTitle}</h3>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <h3>{t.linkTesterTitle}</h3>
+              <SettingInfoButton
+                label={t.linkTesterTitle}
+                description={document.documentElement.lang === 'ar'
+                  ? 'أداة فحص فورية تتيح لك اختبار أي رابط لمعرفة هل سيسمح به Argus أم سيحذفه وفق إعداداتك الحالية (الحظر الشامل، القائمة البيضاء، القائمة السوداء) قبل الضغط على حفظ.'
+                  : 'An instant simulator that previews whether Argus will allow or delete a link under your current draft rules (strict mode, whitelist, and blacklist) before you save.'}
+                t={t}
+              />
+            </div>
             <p>{t.linkTesterDesc}</p>
           </div>
         </header>
@@ -1669,7 +1678,10 @@ function LinkPolicyContent({
                 <div className="settings-panel-title-wrap">
                   <span className="settings-panel-icon"><Link2 size={18} aria-hidden="true" /></span>
                   <div>
-                    <h2>{t.linkPolicyModeTitle}</h2>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                      <h2>{t.linkPolicyModeTitle}</h2>
+                      <SettingInfoButton label={t.linkPolicyModeTitle} description={t.linkPolicyEnabledHelp} t={t} />
+                    </div>
                     <p>{t.linkPolicyModeDesc}</p>
                   </div>
                 </div>
@@ -1877,6 +1889,9 @@ function LinkPolicyContent({
                   <SettingField
                     label={language === 'ar' ? 'القنوات المسموح فيها بالروابط' : 'Allowed channels for links'}
                     description={language === 'ar' ? 'السماح بإرسال الروابط داخل قنوات محددة حتى عند تفعيل حظر جميع الروابط.' : 'Allow posting links inside selected channels even when all-links blocking is active.'}
+                    help={language === 'ar'
+                      ? 'أي قناة تحددها هنا تُستثنى من الحظر العام للروابط. يمكنك تركها مفتوحة لجميع الروابط، أو تقييدها بقائمة بيضاء/سوداء خاصة بها فقط من القسم الذي يظهر أسفل القائمة.'
+                      : 'Selected channels bypass the global all-links block. You can leave a channel open for all links or restrict it with its own dedicated whitelist or blacklist below.'}
                     t={t}
                   >
                     <div className="link-roles-panel">
@@ -1922,7 +1937,16 @@ function LinkPolicyContent({
                       {allowedChannelIds.length > 0 && (
                         <div className="link-channel-rules-list">
                           <div className="link-channel-rules-heading">
-                            <strong>{language === 'ar' ? 'تخصيص قواعد الروابط لكل قناة محددة' : 'Per-channel link rules'}</strong>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                              <strong>{language === 'ar' ? 'تخصيص قواعد الروابط لكل قناة محددة' : 'Per-channel link rules'}</strong>
+                              <SettingInfoButton
+                                label={language === 'ar' ? 'تخصيص قواعد الروابط لكل قناة' : 'Per-channel link rules'}
+                                description={language === 'ar'
+                                  ? 'يتيح لك هذا الخيار تخصيص روم معين لنوع محدد من الروابط فقط؛ مثلاً اختيار "سماح بروابط محددة فقط" وإضافة discord.gg سيحذف كل الروابط في ذلك الروم باستثناء دعوات ديسكورد.'
+                                  : 'Lets you dedicate a specific channel to only certain links—for example, choosing "Allow specific links only" and adding discord.gg will delete every link in that channel except Discord invites.'}
+                                t={t}
+                              />
+                            </div>
                             <small>{language === 'ar' ? 'يمكنك تقييد أي قناة محددة بقائمة بيضاء (مثل discord.gg فقط) أو قائمة سوداء خاصة بها.' : 'Restrict any selected channel to its own whitelist (e.g. discord.gg only) or blacklist.'}</small>
                           </div>
                           {allowedChannelIds.map((channelId) => {
@@ -1990,6 +2014,9 @@ function LinkPolicyContent({
                   <SettingField
                     label={language === 'ar' ? 'السيرفرات المسموح بدعواتها (Discord Invites)' : 'Allowed Discord invite server IDs'}
                     description={language === 'ar' ? 'السماح فقط بروابط دعوة Discord التابعة لمعرّفات السيرفرات المحددة (مثل سيرفرك الحالي) وحظر أي دعوة لسيرفر آخر.' : 'Allow Discord invites only for specific server IDs (such as your own server) while blocking external invites.'}
+                    help={language === 'ar'
+                      ? 'عند إرسال رابط دعوة Discord (حتى لو كان مختصراً)، يتحقق Argus من معرّف السيرفر المرتبط بالدعوة؛ إذا كان ضمن هذه القائمة يُسمح به، وإذا كان لسيرفر آخر (أو لم تُضف سيرفرك هنا) يتم حذفه فورًا.'
+                      : 'When a Discord invite link is posted (even via a shortener), Argus resolves its target server ID. Only invites belonging to server IDs listed here are allowed; all other invites are deleted.'}
                     t={t}
                   >
                     <div className="link-policy-rule-editor">

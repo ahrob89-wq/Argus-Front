@@ -1,6 +1,6 @@
 export const landingCopy = {
   en: {
-    navigation: 'Main navigation', language: 'Language', featuresLink: 'Features', privacyLink: 'Privacy', setupLink: 'Setup guide',
+    navigation: 'Main navigation', language: 'Language', featuresLink: 'Features', privacyLink: 'Trust & Policies', setupLink: 'Setup guide',
     loginButton: 'Sign in', dashboardButton: 'Open dashboard', addBot: 'Add the bot', learnMore: 'Explore features', featuresDetails: 'See all features', privacyDetails: 'Read privacy details',
     previousFeature: 'Previous security feature', nextFeature: 'Next security feature',
     eyebrow: 'QUIET PROTECTION FOR DISCORD',
@@ -39,7 +39,7 @@ export const landingCopy = {
     footerStatus: 'Privacy-first approach'
   },
   ar: {
-    navigation: 'التنقل الرئيسي', language: 'اللغة', featuresLink: 'الميزات', privacyLink: 'الخصوصية', setupLink: 'دليل الإعداد',
+    navigation: 'التنقل الرئيسي', language: 'اللغة', featuresLink: 'الميزات', privacyLink: 'السياسات والخصوصية', setupLink: 'دليل الإعداد',
     loginButton: 'تسجيل الدخول', dashboardButton: 'افتح لوحة التحكم', addBot: 'أضف البوت', learnMore: 'اكتشف الميزات', featuresDetails: 'عرض جميع الميزات', privacyDetails: 'اقرأ تفاصيل الخصوصية',
     previousFeature: 'الميزة الأمنية السابقة', nextFeature: 'الميزة الأمنية التالية',
     eyebrow: 'حماية هادئة لسيرفرات DISCORD',
@@ -78,7 +78,7 @@ export const landingCopy = {
     footerStatus: 'الخصوصية أولًا'
   },
   fr: {
-    navigation: 'Navigation principale', language: 'Langue', featuresLink: 'Fonctionnalités', privacyLink: 'Confidentialité', setupLink: 'Guide d’installation',
+    navigation: 'Navigation principale', language: 'Langue', featuresLink: 'Fonctionnalités', privacyLink: 'Confiance & Politiques', setupLink: 'Guide d’installation',
     loginButton: 'Connexion', dashboardButton: 'Ouvrir le tableau de bord', addBot: 'Ajouter le bot', learnMore: 'Découvrir', featuresDetails: 'Voir toutes les fonctions', privacyDetails: 'Détails de confidentialité',
     previousFeature: 'Fonction précédente', nextFeature: 'Fonction suivante',
     eyebrow: 'PROTECTION DISCRÈTE POUR DISCORD',
@@ -112,7 +112,7 @@ export const landingCopy = {
     footerStatus: 'Priorité à la confidentialité'
   },
   es: {
-    navigation: 'Navegación principal', language: 'Idioma', featuresLink: 'Funciones', privacyLink: 'Privacidad', setupLink: 'Guía de inicio',
+    navigation: 'Navegación principal', language: 'Idioma', featuresLink: 'Funciones', privacyLink: 'Políticas y Privacidad', setupLink: 'Guía de inicio',
     loginButton: 'Iniciar sesión', dashboardButton: 'Abrir panel', addBot: 'Añadir el bot', learnMore: 'Explorar funciones', featuresDetails: 'Ver todas las funciones', privacyDetails: 'Detalles de privacidad',
     previousFeature: 'Función anterior', nextFeature: 'Siguiente función',
     eyebrow: 'PROTECCIÓN SILENCIOSA PARA DISCORD',
@@ -146,7 +146,7 @@ export const landingCopy = {
     footerStatus: 'Privacidad primero'
   },
   de: {
-    navigation: 'Hauptnavigation', language: 'Sprache', featuresLink: 'Funktionen', privacyLink: 'Datenschutz', setupLink: 'Einrichtung',
+    navigation: 'Hauptnavigation', language: 'Sprache', featuresLink: 'Funktionen', privacyLink: 'Richtlinien & Datenschutz', setupLink: 'Einrichtung',
     loginButton: 'Anmelden', dashboardButton: 'Dashboard öffnen', addBot: 'Bot hinzufügen', learnMore: 'Funktionen ansehen', featuresDetails: 'Alle Funktionen', privacyDetails: 'Datenschutzdetails',
     previousFeature: 'Vorherige Funktion', nextFeature: 'Nächste Funktion',
     eyebrow: 'RUHIGER SCHUTZ FÜR DISCORD',
@@ -180,7 +180,7 @@ export const landingCopy = {
     footerStatus: 'Datenschutz zuerst'
   },
   tr: {
-    navigation: 'Ana menü', language: 'Dil', featuresLink: 'Özellikler', privacyLink: 'Gizlilik', setupLink: 'Kurulum rehberi',
+    navigation: 'Ana menü', language: 'Dil', featuresLink: 'Özellikler', privacyLink: 'Politikalar ve Gizlilik', setupLink: 'Kurulum rehberi',
     loginButton: 'Giriş yap', dashboardButton: 'Paneli aç', addBot: 'Botu ekle', learnMore: 'Özellikleri keşfet', featuresDetails: 'Tüm özellikler', privacyDetails: 'Gizlilik detayları',
     previousFeature: 'Önceki özellik', nextFeature: 'Sonraki özellik',
     eyebrow: 'DISCORD İÇİN SESSİZ KORUMA',

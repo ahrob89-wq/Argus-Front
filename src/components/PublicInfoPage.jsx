@@ -617,14 +617,29 @@ function FeatureDetailPage({ copy, featureSlug, onNavigate, onLogin }) {
   );
 }
 
-function PrivacyPage({ copy }) {
+function PrivacyPage({ copy, legalDoc = 'privacy', onNavigate }) {
   const page = copy.privacy;
+  const docsMap = page.docs || {};
+  const docList = ['privacy', 'terms', 'data-retention', 'security']
+    .map((key) => docsMap[key])
+    .filter(Boolean);
+  const activeDoc = docsMap[legalDoc] || docsMap.privacy || {};
+  const activeCards = activeDoc.cards || page.cards;
+  const activeEyebrow = activeDoc.eyebrow || page.eyebrow;
+  const activeTitle = activeDoc.title || page.title;
+  const activeIntro = activeDoc.intro || page.intro;
+  const activePromise = activeDoc.promise || page.promise;
+
   const DirectionArrow = copy.isArabic ? ArrowLeft : ArrowRight;
   const BackArrow = copy.isArabic ? ArrowRight : ArrowLeft;
   const [activeIndex, setActiveIndex] = useState(0);
 
   useEffect(() => {
-    const sections = page.cards.map((_, idx) => document.getElementById(`privacy-sec-${idx}`)).filter(Boolean);
+    setActiveIndex(0);
+  }, [legalDoc]);
+
+  useEffect(() => {
+    const sections = activeCards.map((_, idx) => document.getElementById(`privacy-sec-${idx}`)).filter(Boolean);
     if (!sections.length || typeof IntersectionObserver === 'undefined') return undefined;
     const observer = new IntersectionObserver(
       (entries) => {
@@ -638,7 +653,7 @@ function PrivacyPage({ copy }) {
     );
     sections.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
-  }, [page.cards]);
+  }, [activeCards]);
 
   const jumpTo = (index) => {
     setActiveIndex(index);
@@ -646,29 +661,71 @@ function PrivacyPage({ copy }) {
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
+  const goDoc = (event, path) => {
+    if (!onNavigate) return;
+    event.preventDefault();
+    onNavigate(path);
+  };
+
   return (
     <main className="public-info-main public-privacy-main">
+      {docList.length > 0 && (
+        <nav className="trust-hub-nav" aria-label={page.centerLabel || copy.privacyLink}>
+          <div className="trust-hub-nav-inner">
+            <span className="trust-hub-label">{page.centerLabel || copy.privacyLink}</span>
+            <div className="trust-hub-links">
+              {docList.map((doc) => {
+                const isCurrent = doc.slug === (activeDoc.slug || 'privacy');
+                return (
+                  <a
+                    key={doc.slug}
+                    href={doc.path}
+                    aria-current={isCurrent ? 'page' : undefined}
+                    className={`trust-hub-link${isCurrent ? ' is-active' : ''}`}
+                    onClick={(event) => goDoc(event, doc.path)}
+                  >
+                    <strong>{doc.navTitle}</strong>
+                    <small>{doc.navDesc}</small>
+                  </a>
+                );
+              })}
+            </div>
+          </div>
+        </nav>
+      )}
+
       <section className="public-info-hero public-privacy-hero">
         <div className="public-info-hero-copy">
-          <a className="public-info-breadcrumb" href="/"><BackArrow size={14} aria-hidden="true" />{copy.home}<span>/</span>{copy.privacyLink}</a>
-          <p className="landing-eyebrow"><span />{page.eyebrow}</p>
-          <h1>{page.title}</h1>
-          <p className="public-info-intro">{page.intro}</p>
-          <div className="public-privacy-promise"><ShieldCheck size={18} aria-hidden="true" /><span>{page.promise}</span></div>
+          <a className="public-info-breadcrumb" href="/" onClick={(event) => goDoc(event, '/')}>
+            <BackArrow size={14} aria-hidden="true" />
+            {copy.home}
+            <span>/</span>
+            {copy.privacyLink}
+            {activeDoc.navTitle && (
+              <>
+                <span>/</span>
+                <strong>{activeDoc.navTitle}</strong>
+              </>
+            )}
+          </a>
+          <p className="landing-eyebrow"><span />{activeEyebrow}</p>
+          <h1>{activeTitle}</h1>
+          <p className="public-info-intro">{activeIntro}</p>
+          <div className="public-privacy-promise"><ShieldCheck size={18} aria-hidden="true" /><span>{activePromise}</span></div>
         </div>
         <div className="public-privacy-hero-visual" aria-hidden="true">
           <OrbitingShield className="public-orbit-shield-privacy" variant="privacy" />
         </div>
       </section>
 
-      <section className="public-info-section public-privacy-spec" aria-label={page.eyebrow}>
+      <section className="public-info-section public-privacy-spec" aria-label={activeEyebrow}>
         <aside className="public-privacy-toc">
           <div className="public-privacy-toc-head">
-            <p className="landing-eyebrow"><span />{page.eyebrow}</p>
-            <span className="public-info-section-count">0{page.cards.length}</span>
+            <p className="landing-eyebrow"><span />{activeEyebrow}</p>
+            <span className="public-info-section-count">0{activeCards.length}</span>
           </div>
-          <nav className="public-privacy-toc-nav" aria-label={page.eyebrow}>
-            {page.cards.map((card, index) => (
+          <nav className="public-privacy-toc-nav" aria-label={activeEyebrow}>
+            {activeCards.map((card, index) => (
               <button
                 key={card.title}
                 type="button"
@@ -684,7 +741,7 @@ function PrivacyPage({ copy }) {
 
         <div className="public-privacy-editorial">
           <div className="public-privacy-rows">
-            {page.cards.map((card, index) => {
+            {activeCards.map((card, index) => {
               const Icon = privacyIcons[card.icon] || Database;
               return (
                 <article
@@ -714,7 +771,7 @@ function PrivacyPage({ copy }) {
           <aside className="public-info-notice public-privacy-notice">
             <span className="public-info-notice-icon"><LockKeyhole size={19} aria-hidden="true" /></span>
             <div><h3>{page.noteTitle}</h3><p>{page.note}</p></div>
-            <a href="/features">{copy.featuresLink}<DirectionArrow size={14} aria-hidden="true" /></a>
+            <a href="/features" onClick={(event) => goDoc(event, '/features')}>{copy.featuresLink}<DirectionArrow size={14} aria-hidden="true" /></a>
           </aside>
         </div>
       </section>
@@ -869,14 +926,14 @@ function SetupPage({ copy }) {
   );
 }
 
-export default function PublicInfoPage({ page, featureSlug = null, language, authenticated, onLanguageToggle, onNavigate, onLogin }) {
+export default function PublicInfoPage({ page, featureSlug = null, legalDoc = 'privacy', language, authenticated, onLanguageToggle, onNavigate, onLogin }) {
   const translated = publicPagesCopy[language] || publicPagesCopy.en;
   const copy = { ...translated, isArabic: language === 'ar', currentPage: page, language };
   return (
     <div className={`landing-page public-info-page public-info-page-${page}`} lang={language} dir={language === 'ar' ? 'rtl' : 'ltr'}>
       <PublicHeader language={language} copy={copy} authenticated={authenticated} onLanguageToggle={onLanguageToggle} onLogin={onLogin} />
       {page === 'privacy'
-        ? <PrivacyPage copy={copy} />
+        ? <PrivacyPage copy={copy} legalDoc={legalDoc} onNavigate={onNavigate} />
         : page === 'setup'
           ? <SetupPage copy={copy} />
           : featureSlug

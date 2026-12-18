@@ -412,13 +412,137 @@ export const publicPagesCopy = {
         }
       ],
       noteTitle: 'Server administrators control the setup',
-      note: 'Each Discord server chooses whether to enable protection, verification, external link checks, and relevant logging settings. Administrators should explain these controls to members and set access permissions for security logs and backups.'
+      note: 'Each Discord server chooses whether to enable protection, verification, external link checks, and relevant logging settings. Administrators should explain these controls to members and set access permissions for security logs and backups.',
+      centerLabel: 'Trust & Legal Center',
+      docs: {
+        privacy: {
+          slug: 'privacy',
+          path: '/privacy',
+          navTitle: 'Privacy Policy',
+          navDesc: 'How messages, links, and member IDs are handled',
+          eyebrow: 'PRIVACY POLICY',
+          title: 'Security scanning without a message archive.',
+          intro: 'Argus inspects message text in memory only to find HTTP/HTTPS links and banned patterns. It does not store message bodies in its database.',
+          promise: 'Message content is never archived in Argus database records.'
+        },
+        terms: {
+          slug: 'terms',
+          path: '/privacy/terms',
+          navTitle: 'Terms of Service',
+          navDesc: 'Acceptable use, server owner responsibility, and bot availability',
+          eyebrow: 'TERMS OF SERVICE',
+          title: 'Clear terms for server owners & communities.',
+          intro: 'By adding Argus to a Discord server or signing in to the web dashboard, you agree to use its security tools responsibly and in compliance with Discord’s Terms of Service.',
+          promise: 'Server administrators remain responsible for configured moderation thresholds and actions.',
+          cards: [
+            {
+              icon: 'scan',
+              title: 'Authorized server administration',
+              description: 'You may only configure Argus on Discord servers where you hold the required Administrator or server-owner permissions.',
+              points: [
+                'Dashboard access is authenticated through Discord OAuth2 and scoped to servers you are authorized to manage.',
+                'Do not use Argus to harass, target, or mass-ban legitimate users outside your community’s moderation rules.',
+                'Abuse of automated moderation or API endpoints may result in restricted bot access.'
+              ]
+            },
+            {
+              icon: 'external',
+              title: 'Moderation actions & disclaimers',
+              description: 'Argus automates containment based on rules configured by your server staff (Anti-Nuke, Raid Defense, Link Security, Word Guard).',
+              points: [
+                'Argus is a security assistant and cannot guarantee 100% prevention against all Discord raids or social engineering.',
+                'Server owners are responsible for reviewing Quarantine roles, Backup Diff previews, and whitelist exceptions.',
+                'Features may be updated, paused for maintenance, or adjusted to stay compatible with Discord API changes.'
+              ]
+            },
+            {
+              icon: 'member',
+              title: 'Discord Terms & Community Guidelines',
+              description: 'All servers using Argus must comply with Discord’s Terms of Service and Community Guidelines.',
+              points: [
+                'Do not configure word lists, verification panels, or log channels for unlawful or abusive purposes.',
+                'You may remove Argus from your server at any time by kicking the bot or revoking OAuth2 access.'
+              ]
+            }
+          ]
+        },
+        'data-retention': {
+          slug: 'data-retention',
+          path: '/privacy/data-retention',
+          navTitle: 'Data Retention & Deletion',
+          navDesc: 'How long logs, tracking, and backups are kept and how to delete them',
+          eyebrow: 'DATA RETENTION & DELETION',
+          title: 'Minimal storage with clear retention windows.',
+          intro: 'Argus retains only operational security metadata and structural backups needed to protect your server, with automatic cleanup schedules.',
+          promise: 'Automatic pruning keeps historical security data bounded.',
+          cards: [
+            {
+              icon: 'database',
+              title: 'Automatic retention schedules',
+              description: 'Different security records have clear lifespans so stale data does not linger indefinitely.',
+              points: [
+                'Security Events & Audit Logs: retained for 90 days by default (configurable per server).',
+                'Invite Attribution Records: automatically cleaned after 30 days.',
+                'Active Member Tracking: default observation window is 48 hours (configurable 12–168 hours).'
+              ]
+            },
+            {
+              icon: 'member',
+              title: 'Backups & server configuration',
+              description: 'Server settings, link policies, and structural snapshots remain until modified or deleted by the server owner.',
+              points: [
+                'Backups store only roles, categories, channels, and permission overwrites—never message history.',
+                'Server owners can delete any backup snapshot directly from Dashboard → Backups.'
+              ]
+            },
+            {
+              icon: 'scan',
+              title: 'Requesting data removal',
+              description: 'Server owners can clear policies, remove backups, or contact site administrators to purge guild records.',
+              points: [
+                'Removing Argus from a server stops all new event collection immediately.',
+                'Sign-in sessions can be ended anytime via Sign out in the dashboard top bar.'
+              ]
+            }
+          ]
+        },
+        security: {
+          slug: 'security',
+          path: '/privacy/security',
+          navTitle: 'Security Practices',
+          navDesc: 'How Argus protects dashboard sessions, backups, and permissions',
+          eyebrow: 'SECURITY PRACTICES',
+          title: 'Defense-in-depth for your server controls.',
+          intro: 'Argus applies strict permission checks, owner-only safeguards, and sanitized lookups across both the Discord bot and the web dashboard.',
+          promise: 'Critical actions require Discord permission verification and owner safeguards.',
+          cards: [
+            {
+              icon: 'external',
+              title: 'Dashboard authentication & access control',
+              description: 'Every API request verifies your Discord session and checks your live role permissions in the target server.',
+              points: [
+                'Delegated dashboard permissions can be restricted per page (Overview, Tracking, Members, Settings, Backups).',
+                'Sensitive actions such as Backup Restore, Backup Delete, and Anti-Nuke overrides are restricted to the server owner.'
+              ]
+            },
+            {
+              icon: 'database',
+              title: 'Safe backup restoration & URL sanitization',
+              description: 'Destructive operations include dry-run previews and multi-step confirmation.',
+              points: [
+                'Backup restoration requires a 6-character one-time owner verification code and strips Administrator grants by default.',
+                'URLs checked for reputation have query strings, fragments, and credentials stripped before external lookup.'
+              ]
+            }
+          ]
+        }
+      }
     },
     footer: 'Argus · Discord server security',
     login: 'Sign in',
     dashboardButton: 'Open dashboard',
     featuresLink: 'Features',
-    privacyLink: 'Privacy',
+    privacyLink: 'Trust & Policies',
     setupLink: 'Setup guide'
   },
   ar: {
@@ -834,13 +958,137 @@ export const publicPagesCopy = {
         }
       ],
       noteTitle: 'إعدادات السيرفر بيد مسؤوليه',
-      note: 'يختار كل سيرفر تفعيل الحماية والتحقق وفحص الروابط الخارجي وإعدادات السجلات المناسبة. ينبغي للمشرفين توضيح ذلك للأعضاء وضبط صلاحيات الوصول إلى السجلات والنسخ الاحتياطية.'
+      note: 'يختار كل سيرفر تفعيل الحماية والتحقق وفحص الروابط الخارجي وإعدادات السجلات المناسبة. ينبغي للمشرفين توضيح ذلك للأعضاء وضبط صلاحيات الوصول إلى السجلات والنسخ الاحتياطية.',
+      centerLabel: 'مركز السياسات والخصوصية',
+      docs: {
+        privacy: {
+          slug: 'privacy',
+          path: '/privacy',
+          navTitle: 'سياسة الخصوصية',
+          navDesc: 'كيف يتعامل البوت مع الرسائل والروابط ومعرّفات الأعضاء',
+          eyebrow: 'سياسة الخصوصية',
+          title: 'فحص أمني دون أرشيف للرسائل.',
+          intro: 'يفحص Argus نص الرسائل في الذاكرة فقط للعثور على روابط HTTP/HTTPS والكلمات المخالفة، ولا يحفظ نص الرسالة في قاعدة بياناته.',
+          promise: 'لا يُكتب محتوى الرسالة ضمن سجلات قاعدة بيانات Argus.'
+        },
+        terms: {
+          slug: 'terms',
+          path: '/privacy/terms',
+          navTitle: 'شروط الاستخدام',
+          navDesc: 'الاستخدام المصرّح به، مسؤولية مالك السيرفر، وتوافر الخدمة',
+          eyebrow: 'شروط الاستخدام',
+          title: 'شروط واضحة لمالكي السيرفرات والمجتمعات.',
+          intro: 'بإضافة Argus إلى سيرفر Discord أو تسجيل الدخول إلى لوحة التحكم، فإنك توافق على استخدام أدوات الأمان بمسؤولية وبما يتوافق مع شروط Discord.',
+          promise: 'يبقى مسؤولو السيرفر هم أصحاب القرار في حدود الحماية والإجراءات المضبوطة.',
+          cards: [
+            {
+              icon: 'scan',
+              title: 'الإدارة المصرّح بها للسيرفر',
+              description: 'يُسمح بضبط إعدادات Argus فقط في السيرفرات التي تملك فيها صلاحية Administrator أو ملكية السيرفر.',
+              points: [
+                'يتم التحقق من الهوية عبر Discord OAuth2 ويقتصر الوصول على السيرفرات المصرح لك بإدارتها.',
+                'يُمنع استخدام Argus لمضايقة الأعضاء أو الحظر الجماعي التعسفي خارج قواعد مجتمعك.',
+                'قد يؤدي إساءة استخدام الأتمتة أو واجهات API إلى تقييد وصول البوت.'
+              ]
+            },
+            {
+              icon: 'external',
+              title: 'إجراءات الحماية وإخلاء المسؤولية',
+              description: 'ينفذ Argus إجراءات الاحتواء بناءً على القواعد التي يضبطها فريق السيرفر (Anti-Nuke، الغارات، الروابط، الكلمات).',
+              points: [
+                'Argus أداة مساعدة للأمان ولا يضمن منع كل الهجمات أو الهندسة الاجتماعية بنسبة 100%.',
+                'يتحمل مالك السيرفر مسؤولية مراجعة رتب العزل ومعاينة الفروقات قبل الاستعادة وقوائم الاستثناء.',
+                'قد تُحدّث الميزات أو تتوقف مؤقتًا للصيانة أو للتوافق مع تحديثات Discord API.'
+              ]
+            },
+            {
+              icon: 'member',
+              title: 'الالتزام بشروط وإرشادات Discord',
+              description: 'يجب أن تلتزم جميع السيرفرات التي تستخدم Argus بشروط خدمة Discord وإرشادات المجتمع.',
+              points: [
+                'لا تستخدم قوائم الكلمات أو لوحات التحقق أو قنوات السجلات لأي أغراض مخالفة.',
+                'يمكنك إزالة Argus من سيرفرك في أي وقت عبر طرد البوت أو إلغاء تفويض OAuth2.'
+              ]
+            }
+          ]
+        },
+        'data-retention': {
+          slug: 'data-retention',
+          path: '/privacy/data-retention',
+          navTitle: 'الاحتفاظ بالبيانات وحذفها',
+          navDesc: 'مدة حفظ السجلات والتتبع والنسخ الاحتياطية وكيفية حذفها',
+          eyebrow: 'الاحتفاظ بالبيانات',
+          title: 'تخزين محدود مع مدد تنظيف واضحة.',
+          intro: 'يحتفظ Argus فقط بالبيانات الأمنية التشغيلية ولقطات البنية اللازمة لحماية سيرفرك، مع جداول حذف تلقائية.',
+          promise: 'التنظيف التلقائي يحافظ على حجم محدود للبيانات التاريخية.',
+          cards: [
+            {
+              icon: 'database',
+              title: 'جداول الاحتفاظ التلقائي',
+              description: 'تخضع كل فئة من السجلات لمدة حفظ محددة حتى لا تبقى البيانات القديمة دون داعٍ.',
+              points: [
+                'أحداث الأمان وسجلات التدقيق: تُحفظ لمدة 90 يومًا افتراضيًا (قابلة للتعديل من إعدادات السيرفر).',
+                'سجلات الدعوات (Invite Attribution): تُنظف تلقائيًا بعد 30 يومًا.',
+                'تتبع الأعضاء النشط: نافذة المراقبة الافتراضية 48 ساعة (قابلة للضبط بين 12 و168 ساعة).'
+              ]
+            },
+            {
+              icon: 'member',
+              title: 'النسخ الاحتياطية وإعدادات السيرفر',
+              description: 'تبقى إعدادات السيرفر وسياسات الروابط ولقطات البنية محفوظة حتى يحذفها مالك السيرفر.',
+              points: [
+                'تحفظ النسخ الاحتياطية الرتب والفئات والقنوات والصلاحيات فقط ولا تخزن أي رسائل.',
+                'يستطيع مالك السيرفر حذف أي نسخة احتياطية فورًا من لوحة التحكم ← النسخ الاحتياطية.'
+              ]
+            },
+            {
+              icon: 'scan',
+              title: 'طلب إزالة البيانات',
+              description: 'يمكن لمالكي السيرفرات مسح السياسات أو حذف النسخ أو إزالة البوت لإيقاف الجمع فورًا.',
+              points: [
+                'إزالة Argus من السيرفر توقف تسجيل أي أحداث جديدة فورًا.',
+                'يمكن إنهاء جلسة تسجيل الدخول في أي وقت عبر زر تسجيل الخروج في أعلى اللوحة.'
+              ]
+            }
+          ]
+        },
+        security: {
+          slug: 'security',
+          path: '/privacy/security',
+          navTitle: 'ممارسات الأمان',
+          navDesc: 'كيف يحمي Argus جلسات اللوحة والنسخ الاحتياطية والصلاحيات',
+          eyebrow: 'ممارسات الأمان',
+          title: 'حماية متعددة الطبقات لإعدادات سيرفرك.',
+          intro: 'يطبق Argus تحققًا صارمًا من الصلاحيات وضوابط خاصة بالمالك وتنقية للروابط في كل من البوت ولوحة التحكم.',
+          promise: 'تتطلب الإجراءات الحساسة تحققًا من صلاحيات Discord وضوابط المالك.',
+          cards: [
+            {
+              icon: 'external',
+              title: 'مصادقة اللوحة والتحكم بالوصول',
+              description: 'يتحقق كل طلب API من جلسة Discord وصلاحياتك الفعلية داخل السيرفر المستهدف.',
+              points: [
+                'يمكن تخصيص صلاحيات المشرفين لكل صفحة على حدة (النظرة العامة، التتبع، الأعضاء، الإعدادات، النسخ).',
+                'الإجراءات الحساسة مثل استعادة النسخ وحذفها وتعديل Anti-Nuke مقصورة على مالك السيرفر.'
+              ]
+            },
+            {
+              icon: 'database',
+              title: 'استعادة آمنة وتنقية الروابط',
+              description: 'تشمل العمليات المؤثرة معاينة مسبقة (Dry-Run Diff) ورموز تأكيد لمرة واحدة.',
+              points: [
+                'استعادة النسخة تتطلب رمز تحقق مكونًا من 6 أحرف للمالك وتزيل صلاحية Administrator تلقائيًا للأمان.',
+                'تُحذف بيانات الاعتماد والمعاملات من الروابط قبل إرسالها لأي فحص سمعة خارجي.'
+              ]
+            }
+          ]
+        }
+      }
     },
     footer: 'Argus · أمان سيرفرات Discord',
     login: 'تسجيل الدخول',
     dashboardButton: 'افتح لوحة التحكم',
     featuresLink: 'الميزات',
-    privacyLink: 'الخصوصية',
+    privacyLink: 'السياسات والخصوصية',
     setupLink: 'دليل الإعداد'
   }
 };

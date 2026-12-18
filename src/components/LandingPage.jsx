@@ -236,29 +236,50 @@ export default function LandingPage({ language, authenticated, onLanguageToggle,
             <div className="landing-section-summary"><p>{copy.featuresDescription}</p><a href="/features">{copy.featuresDetails}<DirectionArrow size={14} aria-hidden="true" /></a></div>
           </div>
           <div className="landing-feature-viewport">
-            <button
-              type="button"
-              className={`landing-edge-scanner is-start${edgeScanning ? ' is-scanning' : ''}`}
-              onClick={() => stepFeatureSlide(language === 'ar' ? 'next' : 'prev')}
-              aria-label={language === 'ar' ? copy.nextFeature : copy.previousFeature}
-            >
-              <span className="landing-edge-laser" aria-hidden="true" />
-              <span className="landing-edge-arrow" aria-hidden="true">
-                <ChevronLeft size={16} />
-              </span>
-            </button>
+            {(() => {
+              const total = copy.features.length || 1;
+              const prevFeature = copy.features[(activeFeatureIndex - 1 + total) % total];
+              const nextFeature = copy.features[(activeFeatureIndex + 1) % total];
+              const startFeature = language === 'ar' ? nextFeature : prevFeature;
+              const endFeature = language === 'ar' ? prevFeature : nextFeature;
+              return (
+                <>
+                  <button
+                    type="button"
+                    className={`landing-edge-scanner is-start${edgeScanning ? ' is-scanning' : ''}`}
+                    onClick={() => stepFeatureSlide(language === 'ar' ? 'next' : 'prev')}
+                    aria-label={language === 'ar' ? copy.nextFeature : copy.previousFeature}
+                  >
+                    <span className="landing-edge-glow" aria-hidden="true" />
+                    <span className="landing-edge-node" aria-hidden="true">
+                      <span className="landing-edge-ring" />
+                      <ChevronLeft size={16} />
+                    </span>
+                    <span className="landing-edge-peek" aria-hidden="true">
+                      <small>{language === 'ar' ? 'التالي' : 'Previous'}</small>
+                      <strong>{startFeature?.title}</strong>
+                    </span>
+                  </button>
 
-            <button
-              type="button"
-              className={`landing-edge-scanner is-end${edgeScanning ? ' is-scanning' : ''}`}
-              onClick={() => stepFeatureSlide(language === 'ar' ? 'prev' : 'next')}
-              aria-label={language === 'ar' ? copy.previousFeature : copy.nextFeature}
-            >
-              <span className="landing-edge-laser" aria-hidden="true" />
-              <span className="landing-edge-arrow" aria-hidden="true">
-                <ChevronRight size={16} />
-              </span>
-            </button>
+                  <button
+                    type="button"
+                    className={`landing-edge-scanner is-end${edgeScanning ? ' is-scanning' : ''}`}
+                    onClick={() => stepFeatureSlide(language === 'ar' ? 'prev' : 'next')}
+                    aria-label={language === 'ar' ? copy.previousFeature : copy.nextFeature}
+                  >
+                    <span className="landing-edge-glow" aria-hidden="true" />
+                    <span className="landing-edge-node" aria-hidden="true">
+                      <span className="landing-edge-ring" />
+                      <ChevronRight size={16} />
+                    </span>
+                    <span className="landing-edge-peek" aria-hidden="true">
+                      <small>{language === 'ar' ? 'السابق' : 'Next'}</small>
+                      <strong>{endFeature?.title}</strong>
+                    </span>
+                  </button>
+                </>
+              );
+            })()}
 
             <Swiper
               key={language}

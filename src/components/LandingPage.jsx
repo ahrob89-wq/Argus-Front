@@ -25,36 +25,6 @@ const floatingSecurityIcons = [
   { Icon: Database, position: 'twelve' }
 ];
 
-const RAVEN_FEATHERS = [
-  { id: 'l1', side: 'left', top: '18%', offset: 'clamp(10px, 2vw, 44px)', rot: '-22deg', size: 36, delay: '0s' },
-  { id: 'l2', side: 'left', top: '50%', offset: 'clamp(18px, 3vw, 66px)', rot: '16deg', size: 30, delay: '-2.1s' },
-  { id: 'l3', side: 'left', top: '78%', offset: 'clamp(12px, 2.2vw, 46px)', rot: '-34deg', size: 26, delay: '-4.2s' },
-  { id: 'r1', side: 'right', top: '20%', offset: 'clamp(10px, 2vw, 44px)', rot: '26deg', size: 34, delay: '-1.3s' },
-  { id: 'r2', side: 'right', top: '52%', offset: 'clamp(18px, 3vw, 66px)', rot: '-18deg', size: 32, delay: '-3.4s' },
-  { id: 'r3', side: 'right', top: '80%', offset: 'clamp(12px, 2.2vw, 46px)', rot: '38deg', size: 26, delay: '-5.1s' }
-];
-
-function RavenFeatherSvg({ size = 30 }) {
-  return (
-    <svg width={size} height={size * 1.65} viewBox="0 0 36 60" fill="none" aria-hidden="true">
-      <path
-        d="M27 4C18 8 10 18 7 32C6 37 7 42 9 46L15 39L12 50C15 51 19 49 23 45C29 38 33 24 31 11L27 4Z"
-        fill="currentColor"
-        fillOpacity="0.16"
-        stroke="currentColor"
-        strokeWidth="1.35"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M27 5C22 18 16 33 8 56"
-        stroke="currentColor"
-        strokeWidth="1.35"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
-
 function MagneticAuraDivider({ prefersReducedMotion }) {
   const stripRef = useRef(null);
   const [pulsing, setPulsing] = useState(false);
@@ -117,7 +87,6 @@ export default function LandingPage({ language, authenticated, onLanguageToggle,
   const [activeFeatureIndex, setActiveFeatureIndex] = useState(0);
   const [carouselPaused, setCarouselPaused] = useState(false);
   const floatingIconRefs = useRef([]);
-  const featherRefs = useRef([]);
 
   useEffect(() => {
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -169,40 +138,6 @@ export default function LandingPage({ language, authenticated, onLanguageToggle,
       if (!element) return;
       element.style.setProperty('--escape-x', '0px');
       element.style.setProperty('--escape-y', '0px');
-    });
-  };
-
-  const repelFeathers = (event) => {
-    if (prefersReducedMotion) return;
-    const radius = 150;
-    featherRefs.current.forEach((element, index) => {
-      if (!element) return;
-      const bounds = element.getBoundingClientRect();
-      const dx = bounds.left + bounds.width / 2 - event.clientX;
-      const dy = bounds.top + bounds.height / 2 - event.clientY;
-      const distance = Math.hypot(dx, dy);
-      if (distance >= radius) {
-        element.style.setProperty('--feather-x', '0px');
-        element.style.setProperty('--feather-y', '0px');
-        element.style.setProperty('--feather-tilt', '0deg');
-        return;
-      }
-      const angle = distance < 1 ? index * 1.9 : Math.atan2(dy, dx);
-      const proximity = 1 - distance / radius;
-      const force = 34 * proximity * proximity;
-      const tilt = (dx >= 0 ? 1 : -1) * 18 * proximity;
-      element.style.setProperty('--feather-x', `${(Math.cos(angle) * force).toFixed(1)}px`);
-      element.style.setProperty('--feather-y', `${(Math.sin(angle) * force).toFixed(1)}px`);
-      element.style.setProperty('--feather-tilt', `${tilt.toFixed(1)}deg`);
-    });
-  };
-
-  const resetFeathers = () => {
-    featherRefs.current.forEach((element) => {
-      if (!element) return;
-      element.style.setProperty('--feather-x', '0px');
-      element.style.setProperty('--feather-y', '0px');
-      element.style.setProperty('--feather-tilt', '0deg');
     });
   };
 
@@ -279,34 +214,7 @@ export default function LandingPage({ language, authenticated, onLanguageToggle,
 
         <MagneticAuraDivider prefersReducedMotion={prefersReducedMotion} />
 
-        <section
-          className="landing-features"
-          id="features"
-          aria-labelledby="features-title"
-          onPointerMove={repelFeathers}
-          onPointerLeave={resetFeathers}
-        >
-          {!prefersReducedMotion && (
-            <div className="landing-raven-feathers" aria-hidden="true">
-              {RAVEN_FEATHERS.map((feather, idx) => (
-                <span
-                  key={feather.id}
-                  ref={(el) => { featherRefs.current[idx] = el; }}
-                  className={`landing-raven-feather is-${feather.side}`}
-                  style={{
-                    top: feather.top,
-                    [feather.side]: feather.offset,
-                    '--base-rot': feather.rot,
-                    '--feather-delay': feather.delay
-                  }}
-                >
-                  <span className="landing-raven-feather-sway">
-                    <RavenFeatherSvg size={feather.size} />
-                  </span>
-                </span>
-              ))}
-            </div>
-          )}
+        <section className="landing-features" id="features" aria-labelledby="features-title">
           <div className="landing-section-heading">
             <div><p className="landing-eyebrow"><span />{copy.featuresEyebrow}</p><h2 id="features-title">{copy.featuresTitle}</h2></div>
             <div className="landing-section-summary"><p>{copy.featuresDescription}</p><a href="/features">{copy.featuresDetails}<DirectionArrow size={14} aria-hidden="true" /></a></div>

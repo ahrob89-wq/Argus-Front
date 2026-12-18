@@ -360,8 +360,8 @@ function DashboardApp() {
       onLogin={() => navigate(auth.status === 'authenticated' ? '/guilds' : '/login')} />;
   }
   if (route.name === 'public-page') {
-    return <PublicInfoPage page={route.page} language={language} authenticated={auth.status === 'authenticated'}
-      onLanguageToggle={changeLanguage} onLogin={() => navigate(auth.status === 'authenticated' ? '/guilds' : '/login')} />;
+    return <PublicInfoPage page={route.page} featureSlug={route.featureSlug || null} language={language} authenticated={auth.status === 'authenticated'}
+      onLanguageToggle={changeLanguage} onNavigate={navigate} onLogin={() => navigate(auth.status === 'authenticated' ? '/guilds' : '/login')} />;
   }
 
   if (route.name === 'profile') {

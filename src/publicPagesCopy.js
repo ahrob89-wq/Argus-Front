@@ -5,64 +5,278 @@ export const publicPagesCopy = {
     home: 'Home',
     features: {
       eyebrow: 'ARGUS CAPABILITIES',
-      title: 'Practical protection, explained clearly.',
-      intro: 'Argus combines event monitoring, risk signals, and carefully scoped actions. Here is what the current bot implementation does—and where it deliberately leaves the decision to server staff.',
-      label: 'Protection layers',
+      title: 'Every Argus protection & dashboard tool, explained clearly.',
+      intro: 'Explore all 10 Argus security modules and dashboard controls. Select any feature to preview it, or open its dedicated guide to learn how it works in Discord and how to enable it.',
+      label: 'All Argus features',
+      readFullGuide: 'Full guide & how to enable',
+      backToFeatures: 'All features',
+      openDashboard: 'Open dashboard',
+      whatIsItTitle: 'What is this feature?',
+      howInDiscordTitle: 'How does it work in Discord?',
+      howToEnableTitle: 'How to enable & where from',
+      dashboardLocationLabel: 'Dashboard path',
+      discordCommandsLabel: 'Discord commands',
       sections: [
         {
+          slug: 'anti-nuke',
           icon: 'shield',
-          title: 'Anti-Nuke activity containment',
-          description: 'Argus watches Discord audit-log events for rapid channel or role changes, member removals, and webhook creation.',
+          title: 'Anti-Nuke & Quarantine Containment',
+          tag: 'Server-owner controlled',
+          description: 'Monitors Discord audit-log events for rapid channel/role deletions or creations, mass member removals, and webhook creation, then isolates compromised accounts.',
           points: [
-            'Configurable thresholds and time windows, with owner and trusted-user exemptions.',
-            'Monitor mode records and alerts without applying containment; enforce mode can remove manageable roles, quarantine or time out an actor, and escalate repeat breaches to a ban.',
-            'Actions respect Discord role hierarchy and permissions. Argus reports when it cannot safely complete an action.'
+            'Configurable per-action limits and time windows, with owner and trusted-user exemptions.',
+            'Enforce mode removes manageable roles, applies Quarantine/Timeout, and sends an interactive alert card showing stripped roles.',
+            'Monitor mode records and alerts without containment; repeat breaches can escalate to a ban.'
           ],
-          tag: 'Configured by server owners'
+          detail: {
+            whatIsIt: 'Anti-Nuke protects your server from rogue administrators, compromised staff accounts, or malicious bots trying to wipe channels, roles, or members in seconds. You can configure separate thresholds for channel deletion/creation, role deletion/creation, member kicks/bans, and webhook creation.',
+            howInDiscord: [
+              'Argus continuously watches Discord’s Audit Log in real time.',
+              'If an actor exceeds a configured limit within the time window (and is not on the Anti-Nuke whitelist), Argus triggers containment.',
+              'In Enforce mode, Argus strips manageable roles, applies a Quarantine role or Discord timeout, and posts a detailed incident card in your security alerts channel listing every removed role.'
+            ],
+            howToEnable: [
+              'Open your server in the Argus Web Dashboard and go to Settings → Anti-Nuke Controls.',
+              'Toggle Anti-Nuke Protection ON, choose Enforce (contain) or Monitor (alert only), and set your Quarantine role & timeout duration.',
+              'Add trusted admins to the whitelist in Permissions or Settings so legitimate staff actions are never blocked.'
+            ],
+            dashboardPath: 'Dashboard → Settings → Anti-Nuke Controls',
+            commands: ['/setup', '/settings']
+          }
         },
         {
+          slug: 'raid-lockdown',
           icon: 'pulse',
-          title: 'Raid-wave detection and emergency lockdown',
-          description: 'Join velocity is measured over short windows. A watch threshold records a warning; a stronger threshold with suspicious-account signals creates a critical security event.',
+          title: 'Raid Defense & Multi-Level Lockdown',
+          tag: 'Soft · Medium · Hard',
+          description: 'Detects sudden join spikes in short time windows and lets staff trigger Soft, Medium, or Hard emergency lockdown with one click.',
           points: [
-            'Default detection thresholds are 5 joins in 30 seconds for a watch and 10 joins in 15 seconds with at least half flagged as suspicious for raid mode.',
-            'Raid detection alerts staff; it does not automatically lock channels or ban new members.',
-            'Staff can deliberately start an emergency lockdown. Argus journals channel permission changes, pauses invites, raises verification, and supports recovery.'
+            'Default detection: 5 joins in 30s (watch) and 10 joins in 15s with ≥50% suspicious accounts (raid alert).',
+            'Soft Lockdown locks public channels/threads and blocks invites & links; Hard Lockdown also pauses new joins and webhook permissions.',
+            'Reversible: ending lockdown restores saved channel permissions and server state.'
           ],
-          tag: 'Alert first, staff stay in control'
+          detail: {
+            whatIsIt: 'Raid Defense monitors member join velocity to spot coordinated bot attacks early, paired with a 3-tier Emergency Lockdown system (Soft, Medium, Hard) so moderators can respond proportionally without breaking the whole server.',
+            howInDiscord: [
+              'When join velocity crosses your watch or raid threshold, Argus alerts staff in the security channel with join metrics and suspicious account ratios.',
+              'When Lockdown is started, Argus snapshots current channel overwrites, restricts @everyone send/invite permissions according to the chosen level, and pauses active invites.',
+              'When Lockdown is lifted, Argus restores the saved channel permissions cleanly.'
+            ],
+            howToEnable: [
+              'Configure join thresholds in Dashboard → Settings → Raid Protection.',
+              'Start or lift Emergency Lockdown anytime from Dashboard → Overview → Emergency Lockdown or directly inside Discord.'
+            ],
+            dashboardPath: 'Dashboard → Overview (Lockdown) & Settings → Raid Protection',
+            commands: ['/lockdown start', '/lockdown end']
+          }
         },
         {
+          slug: 'member-tracking',
           icon: 'user',
-          title: 'New-member risk review',
-          description: 'A join score uses limited account signals: account age, a missing custom avatar, username patterns, and Discord’s rejoin flag.',
+          title: 'Risk Scoring & Silent Member Tracking',
+          tag: 'Real-time join analysis',
+          description: 'Evaluates new accounts at join using account age, missing avatar, username entropy, and rejoin flags, placing risky accounts under quiet observation.',
           points: [
-            'Higher-risk joins can be placed in a configurable observation window (48 hours by default).',
-            'Staff receive a risk breakdown and review actions; risk signals are not proof of misconduct and do not automatically ban a member.',
-            'Optional button verification can update configured member roles. Strict role removal is an explicit server setting and preserves protected roles.'
+            'Calculates a transparent risk score and reason codes without auto-banning.',
+            'High-risk accounts enter a configurable observation window (48 hours default).',
+            'Staff can extend, reduce, jail/timeout, trust, or ban tracked members directly from the dashboard.'
           ],
-          tag: 'Signals guide review; they are not a verdict'
+          detail: {
+            whatIsIt: 'Silent Member Tracking gives moderators early visibility into suspicious new accounts without disturbing normal members. Each join is scored using non-intrusive account signals and tracked temporarily.',
+            howInDiscord: [
+              'On member join, Argus computes a risk score from account age, default avatar, username randomness, and Discord’s rejoin flag.',
+              'If the score crosses your configured tier, Argus logs the member in your silent-tracking channel and begins a timed observation window.',
+              'Moderators can review the member’s Discord avatar, username, and risk reasons in the dashboard and take action if needed.'
+            ],
+            howToEnable: [
+              'Go to Dashboard → Settings → Member Tracking to set risk score tiers and tracking duration (hours).',
+              'Use the Automatic Setup (/setup) or select a tracking channel in Settings.',
+              'Monitor active cases in Dashboard → Tracking.'
+            ],
+            dashboardPath: 'Dashboard → Tracking & Settings → Member Tracking',
+            commands: ['/setup', '/tracking']
+          }
         },
         {
+          slug: 'link-security',
           icon: 'link',
-          title: 'Malicious-link checks',
-          description: 'Argus checks up to 10 HTTP/HTTPS links in new or edited guild messages against its local blacklist and cached threat feed.',
+          title: 'Proactive Link Guard & Unshortener',
+          tag: 'Whitelist · Blacklist · Typosquatting',
+          description: 'Scans up to 10 links per message, expands shortened URLs (bit.ly, tinyurl), detects lookalike phishing domains, and enforces per-channel rules.',
           points: [
-            'When configured, Google Safe Browsing can provide an additional reputation verdict.',
-            'A confirmed malicious verdict triggers an attempt to delete that message and notify the configured security-log channel.',
-            'Unavailable or inconclusive checks do not trigger moderation. Query strings, fragments, and URL credentials are removed before external lookup.'
+            'Redirect Unshortener resolves hidden destinations behind URL shorteners with domain caching.',
+            'Typosquatting detector catches fake domains impersonating official brands (e.g. discrod, dlscord).',
+            'Supports All-Links Block mode, domain/URL/invite-ID whitelists, blacklists, and per-channel link filters.'
           ],
-          tag: 'No action on uncertain results'
+          detail: {
+            whatIsIt: 'Link Security is a multi-layered URL defense system. Beyond blocking known malware and phishing links, it unshortens masked redirects, detects typosquatted domains, and lets you enforce strict whitelist/blacklist policies—even restricting Discord invite links to specific server IDs or specific YouTube/GitHub channels.',
+            howInDiscord: [
+              'Whenever a message is sent or edited with HTTP/HTTPS links, Argus extracts up to 10 URLs and checks them against your server’s Whitelist, Blacklist, and All-Links policy.',
+              'Shortened links are resolved via HEAD/Location inspection to reveal their true destination before deciding.',
+              'If a link violates policy or matches a typosquatting/malicious pattern, Argus deletes the message and logs an alert in your security channel.'
+            ],
+            howToEnable: [
+              'Open Dashboard → Link Security to toggle All-Links Block, add allowed/blocked domains or Discord server IDs, and configure per-channel exceptions.',
+              'Use the built-in Live Link Tester on the Link Security page to preview how any URL will be handled before saving.'
+            ],
+            dashboardPath: 'Dashboard → Link Security',
+            commands: ['/setup', '/links']
+          }
         },
         {
-          icon: 'backup',
-          title: 'Server-structure backups and recovery',
-          description: 'Backups contain server structure—not a copy of conversations or a member roster.',
+          slug: 'word-guard',
+          icon: 'word',
+          title: 'Smart AI Word Guard & Profanity Filter',
+          tag: 'Multi-language · AI-assisted',
+          description: 'Detects banned words and slurs across Arabic, English, French, and more with near-zero false positives, AI context checks, and instant timeout.',
           points: [
-            'Snapshots can include server settings, roles, categories, channels, and permission overwrites.',
-            'A dry-run comparison shows what would be added, changed, or removed before restoration.',
-            'Restoration and deletion are owner-controlled and use confirmation safeguards; destructive removal requires explicit consent.'
+            'Includes a one-click 30-word starter preset (masked by default for safety) plus custom words.',
+            'Normalizes leetspeak, symbols, and Arabic diacritics/tatweel to catch evasion.',
+            'Triggers a 2-hour timeout and sends a Security Alert card with Kick / Keep / Release / Extend buttons.'
           ],
-          tag: 'Structure only'
+          detail: {
+            whatIsIt: 'Smart Word Guard protects your chat from abusive language, slurs, or custom forbidden terms in any language. It combines smart text normalization with optional Gemini AI context verification so normal conversations aren’t falsely flagged.',
+            howInDiscord: [
+              'Messages are checked in memory (never stored) against your custom word list using smart normalization.',
+              'When a violation is confirmed, Argus deletes the message and applies a 2-hour timeout to the member.',
+              'Argus posts an interactive card in #security-alerts where staff can click Kick, Keep Timeout, Release Timeout, or Extend Timeout.'
+            ],
+            howToEnable: [
+              'Go to Dashboard → Link Security / Word Guard (or Settings → Word Guard).',
+              'Enable Word Guard, add your custom words or click to load the 30-word starter list, and save.'
+            ],
+            dashboardPath: 'Dashboard → Link Security (Word Guard) & Settings',
+            commands: ['/setup']
+          }
+        },
+        {
+          slug: 'bot-screening',
+          icon: 'bot',
+          title: 'Unauthorized Bot Quarantine & Review',
+          tag: 'Zero-trust bot entry',
+          description: 'Automatically isolates newly invited bots, strips dangerous permissions, and sends an interactive review card to staff.',
+          points: [
+            'Supports All-bots, Untrusted-only, or Off screening modes.',
+            'Quarantines the bot immediately and snapshots its original permissions.',
+            'Owners or authorized admins can Trust (restore & whitelist) or Kick directly from the alert card.'
+          ],
+          detail: {
+            whatIsIt: 'Malicious or unverified bots are one of the fastest ways a server gets nuked. Bot Screening intercepts every new bot addition and holds it safely in quarantine until the server owner or an authorized admin approves it.',
+            howInDiscord: [
+              'As soon as a new bot joins the server, Argus checks whether it is trusted.',
+              'If not trusted, Argus quarantines the bot and posts a review card in #appeals-review / #security-alerts showing the bot account, who invited it, and its effective permissions.',
+              'Authorized staff can click Trust to restore permissions and whitelist it, or Kick to remove it.'
+            ],
+            howToEnable: [
+              'Open Dashboard → Settings → Anti-Nuke Controls.',
+              'Set Bot Screening to Untrusted only or All bots, and make sure a Quarantine role is configured.'
+            ],
+            dashboardPath: 'Dashboard → Settings → Anti-Nuke Controls',
+            commands: ['/setup']
+          }
+        },
+        {
+          slug: 'verification-appeals',
+          icon: 'verify',
+          title: 'Button Verification & Member Appeals',
+          tag: 'Low-friction onboarding',
+          description: 'Verifies newcomers with a clean Discord button panel and gives jailed/restricted members a structured appeals workflow.',
+          points: [
+            'Assigns verified roles on button click and optionally strips unverified roles.',
+            'Dedicated #appeals-review channel lets staff approve or reject member appeals.',
+            'Preserves protected staff/booster roles automatically.'
+          ],
+          detail: {
+            whatIsIt: 'Button Verification stops automated self-bots from flooding your channels while keeping onboarding effortless for real humans. Paired with Appeals Review, members who were flagged or timed out can submit a review request for staff.',
+            howInDiscord: [
+              'Argus posts an interactive Verify button panel in your chosen verification channel.',
+              'Clicking Verify grants the configured member role and optionally removes unverified/quarantine roles.',
+              'Appeals submitted by restricted members arrive in #appeals-review with quick decision buttons for moderators.'
+            ],
+            howToEnable: [
+              'Run /setup in Discord or click Automatic Setup in Dashboard → Settings to create and link verification & appeals channels.',
+              'Customize Verification & Appeals options in Dashboard → Settings.'
+            ],
+            dashboardPath: 'Dashboard → Settings → Verification & Appeals',
+            commands: ['/setup']
+          }
+        },
+        {
+          slug: 'backups',
+          icon: 'backup',
+          title: 'Server Backups v2, Diff & Partial Restore',
+          tag: 'Structure only · Safe restore',
+          description: 'Creates structural snapshots of roles, categories, channels, and permissions with live Diff previews and partial restore.',
+          points: [
+            'Backup Diff shows exact counts of resources to add, modify, or remove before restoring.',
+            'Supports partial restore (e.g. roles or specific channels) without rebuilding the whole server.',
+            'Protected by one-time owner confirmation codes; never stores chat messages.'
+          ],
+          detail: {
+            whatIsIt: 'Argus Backups v2 protects your server blueprint—roles, categories, channels, and permission overwrites—without ever storing member messages. Before restoring anything, Argus runs a live Diff comparison so there are no surprises.',
+            howInDiscord: [
+              'Snapshots can be created manually anytime or automatically on a schedule (daily, weekly, monthly, yearly).',
+              'Before restoration, Argus compares the snapshot against the live server and lists every role/channel to be added or updated.',
+              'The server owner enters a 6-character one-time verification code to authorize restoration, and Administrator grants are stripped safely by default.'
+            ],
+            howToEnable: [
+              'Open Dashboard → Backups to create, rename, preview Diff, or restore snapshots.',
+              'Admins can create snapshots; only the server owner can preview, rename, delete, or restore them.'
+            ],
+            dashboardPath: 'Dashboard → Backups',
+            commands: ['/backup create', '/backup list']
+          }
+        },
+        {
+          slug: 'security-logs-analytics',
+          icon: 'analytics',
+          title: 'Interactive Logs, 7-Day Analytics & Audit Feed',
+          tag: 'Live insights & SVG cards',
+          description: 'Tracks every security event with 7-day trend charts, severity breakdowns, localized audit logs, and an interactive Discord summary card.',
+          points: [
+            'Dashboard Overview & Analytics show 7-day event trends and Info/Warning/Critical breakdowns.',
+            'Filterable Security Events feed by severity, event type, and up to 90-day date range.',
+            'Interactive #argus-logs status card in Discord updates with Today / Week / Month stats.'
+          ],
+          detail: {
+            whatIsIt: 'Visibility is half of security. Argus combines a live web analytics dashboard with clean, interactive Discord log cards in #argus-logs so you always know what happened, when, and why.',
+            howInDiscord: [
+              'Every security action (link blocked, word guard timeout, Anti-Nuke containment, lockdown) is posted cleanly to #argus-logs or #security-alerts in your server’s configured language.',
+              'A single interactive summary card in #argus-logs lets staff switch between Today, Weekly, and Monthly statistics.',
+              'All events are also searchable and filterable in the Web Dashboard.'
+            ],
+            howToEnable: [
+              'Set your Security Log Channel and Bot Reply Language in Dashboard → Settings → General Settings.',
+              'View charts in Dashboard → Overview / Analytics and full logs in Dashboard → Security Events.'
+            ],
+            dashboardPath: 'Dashboard → Overview, Analytics & Security Events',
+            commands: ['/setup', '/settings']
+          }
+        },
+        {
+          slug: 'dashboard-permissions',
+          icon: 'permissions',
+          title: 'Dashboard Access Control & One-Click Setup',
+          tag: 'Role/Member grants · Auto-setup',
+          description: 'Delegate specific dashboard pages per Discord role or member, and run full server setup (/setup) directly from the web.',
+          points: [
+            'Grant Viewer, Moderator, or Full Access presets—or toggle individual page permissions.',
+            'Smart debounced member & role search by username, display name, or ID.',
+            'Run Automatic Setup from Settings to provision Argus channels and roles without typing commands.'
+          ],
+          detail: {
+            whatIsIt: 'Not every staff member needs full server control. Argus Permissions lets the server owner grant fine-grained dashboard access to specific roles or individuals—while One-Click Setup lets you initialize the entire Argus workspace right from the browser.',
+            howInDiscord: [
+              'Access grants follow Discord roles or user IDs automatically when staff sign in to the Argus Web Dashboard.',
+              'Triggering Automatic Setup from the dashboard runs the /setup workflow in the background to create #argus-logs, #security-alerts, #silent-tracking, #appeals-review, and the Quarantine role in Discord.'
+            ],
+            howToEnable: [
+              'Open Dashboard → Permissions (server owner) to assign Viewer, Moderator, or custom page grants.',
+              'Open Dashboard → Settings → Automatic Server Setup to run /setup with one click.'
+            ],
+            dashboardPath: 'Dashboard → Permissions & Settings (Automatic Setup)',
+            commands: ['/setup']
+          }
         }
       ],
       noteTitle: 'Capabilities depend on setup',
@@ -213,64 +427,278 @@ export const publicPagesCopy = {
     home: 'الرئيسية',
     features: {
       eyebrow: 'قدرات ARGUS',
-      title: 'حماية عملية، وشرح واضح لما يفعله البوت.',
-      intro: 'يجمع Argus بين مراقبة الأحداث ومؤشرات الخطر وإجراءات محددة بعناية. هنا شرح لما يطبقه الكود حاليًا، وما يترك قراره عمدًا لمشرفي السيرفر.',
-      label: 'طبقات الحماية',
+      title: 'جميع ميزات الحماية ولوحة التحكم، مشروحة بوضوح.',
+      intro: 'استعرض جميع وحدات الحماية وأدوات لوحة التحكم الـ 10 في Argus. اختر أي ميزة لمعاينتها، أو افتح صفحتها الخاصة لمعرفة تفاصيلها وكيف تعمل داخل ديسكورد وطريقة تفعيلها.',
+      label: 'جميع ميزات Argus',
+      readFullGuide: 'الشرح الكامل وكيفية التفعيل',
+      backToFeatures: 'جميع الميزات',
+      openDashboard: 'افتح لوحة التحكم',
+      whatIsItTitle: 'ما هي هذه الميزة؟',
+      howInDiscordTitle: 'كيف تعمل داخل ديسكورد؟',
+      howToEnableTitle: 'كيفية التفعيل ومن أين؟',
+      dashboardLocationLabel: 'المسار في لوحة التحكم',
+      discordCommandsLabel: 'أوامر ديسكورد',
       sections: [
         {
+          slug: 'anti-nuke',
           icon: 'shield',
-          title: 'احتواء تجاوزات Anti-Nuke',
-          description: 'يراقب Argus أحداث سجل Discord للتغييرات السريعة على القنوات والرتب، وإزالة الأعضاء، وإنشاء Webhooks.',
+          title: 'مكافحة التخريب والعزل الذكي (Anti-Nuke)',
+          tag: 'يتحكم بها مالك السيرفر',
+          description: 'يراقب سجل أحداث Discord لرصد الحذف أو الإنشاء السريع للقنوات والرتب، وطرد الأعضاء، وإنشاء Webhooks، ثم يعزل الحساب المهاجم.',
           points: [
-            'حدود وفترات زمنية قابلة للضبط، مع استثناء المالك والمستخدمين الموثوقين.',
-            'وضع المراقبة يسجل ويرسل التنبيهات دون احتواء. وضع التنفيذ قد يزيل الرتب القابلة للإدارة، أو يطبق العزل والمهلة، وقد يصعّد التجاوزات المتكررة إلى الحظر.',
-            'تراعي الإجراءات تسلسل الرتب وصلاحيات Discord. وينبه Argus المشرفين إذا تعذر تنفيذ إجراء بأمان.'
+            'حدود وفترات زمنية قابلة للضبط لكل إجراء، مع استثناء المالك والموثوقين.',
+            'وضع التنفيذ يسحب الرتب القابلة للإدارة ويطبق العزل أو المهلة، ويرسل بطاقة تنبيه تفاعلية تعرض الرتب المسحوبة.',
+            'وضع المراقبة يسجل وينبّه دون عزل؛ ويمكن تصعيد التجاوزات المتكررة إلى حظر.'
           ],
-          tag: 'يُضبط من مالك السيرفر'
+          detail: {
+            whatIsIt: 'تحمي ميزة Anti-Nuke سيرفرك من المشرفين المخترقين أو البوتات الخبيثة التي تحاول تدمير القنوات أو الرتب أو طرد الأعضاء خلال ثوانٍ. يمكنك ضبط حدود منفصلة لحذف وإنشاء القنوات، وحذف وإنشاء الرتب، وإزالة الأعضاء، وإنشاء Webhooks.',
+            howInDiscord: [
+              'يراقب Argus سجل التدقيق (Audit Log) في Discord لحظيًا.',
+              'عند تجاوز أي حساب غير مستثنى للحد المسموح خلال الفترة الزمنية، يتدخل البوت فورًا.',
+              'في وضع التنفيذ، يسحب البوت الرتب التي يقدر على إدارتها ويطبق رتبة العزل أو Timeout، ويرسل بطاقة تنبيه واضحة في روم السجلات تحتوي على قائمة الرتب المسحوبة.'
+            ],
+            howToEnable: [
+              'افتح سيرفرك في لوحة تحكم Argus ثم انتقل إلى: الإعدادات ← التحكم بمكافحة التخريب.',
+              'فعّل الحماية، واختر بين وضع التنفيذ (Enforce) أو المراقبة فقط (Monitor)، وحدد رتبة العزل ومدة المهلة.',
+              'أضف المشرفين الموثوقين إلى القائمة المستثناة من الصلاحيات أو الإعدادات.'
+            ],
+            dashboardPath: 'لوحة التحكم ← الإعدادات ← التحكم بمكافحة التخريب',
+            commands: ['/setup', '/settings']
+          }
         },
         {
+          slug: 'raid-lockdown',
           icon: 'pulse',
-          title: 'رصد الغارات والإغلاق الطارئ',
-          description: 'يقيس سرعة انضمام الأعضاء خلال فترات قصيرة. يسجل حد المراقبة تحذيرًا، ويُنشئ الحد الأعلى مع مؤشرات الحسابات المشبوهة حدثًا أمنيًا حرجًا.',
+          title: 'حماية الغارات والإغلاق الطارئ المرن',
+          tag: 'Soft · Medium · Hard',
+          description: 'يرصد موجات الانضمام المفاجئة خلال ثوانٍ، ويتيح للمشرفين تفعيل إغلاق طارئ بثلاث مستويات (Soft / Medium / Hard) بضغطة زر.',
           points: [
-            'الإعدادات الافتراضية: مراقبة 5 انضمامات خلال 30 ثانية، ورصد الغارة عند 10 انضمامات خلال 15 ثانية إذا كان نصفها على الأقل مشبوهًا.',
-            'رصد الغارة ينبه المشرفين؛ ولا يغلق القنوات أو يحظر الأعضاء الجدد تلقائيًا.',
-            'يستطيع المشرفون بدء الإغلاق الطارئ عمدًا. يسجل Argus تغييرات صلاحيات القنوات، ويوقف الدعوات مؤقتًا، ويرفع مستوى التحقق ويدعم الاستعادة.'
+            'الإعداد الافتراضي: مراقبة 5 انضمامات خلال 30 ثانية، ورصد الغارة عند 10 انضمامات خلال 15 ثانية إذا كان نصفها مشبوهًا.',
+            'الإغلاق الخفيف (Soft) يقفل القنوات العامة والـ Threads ويمنع الدعوات والروابط؛ والصارم (Hard) يوقف الانضمامات الجديدة وصلاحيات الـ Webhook.',
+            'قابل للاستعادة بالكامل: إنهاء الإغلاق يعيد صلاحيات القنوات والدعوات المحفوظة.'
           ],
-          tag: 'تنبيه أولًا، والقرار للمشرف'
+          detail: {
+            whatIsIt: 'تراقب حماية الغارات سرعة دخول الأعضاء الجدد لاكتشاف هجمات الحسابات الوهمية مبكرًا، وتتكامل مع نظام إغلاق طارئ من 3 مستويات (خفيف / متوسط / صارم) للسيطرة على السيرفر دون تعطيله بالكامل.',
+            howInDiscord: [
+              'عند تجاوز سرعة الانضمام للحد المحدد، يرسل Argus تنبيهًا في قناة الأمان يوضح عدد المنضمين ونسبة الحسابات المشبوهة.',
+              'عند بدء الإغلاق الطارئ، يحفظ البوت صلاحيات القنوات الحالية ثم يقيّد الإرسال والدعوات حسب المستوى المختار.',
+              'عند إنهاء الإغلاق، يستعيد البوت صلاحيات القنوات والدعوات كما كانت تمامًا.'
+            ],
+            howToEnable: [
+              'اضبط حدود الانضمام من: لوحة التحكم ← الإعدادات ← حماية الغارات.',
+              'ابدأ الإغلاق الطارئ أو أنهِه في أي وقت من: لوحة التحكم ← نظرة عامة ← الإغلاق الطارئ، أو عبر أوامر Discord.'
+            ],
+            dashboardPath: 'لوحة التحكم ← نظرة عامة (الإغلاق الطارئ) والإعدادات ← حماية الغارات',
+            commands: ['/lockdown start', '/lockdown end']
+          }
         },
         {
+          slug: 'member-tracking',
           icon: 'user',
-          title: 'مراجعة مخاطر الأعضاء الجدد',
-          description: 'تعتمد درجة الانضمام على مؤشرات محدودة: عمر الحساب، وغياب الصورة الشخصية المخصصة، وأنماط اسم المستخدم، وعلامة إعادة الانضمام من Discord.',
+          title: 'تقييم المخاطر والتتبع الصامت للأعضاء',
+          tag: 'تحليل فوري عند الانضمام',
+          description: 'يقيّم الحسابات الجديدة عند الدخول بناءً على عمر الحساب، غياب الصورة الشخصية، عشوائية الاسم، وعلامة إعادة الانضمام، ويضعها تحت المراقبة.',
           points: [
-            'قد يوضع العضو الأعلى خطورة في نافذة مراقبة قابلة للضبط (48 ساعة افتراضيًا).',
-            'يتلقى المشرفون أسباب التقييم وخيارات للمراجعة؛ مؤشرات الخطر ليست دليلًا على المخالفة ولا تؤدي وحدها إلى حظر تلقائي.',
-            'يمكن تفعيل التحقق بزر لتحديث رتب العضو المضبوطة. إزالة الرتب الصارمة إعداد اختياري، مع الحفاظ على الرتب المحمية.'
+            'يحسب نقاط خطورة واضحة مع أسباب محددة دون حظر تلقائي متسرع.',
+            'تُوضع الحسابات مرتفعة المخاطر في نافذة مراقبة قابلة للتعديل (48 ساعة افتراضيًا).',
+            'يمكن للمشرفين تمديد أو تقليص التتبع، سجن العضو، منحه الثقة، أو حظره من اللوحة مباشرة.'
           ],
-          tag: 'المؤشرات للمراجعة وليست حكمًا'
+          detail: {
+            whatIsIt: 'يمنح التتبع الصامت المشرفين رؤية مبكرة للحسابات المشبوهة دون إزعاج الأعضاء الطبيعيين. يحصل كل عضو جديد على تقييم مخاطر مبني على إشارات الحساب فقط.',
+            howInDiscord: [
+              'فور انضمام عضو جديد، يحسب Argus درجة المخاطر من عمر الحساب، ووجود صورة مخصصة، ونمط الاسم، وإعادة الانضمام.',
+              'إذا تجاوزت الدرجة الحد المضبوط، يسجل البوت العضو في قناة التتبع الصامت ويبدأ فترة المراقبة.',
+              'تظهر صورة العضو واسمه الحقيقي وأسباب التقييم في صفحة التتبع باللوحة لاتخاذ القرار المناسب.'
+            ],
+            howToEnable: [
+              'انتقل إلى: لوحة التحكم ← الإعدادات ← تتبع الأعضاء لضبط مستويات النقاط ومدة التتبع (بالساعات).',
+              'استخدم التجهيز التلقائي (/setup) أو اختر قناة التتبع من الإعدادات.',
+              'تابع الحالات النشطة من صفحة: لوحة التحكم ← التتبع.'
+            ],
+            dashboardPath: 'لوحة التحكم ← التتبع والإعدادات ← تتبع الأعضاء',
+            commands: ['/setup', '/tracking']
+          }
         },
         {
+          slug: 'link-security',
           icon: 'link',
-          title: 'فحص الروابط الضارة',
-          description: 'يفحص Argus حتى 10 روابط HTTP/HTTPS في الرسائل الجديدة أو المعدلة داخل السيرفر، بمقارنتها بالقائمة المحلية ومصادر التهديد المخزنة مؤقتًا.',
+          title: 'حماية الروابط، فك المختصرات وكشف الانتحال',
+          tag: 'قائمة بيضاء · سوداء · قنوات مخصصة',
+          description: 'يفحص حتى 10 روابط في الرسالة، ويفك الروابط المختصرة (bit.ly, tinyurl)، ويكشف النطاقات المنتحلة (Typosquatting)، مع قواعد مخصصة لكل قناة.',
           points: [
-            'يمكن إضافة فحص السمعة عبر Google Safe Browsing عند ضبط بيانات الخدمة.',
-            'إذا تأكد أن الرابط ضار، يحاول حذف الرسالة ويرسل تنبيهًا إلى قناة السجل الأمني المضبوطة.',
-            'النتائج غير المتاحة أو غير الحاسمة لا تؤدي إلى إجراء إشرافي. تُحذف بيانات الاعتماد ومعاملات الرابط والجزء بعد # قبل الفحص الخارجي.'
+            'فك الاختصارات (Redirect Unshortener) يكشف الوجهة الحقيقية للرابط قبل السماح به أو حذفه مع كاش ذكي.',
+            'كشف الانتحال (Typosquatting) ينبه فورًا عند إرسال نطاق مشابه لنطاق رسمي مثل discrod أو dlscord.',
+            'يدعم وضع حظر جميع الروابط، والقوائم البيضاء والسوداء، وحصر دعوات Discord على معرفات سيرفرات محددة، وتخصيص قواعد لكل قناة.'
           ],
-          tag: 'لا إجراء عند الشك'
+          detail: {
+            whatIsIt: 'نظام حماية متكامل للروابط لا يكتفي بحظر الروابط الضارة فقط، بل يفك تحويلات الروابط المختصرة، ويكشف محاولات انتحال المواقع الرسمية، ويتيح لك حظر جميع الروابط مع استثناء نطاقات معينة، أو حصر دعوات ديسكورد بسيرفرك فقط، أو تخصيص قناة لروابط معينة.',
+            howInDiscord: [
+              'عند إرسال أو تعديل أي رسالة تحتوي روابط HTTP/HTTPS، يفحص البوت حتى 10 روابط مقابل القائمة البيضاء والسوداء وسياسة الحظر.',
+              'إذا كان الرابط مختصرًا، يتتبع Argus التوجيه (HEAD/Location) لمعرفة الوجهة النهائية قبل اتخاذ القرار.',
+              'عند المخالفة أو اكتشاف رابط ضار/منتحل، يحذف البوت الرسالة فورًا ويرسل تنبيهًا إلى قناة السجل الأمني.'
+            ],
+            howToEnable: [
+              'افتح: لوحة التحكم ← أمان الروابط لتفعيل الحظر الشامل أو إضافة نطاقات ومعرفات سيرفرات Discord في القائمة البيضاء أو السوداء.',
+              'يمكنك ضبط استثناءات الرتب والأعضاء والقنوات، واستخدام «مختبر الروابط المباشر» في نفس الصفحة لتجربة أي رابط قبل الحفظ.'
+            ],
+            dashboardPath: 'لوحة التحكم ← أمان الروابط',
+            commands: ['/setup', '/links']
+          }
         },
         {
-          icon: 'backup',
-          title: 'نسخ بنية السيرفر واستعادتها',
-          description: 'تحتوي النسخ الاحتياطية على بنية السيرفر، لا نسخة من المحادثات أو قائمة الأعضاء.',
+          slug: 'word-guard',
+          icon: 'word',
+          title: 'فلتر الكلمات الذكي المدعوم بالذكاء الاصطناعي',
+          tag: 'متعدد اللغات · دقة عالية',
+          description: 'يرصد الكلمات المسيئة والممنوعة بالعربية والإنجليزية والفرنسية وغيرها بدقة عالية، مع فحص سياقي بالذكاء الاصطناعي وتايم أوت فوري.',
           points: [
-            'قد تشمل اللقطة إعدادات السيرفر والرتب والفئات والقنوات وتجاوزات الصلاحيات.',
-            'تعرض المقارنة التجريبية ما سيُضاف أو يُعدّل أو يُحذف قبل الاستعادة.',
-            'الحذف والاستعادة تحت تحكم المالك مع وسائل تأكيد؛ ويتطلب الحذف التدميري موافقة صريحة.'
+            'يحتوي قائمة جاهزة من 30 كلمة مسيئة يمكن إضافتها بضغطة زر (مع تشويش للنص حتى لا تظهر مباشرة) بالإضافة لكلماتك الخاصة.',
+            'يعالج التمويه والتشكيل والحروف البديلة لمنع التحايل وتقليل الأخطاء للصفر تقريبًا.',
+            'يطبق تايم أوت لمدة ساعتين ويرسل بطاقة تنبيه في #security-alerts بأزرار: طرد / إبقاء / فك / تمديد.'
           ],
-          tag: 'البنية فقط'
+          detail: {
+            whatIsIt: 'ميزة حماية المحادثات من الألفاظ النابية أو الكلمات التي يمنعها صاحب السيرفر بأي لغة. تجمع بين التطبيع الذكي للنصوص والتحقق عبر الذكاء الاصطناعي (Gemini) لضمان عدم معاقبة الرسائل العادية بالخطأ.',
+            howInDiscord: [
+              'تُفحص الرسائل في الذاكرة (دون تخزينها) ومقارنتها بقائمة الكلمات الممنوعة مع تطبيع التشكيل والرموز.',
+              'عند التأكد من وجود كلمة محظورة، يحذف Argus الرسالة ويعطي العضو تايم أوت لمدة ساعتين.',
+              'يرسل البوت إشعارًا تفاعليًا في روم #security-alerts يتيح للمشرفين الطرد أو إبقاء التايم أوت أو فكه أو تمديده بضغطة زر.'
+            ],
+            howToEnable: [
+              'انتقل إلى: لوحة التحكم ← أمان الروابط (قسم فلتر الكلمات) أو الإعدادات.',
+              'فعّل الفلتر وأضف الكلمات الممنوعة أو أضف القائمة الجاهزة (30 كلمة) ثم احفظ الإعدادات.'
+            ],
+            dashboardPath: 'لوحة التحكم ← أمان الروابط (فلتر الكلمات) والإعدادات',
+            commands: ['/setup']
+          }
+        },
+        {
+          slug: 'bot-screening',
+          icon: 'bot',
+          title: 'عزل وفحص البوتات غير المصرح بها',
+          tag: 'حماية فورية عند إضافة أي بوت',
+          description: 'يعزل أي بوت جديد يُضاف للسيرفر تلقائيًا، ويسحب صلاحياته الخطرة، ويرسل بطاقة مراجعة للمالك أو المشرفين المخوّلين.',
+          points: [
+            'يدعم أوضاع الفحص: البوتات غير الموثوقة فقط، أو جميع البوتات، أو إيقاف الفحص.',
+            'يحفظ لقطة لصلاحيات البوت قبل عزله لضمان استعادة آمنة عند الموافقة.',
+            'يمكن الوثوق بالبوت (استعادة الصلاحيات وإضافته للقائمة البيضاء) أو طرده مباشرة من البطاقة.'
+          ],
+          detail: {
+            whatIsIt: 'إضافة بوت مخترق أو غير موثوق من أسرع طرق تخريب السيرفرات. تلتقط هذه الميزة أي بوت فور دخوله وتضعه في العزل المؤقت حتى يراجعه مالك السيرفر أو مسؤول مخوّل.',
+            howInDiscord: [
+              'فور انضمام أي بوت للسيرفر، يتحقق Argus مما إذا كان في قائمة الثقة.',
+              'إذا لم يكن موثوقًا، يعزله البوت فورًا ويرسل بطاقة مراجعة توضح حساب البوت، والشخص الذي دعاه، وصلاحياته الفعلية.',
+              'يضغط المالك أو المسؤول على زر «وثوق» لاستعادة صلاحياته، أو «طرد» لإزالته من السيرفر.'
+            ],
+            howToEnable: [
+              'افتح: لوحة التحكم ← الإعدادات ← التحكم بمكافحة التخريب.',
+              'اضبط خيار فحص البوتات على «غير الموثوقة فقط» أو «جميع البوتات»، وتأكد من ضبط رتبة العزل.'
+            ],
+            dashboardPath: 'لوحة التحكم ← الإعدادات ← التحكم بمكافحة التخريب',
+            commands: ['/setup']
+          }
+        },
+        {
+          slug: 'verification-appeals',
+          icon: 'verify',
+          title: 'التحقق بالأزرار ومراجعة الاستئنافات',
+          tag: 'دخول آمن للأعضاء',
+          description: 'يوفر لوحة تحقق تفاعلية بالأزرار للأعضاء الجدد، مع نظام منظم لمراجعة استئنافات الأعضاء المعزولين أو المقيّدين.',
+          points: [
+            'يمنح العضو رتبة التحقق بضغطة زر مع إمكانية إزالة الرتب غير الموثقة.',
+            'قناة مخصصة (#appeals-review) لاستقبال طلبات المراجعة والبت فيها من المشرفين.',
+            'يحافظ تلقائيًا على رتب الإدارة والـ Booster المحمية.'
+          ],
+          detail: {
+            whatIsIt: 'يمنع التحقق بالأزرار حسابات السبام الآلية من التفاعل داخل القنوات، بينما يتيح للأعضاء الحقيقيين الدخول بضغطة واحدة. كما يتيح نظام الاستئنافات للأعضاء المقيّدين تقديم طلب مراجعة للمشرفين.',
+            howInDiscord: [
+              'ينشر Argus رسالة تحقق تحتوي زرًا تفاعليًا في قناة التحقق المحددة.',
+              'عند ضغط العضو على الزر، يحصل على رتبة الأعضاء وتُزال عنه رتبة العزل أو ما قبل التحقق.',
+              'تصل طلبات الاستئناف إلى قناة #appeals-review بأزرار قبول أو رفض مباشرة للمشرفين.'
+            ],
+            howToEnable: [
+              'شغّل التجهيز التلقائي من الإعدادات أو اكتب /setup في Discord لإنشاء القنوات وربطها تلقائيًا.',
+              'خصّص إعدادات التحقق والاستئناف من: لوحة التحكم ← الإعدادات.'
+            ],
+            dashboardPath: 'لوحة التحكم ← الإعدادات ← التحقق والاستئنافات',
+            commands: ['/setup']
+          }
+        },
+        {
+          slug: 'backups',
+          icon: 'backup',
+          title: 'النسخ الاحتياطي v2 ومقارنة الفروقات والاستعادة الجزئية',
+          tag: 'البنية فقط · استعادة آمنة',
+          description: 'ينشئ لقطات كاملة لهيكل السيرفر (الرتب، الفئات، القنوات، والصلاحيات) مع معاينة الفروقات (Diff) وإمكانية الاستعادة الجزئية.',
+          points: [
+            'مقارنة الفروقات تعرض بدقة عدد الرتب والقنوات التي ستُضاف أو تُعدّل قبل البدء.',
+            'إمكانية استعادة جزء محدد فقط (مثل الرتب أو قناة محذوفة) دون إعادة بناء السيرفر كاملًا.',
+            'محمية برمز تأكيد لمرة واحدة للمالك، ولا تخزّن أي رسائل أو محادثات.'
+          ],
+          detail: {
+            whatIsIt: 'تحفظ ميزة النسخ الاحتياطي v2 هندسة سيرفرك بالكامل (الرتب، الفئات، القنوات، وتجاوزات الصلاحيات) دون تخزين محادثات الأعضاء. وقبل أي استعادة، يعرض لك مقارنة تفصيلية لتعرف ما سيتغير بالضبط.',
+            howInDiscord: [
+              'يمكن إنشاء النسخ يدويًا في أي وقت أو تلقائيًا (يوميًا / أسبوعيًا / شهريًا / سنويًا).',
+              'عند طلب الاستعادة، يقارن Argus النسخة بالوضع الحالي للسيرفر ويعرض الفروقات وتحذيرات الصلاحيات.',
+              'يُدخل مالك السيرفر رمز تحقق مكونًا من 6 أحرف لتأكيد التنفيذ، وتُزال صلاحية Administrator تلقائيًا للأمان.'
+            ],
+            howToEnable: [
+              'انتقل إلى: لوحة التحكم ← النسخ الاحتياطية لإنشاء النسخ أو تسميتها أو معاينة الفروقات واستعادتها.',
+              'يمكن للمشرفين إنشاء النسخ، بينما المعاينة وإعادة التسمية والحذف والاستعادة متاحة لمالك السيرفر فقط.'
+            ],
+            dashboardPath: 'لوحة التحكم ← النسخ الاحتياطية',
+            commands: ['/backup create', '/backup list']
+          }
+        },
+        {
+          slug: 'security-logs-analytics',
+          icon: 'analytics',
+          title: 'السجلات التفاعلية وتحليلات الأمان لـ 7 أيام',
+          tag: 'رسوم بيانية · بطاقات تفاعلية',
+          description: 'يتابع كل حدث أمني عبر رسوم بيانية لاتجاهات 7 أيام وتوزيع الخطورة، مع سجل أحداث مترجم وبطاقة إحصائيات تفاعلية في ديسكورد.',
+          points: [
+            'صفحة النظرة العامة والتحليلات تعرض اتجاه الأحداث وتوزيعها (معلومات / تحذير / حرج).',
+            'سجل أحداث قابل للتصفية حسب الشدة، نوع الحدث، والنطاق الزمني حتى 90 يومًا.',
+            'بطاقة تفاعلية موحّدة في #argus-logs داخل Discord تتحدث بإحصائيات اليوم والأسبوع والشهر.'
+          ],
+          detail: {
+            whatIsIt: 'تمنحك هذه الميزة صورة كاملة ومباشرة عن حالة الأمان في سيرفرك سواء داخل لوحة الويب عبر الرسوم البيانية، أو داخل Discord عبر بطاقات واضحة ومترجمة حسب لغة البوت المختارة.',
+            howInDiscord: [
+              'تُنشر التنبيهات والإجراءات الأمنية في #argus-logs و#security-alerts بلغة السيرفر المحددة (العربية أو الإنجليزية).',
+              'توجد رسالة تفاعلية موحّدة في #argus-logs تضم رسمًا بيانيًا وأزرارًا للتبديل بين إحصائيات اليوم والأسبوع والشهر.',
+              'تُحفظ جميع الأحداث الآمنة لتتمكن من تصفحها والبحث فيها من صفحة «أحداث الأمان» في الموقع.'
+            ],
+            howToEnable: [
+              'حدد «قناة سجل الأمان» و«لغة ردود البوت» من: لوحة التحكم ← الإعدادات ← الإعدادات العامة.',
+              'استعرض الرسوم من: نظرة عامة / تحليلات الأمان، والسجل الكامل من: أحداث الأمان.'
+            ],
+            dashboardPath: 'لوحة التحكم ← نظرة عامة، تحليلات الأمان، وأحداث الأمان',
+            commands: ['/setup', '/settings']
+          }
+        },
+        {
+          slug: 'dashboard-permissions',
+          icon: 'permissions',
+          title: 'صلاحيات لوحة التحكم والتجهيز التلقائي بضغطة زر',
+          tag: 'توزيع الصلاحيات · Setup تلقائي',
+          description: 'امنح مشرفيك وصولًا مخصصًا لصفحات محددة في اللوحة حسب الرتبة أو العضو، وشغّل التجهيز الكامل للسيرفر (/setup) من الموقع مباشرة.',
+          points: [
+            'قوالب جاهزة (مشاهدة فقط / مشرف / وصول كامل) أو تخصيص كل صفحة على حدة.',
+            'بحث ذكي وفوري عن الأعضاء والرتب بالاسم أو اليوزر أو المعرّف.',
+            'زر «تجهيز السيرفر التلقائي» في الإعدادات ينفذ /setup في الخلفية وينشئ القنوات والرتب فورًا.'
+          ],
+          detail: {
+            whatIsIt: 'تتيح لك صفحة الصلاحيات توزيع مهام إدارة الأمان على فريقك دون إعطاء صلاحيات كاملة للجميع، بينما يختصر لك التجهيز التلقائي إعداد السيرفر بالكامل من المتصفح دون كتابة أي أمر يدوي.',
+            howInDiscord: [
+              'تتحقق اللوحة تلقائيًا من رتب العضو أو معرّفه في Discord عند تسجيل الدخول وتفتح له الصفحات المصرّح بها فقط.',
+              'عند الضغط على زر التجهيز التلقائي في الموقع، ينفّذ Argus أمر /setup في Discord وينشئ فئة Argus وقنوات #argus-logs و#security-alerts و#silent-tracking و#appeals-review ورتبة العزل ويربطها تلقائيًا.'
+            ],
+            howToEnable: [
+              'لتفويض المشرفين: افتح لوحة التحكم ← الصلاحيات (لمالك السيرفر) واختر الرتبة أو العضو ثم حدد مستوى الوصول.',
+              'لتجهيز السيرفر بضغطة زر: افتح لوحة التحكم ← الإعدادات ← التجهيز التلقائي للسيرفر (Setup).'
+            ],
+            dashboardPath: 'لوحة التحكم ← الصلاحيات والإعدادات (التجهيز التلقائي)',
+            commands: ['/setup']
+          }
         }
       ],
       noteTitle: 'الحماية تعتمد على الإعداد',

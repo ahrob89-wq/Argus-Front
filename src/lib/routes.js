@@ -8,6 +8,8 @@ export function resolveRoute(pathname) {
 
   if (path === '/') return { name: 'landing' };
   if (['/features', '/privacy', '/setup'].includes(path)) return { name: 'public-page', page: path.slice(1) };
+  const featureDetailMatch = path.match(/^\/features\/([a-z0-9-]+)$/);
+  if (featureDetailMatch) return { name: 'public-page', page: 'features', featureSlug: featureDetailMatch[1] };
   if (path === '/login') return { name: 'login' };
   if (path === '/profile') return { name: 'profile' };
   if (path === '/guilds') return { name: 'guilds' };

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowLeft, ArrowRight, ArrowUpLeft, ArrowUpRight, Activity, AlertTriangle, Archive, BadgeCheck, Check, Clipboard, ClipboardCheck, Database, Eye, ExternalLink, Fingerprint, KeyRound, Link2, LockKeyhole, Radio, Settings2, Shield, ShieldAlert, ShieldCheck, Siren, UserPlus, UserRound } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpLeft, ArrowUpRight, Activity, AlertTriangle, Archive, BadgeCheck, BarChart3, Bot, Check, Clipboard, ClipboardCheck, Database, Eye, ExternalLink, Fingerprint, KeyRound, Link2, LockKeyhole, MessageSquareWarning, Radio, Settings2, Shield, ShieldAlert, ShieldCheck, Siren, UserPlus, UserRound } from 'lucide-react';
 import { publicPagesCopy } from '../publicPagesCopy.js';
 import ArgusMark from './ArgusMark.jsx';
 import LanguageToggle from './LanguageToggle.jsx';
@@ -10,7 +10,12 @@ const featureIcons = {
   pulse: Activity,
   user: UserRound,
   link: Link2,
-  backup: Archive
+  word: MessageSquareWarning,
+  bot: Bot,
+  verify: ShieldCheck,
+  backup: Archive,
+  analytics: BarChart3,
+  permissions: LockKeyhole
 };
 
 const privacyIcons = {
@@ -87,13 +92,19 @@ function PageFooter({ copy, language, authenticated, onLogin }) {
   );
 }
 
-function FeaturesPage({ copy }) {
+function FeaturesPage({ copy, onNavigate }) {
   const page = copy.features;
   const DirectionArrow = copy.isArabic ? ArrowLeft : ArrowRight;
   const BackArrow = copy.isArabic ? ArrowRight : ArrowLeft;
   const [activeIndex, setActiveIndex] = useState(0);
   const activeSection = page.sections[activeIndex] || page.sections[0];
   const ActiveIcon = featureIcons[activeSection.icon] || Shield;
+  const padNum = (n) => String(n).padStart(2, '0');
+  const goFeature = (event, slug) => {
+    if (!onNavigate) return;
+    event.preventDefault();
+    onNavigate(`/features/${slug}`);
+  };
 
   return (
     <main className="public-info-main public-features-main">
@@ -113,7 +124,7 @@ function FeaturesPage({ copy }) {
       <section className="public-info-section public-features-showcase-section" aria-labelledby="public-feature-list-title">
         <div className="public-info-section-heading">
           <p className="landing-eyebrow"><span />{page.label}</p>
-          <span className="public-info-section-count">0{page.sections.length}</span>
+          <span className="public-info-section-count">{padNum(page.sections.length)}</span>
         </div>
         <h2 className="public-info-visually-hidden" id="public-feature-list-title">{page.label}</h2>
 
@@ -124,7 +135,7 @@ function FeaturesPage({ copy }) {
               const isActive = activeIndex === index;
               return (
                 <button
-                  key={section.title}
+                  key={section.slug || section.title}
                   type="button"
                   role="tab"
                   aria-selected={isActive}
@@ -133,7 +144,7 @@ function FeaturesPage({ copy }) {
                   className={`public-features-tab${isActive ? ' is-active' : ''}`}
                   onClick={() => setActiveIndex(index)}
                 >
-                  <span className="public-features-tab-num">{`0${index + 1}`}</span>
+                  <span className="public-features-tab-num">{padNum(index + 1)}</span>
                   <span className="public-features-tab-icon"><Icon size={17} strokeWidth={1.7} aria-hidden="true" /></span>
                   <span className="public-features-tab-text">
                     <strong>{section.title}</strong>
@@ -145,7 +156,7 @@ function FeaturesPage({ copy }) {
           </div>
 
           <article
-            key={activeSection.title}
+            key={activeSection.slug || activeSection.title}
             id="public-feature-stage-panel"
             role="tabpanel"
             aria-labelledby={`public-feature-tab-${activeIndex}`}
@@ -154,7 +165,7 @@ function FeaturesPage({ copy }) {
             <div className="public-features-stage-top">
               <div className="public-features-stage-badge">
                 <span className="public-features-stage-icon"><ActiveIcon size={20} strokeWidth={1.7} aria-hidden="true" /></span>
-                <span className="public-features-stage-num">{`0${activeIndex + 1} / 0${page.sections.length}`}</span>
+                <span className="public-features-stage-num">{`${padNum(activeIndex + 1)} / ${padNum(page.sections.length)}`}</span>
               </div>
               <span className="public-features-stage-tag">{activeSection.tag}</span>
             </div>
@@ -170,6 +181,17 @@ function FeaturesPage({ copy }) {
                 </li>
               ))}
             </ul>
+
+            <div className="public-features-stage-actions">
+              <a
+                className="public-feature-guide-cta"
+                href={`/features/${activeSection.slug}`}
+                onClick={(event) => goFeature(event, activeSection.slug)}
+              >
+                <span>{page.readFullGuide || (copy.isArabic ? 'الشرح الكامل وكيفية التفعيل' : 'Full guide & how to enable')}</span>
+                <DirectionArrow size={15} aria-hidden="true" />
+              </a>
+            </div>
 
             <div className="public-features-stage-nav">
               <button
@@ -199,6 +221,139 @@ function FeaturesPage({ copy }) {
           <div><h3>{page.noteTitle}</h3><p>{page.note}</p></div>
         </aside>
       </section>
+    </main>
+  );
+}
+
+function FeatureDetailPage({ copy, featureSlug, onNavigate, onLogin }) {
+  const page = copy.features;
+  const DirectionArrow = copy.isArabic ? ArrowLeft : ArrowRight;
+  const BackArrow = copy.isArabic ? ArrowRight : ArrowLeft;
+  const index = Math.max(0, page.sections.findIndex((item) => item.slug === featureSlug));
+  const feature = page.sections[index] || page.sections[0];
+  const Icon = featureIcons[feature.icon] || Shield;
+  const prevFeature = index > 0 ? page.sections[index - 1] : null;
+  const nextFeature = index < page.sections.length - 1 ? page.sections[index + 1] : null;
+  const detail = feature.detail || {};
+
+  const goTo = (event, path) => {
+    if (!onNavigate) return;
+    event.preventDefault();
+    onNavigate(path);
+  };
+
+  return (
+    <main className="public-info-main public-feature-detail-main">
+      <section className="public-feature-detail-hero">
+        <a className="public-info-breadcrumb" href="/features" onClick={(event) => goTo(event, '/features')}>
+          <BackArrow size={14} aria-hidden="true" />
+          {page.backToFeatures || copy.featuresLink}
+          <span>/</span>
+          <strong>{feature.title}</strong>
+        </a>
+
+        <div className="public-feature-detail-head">
+          <span className="public-feature-detail-icon"><Icon size={26} strokeWidth={1.7} aria-hidden="true" /></span>
+          <div className="public-feature-detail-meta">
+            <span className="public-features-stage-tag">{feature.tag}</span>
+            <h1>{feature.title}</h1>
+            <p className="public-info-intro">{feature.description}</p>
+          </div>
+        </div>
+
+        <div className="public-feature-detail-hero-actions">
+          <button type="button" className="landing-primary-button" onClick={onLogin}>
+            <span>{page.openDashboard || copy.dashboardButton}</span>
+            <DirectionArrow size={15} aria-hidden="true" />
+          </button>
+          <a className="landing-secondary-button" href="/features" onClick={(event) => goTo(event, '/features')}>
+            <BackArrow size={15} aria-hidden="true" />
+            <span>{page.backToFeatures || copy.featuresLink}</span>
+          </a>
+        </div>
+      </section>
+
+      <section className="public-feature-detail-grid" aria-label={feature.title}>
+        <article className="public-feature-detail-card is-wide">
+          <div className="public-feature-detail-card-head">
+            <span className="public-feature-detail-step">01</span>
+            <h2>{page.whatIsItTitle || (copy.isArabic ? 'ما هي هذه الميزة؟' : 'What is this feature?')}</h2>
+          </div>
+          <p className="public-feature-detail-prose">{detail.whatIsIt || feature.description}</p>
+          <ul className="public-features-stage-points">
+            {feature.points.map((point) => (
+              <li key={point}>
+                <Check size={16} aria-hidden="true" />
+                <span>{point}</span>
+              </li>
+            ))}
+          </ul>
+        </article>
+
+        <article className="public-feature-detail-card">
+          <div className="public-feature-detail-card-head">
+            <span className="public-feature-detail-step">02</span>
+            <h2>{page.howInDiscordTitle || (copy.isArabic ? 'كيف تعمل داخل ديسكورد؟' : 'How does it work in Discord?')}</h2>
+          </div>
+          <ol className="public-feature-detail-steps">
+            {(detail.howInDiscord || []).map((step) => (
+              <li key={step}>{step}</li>
+            ))}
+          </ol>
+        </article>
+
+        <article className="public-feature-detail-card">
+          <div className="public-feature-detail-card-head">
+            <span className="public-feature-detail-step">03</span>
+            <h2>{page.howToEnableTitle || (copy.isArabic ? 'كيفية التفعيل ومن أين؟' : 'How to enable & where from')}</h2>
+          </div>
+          <ol className="public-feature-detail-steps">
+            {(detail.howToEnable || []).map((step) => (
+              <li key={step}>{step}</li>
+            ))}
+          </ol>
+
+          <div className="public-feature-detail-where">
+            {detail.dashboardPath && (
+              <div className="public-feature-where-box">
+                <small>{page.dashboardLocationLabel || (copy.isArabic ? 'المسار في لوحة التحكم' : 'Dashboard path')}</small>
+                <strong>{detail.dashboardPath}</strong>
+              </div>
+            )}
+            {Array.isArray(detail.commands) && detail.commands.length > 0 && (
+              <div className="public-feature-where-box">
+                <small>{page.discordCommandsLabel || (copy.isArabic ? 'أوامر ديسكورد' : 'Discord commands')}</small>
+                <div className="public-feature-commands">
+                  {detail.commands.map((cmd) => (
+                    <code key={cmd}>{cmd}</code>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </article>
+      </section>
+
+      <nav className="public-feature-detail-pager" aria-label={page.label}>
+        {prevFeature ? (
+          <a className="public-feature-pager-link" href={`/features/${prevFeature.slug}`} onClick={(event) => goTo(event, `/features/${prevFeature.slug}`)}>
+            <BackArrow size={15} aria-hidden="true" />
+            <span>
+              <small>{copy.isArabic ? 'الميزة السابقة' : 'Previous feature'}</small>
+              <strong>{prevFeature.title}</strong>
+            </span>
+          </a>
+        ) : <span />}
+        {nextFeature ? (
+          <a className="public-feature-pager-link is-next" href={`/features/${nextFeature.slug}`} onClick={(event) => goTo(event, `/features/${nextFeature.slug}`)}>
+            <span>
+              <small>{copy.isArabic ? 'الميزة التالية' : 'Next feature'}</small>
+              <strong>{nextFeature.title}</strong>
+            </span>
+            <DirectionArrow size={15} aria-hidden="true" />
+          </a>
+        ) : <span />}
+      </nav>
     </main>
   );
 }
@@ -455,13 +610,19 @@ function SetupPage({ copy }) {
   );
 }
 
-export default function PublicInfoPage({ page, language, authenticated, onLanguageToggle, onLogin }) {
+export default function PublicInfoPage({ page, featureSlug = null, language, authenticated, onLanguageToggle, onNavigate, onLogin }) {
   const translated = publicPagesCopy[language] || publicPagesCopy.en;
   const copy = { ...translated, isArabic: language === 'ar', currentPage: page, language };
   return (
     <div className={`landing-page public-info-page public-info-page-${page}`} lang={language} dir={language === 'ar' ? 'rtl' : 'ltr'}>
       <PublicHeader language={language} copy={copy} authenticated={authenticated} onLanguageToggle={onLanguageToggle} onLogin={onLogin} />
-      {page === 'privacy' ? <PrivacyPage copy={copy} /> : page === 'setup' ? <SetupPage copy={copy} /> : <FeaturesPage copy={copy} />}
+      {page === 'privacy'
+        ? <PrivacyPage copy={copy} />
+        : page === 'setup'
+          ? <SetupPage copy={copy} />
+          : featureSlug
+            ? <FeatureDetailPage copy={copy} featureSlug={featureSlug} onNavigate={onNavigate} onLogin={onLogin} />
+            : <FeaturesPage copy={copy} onNavigate={onNavigate} />}
       <PageFooter copy={copy} language={language} authenticated={authenticated} onLogin={onLogin} />
     </div>
   );

@@ -106,10 +106,42 @@ function FeaturesPage({ copy, onNavigate }) {
   const page = copy.features;
   const DirectionArrow = copy.isArabic ? ArrowLeft : ArrowRight;
   const BackArrow = copy.isArabic ? ArrowRight : ArrowLeft;
+  const categories = [
+    {
+      id: 'server',
+      label: copy.isArabic ? 'حماية السيرفر' : 'Server Protection',
+      slugs: ['anti-nuke', 'raid-lockdown', 'bot-screening', 'verification-appeals']
+    },
+    {
+      id: 'messages',
+      label: copy.isArabic ? 'الرسائل والأعضاء' : 'Messages & Members',
+      slugs: ['link-security', 'word-guard', 'member-tracking']
+    },
+    {
+      id: 'management',
+      label: copy.isArabic ? 'الإدارة والاستعادة' : 'Management & Recovery',
+      slugs: ['backups', 'security-logs-analytics', 'dashboard-permissions']
+    }
+  ];
+
+  const [activeCategory, setActiveCategory] = useState(categories[0].id);
   const [activeIndex, setActiveIndex] = useState(0);
-  const activeSection = page.sections[activeIndex] || page.sections[0];
+
+  const currentCat = categories.find((cat) => cat.id === activeCategory) || categories[0];
+  const visibleSections = page.sections.filter((sec) => currentCat.slugs.includes(sec.slug));
+  const safeList = visibleSections.length > 0 ? visibleSections : page.sections;
+  const clampedIndex = Math.min(activeIndex, safeList.length - 1);
+  const activeSection = safeList[clampedIndex] || safeList[0];
+  const prevSection = clampedIndex > 0 ? safeList[clampedIndex - 1] : null;
+  const nextSection = clampedIndex < safeList.length - 1 ? safeList[clampedIndex + 1] : null;
   const ActiveIcon = featureIcons[activeSection.icon] || Shield;
   const padNum = (n) => String(n).padStart(2, '0');
+
+  const selectCategory = (catId) => {
+    setActiveCategory(catId);
+    setActiveIndex(0);
+  };
+
   const goFeature = (event, slug) => {
     if (!onNavigate) return;
     event.preventDefault();
@@ -138,92 +170,142 @@ function FeaturesPage({ copy, onNavigate }) {
         </div>
         <h2 className="public-info-visually-hidden" id="public-feature-list-title">{page.label}</h2>
 
-        <div className="public-features-showcase">
-          <div className="public-features-rail" role="tablist" aria-label={page.label}>
-            {page.sections.map((section, index) => {
-              const Icon = featureIcons[section.icon] || Shield;
-              const isActive = activeIndex === index;
-              return (
-                <button
-                  key={section.slug || section.title}
-                  type="button"
-                  role="tab"
-                  aria-selected={isActive}
-                  aria-controls="public-feature-stage-panel"
-                  id={`public-feature-tab-${index}`}
-                  className={`public-features-tab${isActive ? ' is-active' : ''}`}
-                  onClick={() => setActiveIndex(index)}
-                >
-                  <span className="public-features-tab-num">{padNum(index + 1)}</span>
-                  <span className="public-features-tab-icon"><Icon size={17} strokeWidth={1.7} aria-hidden="true" /></span>
-                  <span className="public-features-tab-text">
-                    <strong>{section.title}</strong>
-                    <small>{section.tag}</small>
+        {/* 1. Smart 3-Category Filter Pills */}
+        <div className="features-cat-bar" role="tablist" aria-label={page.label}>
+          {categories.map((cat) => {
+            const isSelected = cat.id === activeCategory;
+            return (
+              <button
+                key={cat.id}
+                type="button"
+                role="tab"
+                aria-selected={isSelected}
+                className={`features-cat-pill${isSelected ? ' is-active' : ''}`}
+                onClick={() => selectCategory(cat.id)}
+              >
+                <span>{cat.label}</span>
+                <small>{cat.slugs.length}</small>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* 2. Compact Staggered Hexagonal Tiles */}
+        <div key={activeCategory} className="features-hex-grid" role="tablist" aria-label={currentCat.label}>
+          {safeList.map((section, index) => {
+            const Icon = featureIcons[section.icon] || Shield;
+            const isActive = clampedIndex === index;
+            return (
+              <button
+                key={section.slug || section.title}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                style={{ '--stagger-idx': index }}
+                className={`features-hex-tile${isActive ? ' is-active' : ''}`}
+                onClick={() => setActiveIndex(index)}
+              >
+                <span className="features-hex-icon-wrap" aria-hidden="true">
+                  <span className="public-orbit-hex-shell">
+                    <span className="public-orbit-hex-inner">
+                      <Icon size={20} strokeWidth={1.7} />
+                    </span>
                   </span>
-                </button>
-              );
-            })}
-          </div>
+                </span>
+                <span className="features-hex-title">{section.title}</span>
+              </button>
+            );
+          })}
+        </div>
 
-          <article
-            key={activeSection.slug || activeSection.title}
-            id="public-feature-stage-panel"
-            role="tabpanel"
-            aria-labelledby={`public-feature-tab-${activeIndex}`}
-            className="public-features-stage"
-          >
-            <div className="public-features-stage-top">
-              <div className="public-features-stage-badge">
-                <span className="public-features-stage-icon"><ActiveIcon size={20} strokeWidth={1.7} aria-hidden="true" /></span>
-                <span className="public-features-stage-num">{`${padNum(activeIndex + 1)} / ${padNum(page.sections.length)}`}</span>
+        {/* 3. Cover-Flow / Focus Carousel */}
+        <div className="features-coverflow">
+          <div className="features-coverflow-track">
+            {prevSection ? (
+              <button
+                type="button"
+                className="features-coverflow-side is-prev"
+                onClick={() => setActiveIndex(clampedIndex - 1)}
+                aria-label={prevSection.title}
+              >
+                <span className="features-coverflow-side-num">{padNum(clampedIndex)}</span>
+                <strong>{prevSection.title}</strong>
+                <small>{prevSection.tag}</small>
+              </button>
+            ) : <div className="features-coverflow-spacer" aria-hidden="true" />}
+
+            <article
+              key={activeSection.slug || activeSection.title}
+              id="public-feature-stage-panel"
+              role="tabpanel"
+              className="public-features-stage features-coverflow-center"
+            >
+              <div className="public-features-stage-top">
+                <div className="public-features-stage-badge">
+                  <span className="public-features-stage-icon"><ActiveIcon size={20} strokeWidth={1.7} aria-hidden="true" /></span>
+                  <span className="public-features-stage-num">{`${padNum(clampedIndex + 1)} / ${padNum(safeList.length)}`}</span>
+                </div>
+                <span className="public-features-stage-tag">{activeSection.tag}</span>
               </div>
-              <span className="public-features-stage-tag">{activeSection.tag}</span>
-            </div>
 
-            <h3 className="public-features-stage-title">{activeSection.title}</h3>
-            <p className="public-features-stage-desc">{activeSection.description}</p>
+              <h3 className="public-features-stage-title">{activeSection.title}</h3>
+              <p className="public-features-stage-desc">{activeSection.description}</p>
 
-            <ul className="public-features-stage-points">
-              {activeSection.points.map((point) => (
-                <li key={point}>
-                  <Check size={16} aria-hidden="true" />
-                  <span>{point}</span>
-                </li>
-              ))}
-            </ul>
+              <ul className="public-features-stage-points">
+                {activeSection.points.map((point) => (
+                  <li key={point}>
+                    <Check size={16} aria-hidden="true" />
+                    <span>{point}</span>
+                  </li>
+                ))}
+              </ul>
 
-            <div className="public-features-stage-actions">
-              <a
-                className="public-feature-guide-cta"
-                href={`/features/${activeSection.slug}`}
-                onClick={(event) => goFeature(event, activeSection.slug)}
-              >
-                <span>{page.readFullGuide || (copy.isArabic ? 'الشرح الكامل وكيفية التفعيل' : 'Full guide & how to enable')}</span>
-                <DirectionArrow size={15} aria-hidden="true" />
-              </a>
-            </div>
+              <div className="public-features-stage-actions">
+                <a
+                  className="public-feature-guide-cta"
+                  href={`/features/${activeSection.slug}`}
+                  onClick={(event) => goFeature(event, activeSection.slug)}
+                >
+                  <span>{page.readFullGuide || (copy.isArabic ? 'الشرح الكامل وكيفية التفعيل' : 'Full guide & how to enable')}</span>
+                  <DirectionArrow size={15} aria-hidden="true" />
+                </a>
+              </div>
 
-            <div className="public-features-stage-nav">
+              <div className="public-features-stage-nav">
+                <button
+                  type="button"
+                  className="public-features-nav-btn"
+                  disabled={clampedIndex === 0}
+                  onClick={() => setActiveIndex((prev) => Math.max(0, prev - 1))}
+                >
+                  <BackArrow size={14} aria-hidden="true" />
+                  {copy.isArabic ? 'السابق' : 'Previous'}
+                </button>
+                <button
+                  type="button"
+                  className="public-features-nav-btn"
+                  disabled={clampedIndex === safeList.length - 1}
+                  onClick={() => setActiveIndex((prev) => Math.min(safeList.length - 1, prev + 1))}
+                >
+                  {copy.isArabic ? 'التالي' : 'Next'}
+                  <DirectionArrow size={14} aria-hidden="true" />
+                </button>
+              </div>
+            </article>
+
+            {nextSection ? (
               <button
                 type="button"
-                className="public-features-nav-btn"
-                disabled={activeIndex === 0}
-                onClick={() => setActiveIndex((prev) => Math.max(0, prev - 1))}
+                className="features-coverflow-side is-next"
+                onClick={() => setActiveIndex(clampedIndex + 1)}
+                aria-label={nextSection.title}
               >
-                <BackArrow size={14} aria-hidden="true" />
-                {copy.isArabic ? 'السابق' : 'Previous'}
+                <span className="features-coverflow-side-num">{padNum(clampedIndex + 2)}</span>
+                <strong>{nextSection.title}</strong>
+                <small>{nextSection.tag}</small>
               </button>
-              <button
-                type="button"
-                className="public-features-nav-btn"
-                disabled={activeIndex === page.sections.length - 1}
-                onClick={() => setActiveIndex((prev) => Math.min(page.sections.length - 1, prev + 1))}
-              >
-                {copy.isArabic ? 'التالي' : 'Next'}
-                <DirectionArrow size={14} aria-hidden="true" />
-              </button>
-            </div>
-          </article>
+            ) : <div className="features-coverflow-spacer" aria-hidden="true" />}
+          </div>
         </div>
 
         <aside className="public-info-notice">

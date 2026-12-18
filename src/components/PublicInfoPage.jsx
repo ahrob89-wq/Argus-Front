@@ -235,6 +235,71 @@ function FeaturesPage({ copy, onNavigate }) {
   );
 }
 
+function FeatureStageDiagram({ stage, feature, Icon, isArabic }) {
+  if (stage === 'discord') {
+    const labels = isArabic
+      ? ['حدث في Discord', 'تحليل Argus الفوري', 'استجابة وحماية']
+      : ['Discord Event', 'Argus Real-Time Engine', 'Containment & Alert'];
+    return (
+      <div className="blueprint-diagram is-discord" aria-hidden="true">
+        <div className="blueprint-pipeline">
+          <div className="blueprint-node is-source">
+            <span className="blueprint-node-ring" />
+            <Radio size={18} />
+            <small>{labels[0]}</small>
+          </div>
+          <div className="blueprint-beam"><span className="blueprint-pulse" /></div>
+          <div className="blueprint-node is-engine">
+            <span className="blueprint-node-ring" />
+            <Icon size={20} />
+            <small>{labels[1]}</small>
+          </div>
+          <div className="blueprint-beam is-delayed"><span className="blueprint-pulse" /></div>
+          <div className="blueprint-node is-action">
+            <span className="blueprint-node-ring" />
+            <ShieldCheck size={18} />
+            <small>{labels[2]}</small>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (stage === 'enable') {
+    const cmd = feature.detail?.commands?.[0] || '/setup';
+    return (
+      <div className="blueprint-diagram is-enable" aria-hidden="true">
+        <div className="blueprint-activation">
+          <div className="blueprint-switch-demo">
+            <span className="blueprint-switch-label">{isArabic ? 'حالة الحماية' : 'Protection'}</span>
+            <span className="blueprint-switch-track"><span className="blueprint-switch-knob" /></span>
+            <span className="blueprint-switch-badge">{isArabic ? 'مفعّل' : 'ACTIVE'}</span>
+          </div>
+          <div className="blueprint-beam"><span className="blueprint-pulse" /></div>
+          <div className="blueprint-cmd-demo">
+            <Terminal size={15} />
+            <code>{cmd}</code>
+            <span className="blueprint-cursor" />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="blueprint-diagram is-overview" aria-hidden="true">
+      <div className="blueprint-radar">
+        <span className="blueprint-radar-wave is-one" />
+        <span className="blueprint-radar-wave is-two" />
+        <span className="blueprint-radar-sweep" />
+        <span className="blueprint-radar-core">
+          <Icon size={26} strokeWidth={1.7} />
+        </span>
+      </div>
+    </div>
+  );
+}
+
 function FeatureDetailPage({ copy, featureSlug, onNavigate, onLogin }) {
   const page = copy.features;
   const DirectionArrow = copy.isArabic ? ArrowLeft : ArrowRight;
@@ -245,6 +310,20 @@ function FeatureDetailPage({ copy, featureSlug, onNavigate, onLogin }) {
   const prevFeature = index > 0 ? page.sections[index - 1] : null;
   const nextFeature = index < page.sections.length - 1 ? page.sections[index + 1] : null;
   const detail = feature.detail || {};
+  const [stage, setStage] = useState('overview');
+  const [copiedCmd, setCopiedCmd] = useState('');
+
+  useEffect(() => {
+    setStage('overview');
+    setCopiedCmd('');
+  }, [featureSlug]);
+
+  const stages = [
+    { id: 'overview', num: '01', label: copy.isArabic ? 'التعريف' : 'Overview' },
+    { id: 'discord', num: '02', label: copy.isArabic ? 'داخل Discord' : 'In Discord' },
+    { id: 'enable', num: '03', label: copy.isArabic ? 'التفعيل' : 'Activation' }
+  ];
+  const activeStageIndex = Math.max(0, stages.findIndex((s) => s.id === stage));
 
   const goTo = (event, path) => {
     if (!onNavigate) return;
@@ -252,118 +331,206 @@ function FeatureDetailPage({ copy, featureSlug, onNavigate, onLogin }) {
     onNavigate(path);
   };
 
+  const copyCommand = async (cmd) => {
+    try {
+      await navigator.clipboard.writeText(cmd);
+      setCopiedCmd(cmd);
+      window.setTimeout(() => setCopiedCmd(''), 1800);
+    } catch {
+      // Clipboard may be restricted in non-HTTPS previews.
+    }
+  };
+
   return (
-    <main className="public-info-main public-feature-detail-main">
-      <section className="public-feature-detail-hero">
-        <a className="public-info-breadcrumb" href="/features" onClick={(event) => goTo(event, '/features')}>
-          <BackArrow size={14} aria-hidden="true" />
-          {page.backToFeatures || copy.featuresLink}
-          <span>/</span>
-          <strong>{feature.title}</strong>
-        </a>
-
-        <div className="public-feature-detail-head">
-          <span className="public-feature-detail-icon"><Icon size={26} strokeWidth={1.7} aria-hidden="true" /></span>
-          <div className="public-feature-detail-meta">
-            <span className="public-features-stage-tag">{feature.tag}</span>
-            <h1>{feature.title}</h1>
-            <p className="public-info-intro">{feature.description}</p>
-          </div>
-        </div>
-
-        <div className="public-feature-detail-hero-actions">
-          <button type="button" className="landing-primary-button" onClick={onLogin}>
-            <span>{page.openDashboard || copy.dashboardButton}</span>
-            <DirectionArrow size={15} aria-hidden="true" />
-          </button>
-          <a className="landing-secondary-button" href="/features" onClick={(event) => goTo(event, '/features')}>
-            <BackArrow size={15} aria-hidden="true" />
-            <span>{page.backToFeatures || copy.featuresLink}</span>
+    <main className="public-info-main blueprint-page">
+      <div className="blueprint-layout">
+        <aside className="blueprint-sticky">
+          <a className="public-info-breadcrumb" href="/features" onClick={(event) => goTo(event, '/features')}>
+            <BackArrow size={14} aria-hidden="true" />
+            {page.backToFeatures || copy.featuresLink}
+            <span>/</span>
+            <strong>{feature.title}</strong>
           </a>
-        </div>
-      </section>
 
-      <section className="public-feature-detail-grid" aria-label={feature.title}>
-        <article className="public-feature-detail-card is-wide">
-          <div className="public-feature-detail-card-head">
-            <span className="public-feature-detail-step">01</span>
-            <h2>{page.whatIsItTitle || (copy.isArabic ? 'ما هي هذه الميزة؟' : 'What is this feature?')}</h2>
+          <div className="blueprint-hex-badge" aria-hidden="true">
+            <span className="public-orbit-hex-shell">
+              <span className="public-orbit-hex-inner">
+                <Icon size={32} strokeWidth={1.65} />
+              </span>
+            </span>
           </div>
-          <p className="public-feature-detail-prose">{detail.whatIsIt || feature.description}</p>
-          <ul className="public-features-stage-points">
-            {feature.points.map((point) => (
-              <li key={point}>
-                <Check size={16} aria-hidden="true" />
-                <span>{point}</span>
-              </li>
-            ))}
-          </ul>
-        </article>
 
-        <article className="public-feature-detail-card">
-          <div className="public-feature-detail-card-head">
-            <span className="public-feature-detail-step">02</span>
-            <h2>{page.howInDiscordTitle || (copy.isArabic ? 'كيف تعمل داخل ديسكورد؟' : 'How does it work in Discord?')}</h2>
+          <span className="public-features-stage-tag">{feature.tag}</span>
+          <h1 className="blueprint-title">{feature.title}</h1>
+          <p className="blueprint-lead">{feature.description}</p>
+
+          <div className="blueprint-actions">
+            <button type="button" className="landing-primary-button" onClick={onLogin}>
+              <span>{page.openDashboard || copy.dashboardButton}</span>
+              <DirectionArrow size={15} aria-hidden="true" />
+            </button>
+            <a className="landing-secondary-button" href="/features" onClick={(event) => goTo(event, '/features')}>
+              <BackArrow size={15} aria-hidden="true" />
+              <span>{page.backToFeatures || copy.featuresLink}</span>
+            </a>
           </div>
-          <ol className="public-feature-detail-steps">
-            {(detail.howInDiscord || []).map((step) => (
-              <li key={step}>{step}</li>
-            ))}
-          </ol>
-        </article>
 
-        <article className="public-feature-detail-card">
-          <div className="public-feature-detail-card-head">
-            <span className="public-feature-detail-step">03</span>
-            <h2>{page.howToEnableTitle || (copy.isArabic ? 'كيفية التفعيل ومن أين؟' : 'How to enable & where from')}</h2>
-          </div>
-          <ol className="public-feature-detail-steps">
-            {(detail.howToEnable || []).map((step) => (
-              <li key={step}>{step}</li>
-            ))}
-          </ol>
+          <div className="blueprint-divider" />
 
-          <div className="public-feature-detail-where">
+          <div className="blueprint-meta-list">
             {detail.dashboardPath && (
-              <div className="public-feature-where-box">
+              <div className="blueprint-meta-row">
                 <small>{page.dashboardLocationLabel || (copy.isArabic ? 'المسار في لوحة التحكم' : 'Dashboard path')}</small>
                 <strong>{detail.dashboardPath}</strong>
               </div>
             )}
             {Array.isArray(detail.commands) && detail.commands.length > 0 && (
-              <div className="public-feature-where-box">
+              <div className="blueprint-meta-row">
                 <small>{page.discordCommandsLabel || (copy.isArabic ? 'أوامر ديسكورد' : 'Discord commands')}</small>
-                <div className="public-feature-commands">
+                <div className="blueprint-cmd-list">
                   {detail.commands.map((cmd) => (
-                    <code key={cmd}>{cmd}</code>
+                    <button
+                      key={cmd}
+                      type="button"
+                      className={`blueprint-cmd-chip${copiedCmd === cmd ? ' is-copied' : ''}`}
+                      onClick={() => copyCommand(cmd)}
+                      title={copy.isArabic ? 'نسخ الأمر' : 'Copy command'}
+                    >
+                      <code>{cmd}</code>
+                      {copiedCmd === cmd ? <Check size={12} aria-hidden="true" /> : <Clipboard size={12} aria-hidden="true" />}
+                    </button>
                   ))}
                 </div>
               </div>
             )}
           </div>
-        </article>
-      </section>
+        </aside>
 
-      <nav className="public-feature-detail-pager" aria-label={page.label}>
-        {prevFeature ? (
-          <a className="public-feature-pager-link" href={`/features/${prevFeature.slug}`} onClick={(event) => goTo(event, `/features/${prevFeature.slug}`)}>
-            <BackArrow size={15} aria-hidden="true" />
-            <span>
-              <small>{copy.isArabic ? 'الميزة السابقة' : 'Previous feature'}</small>
-              <strong>{prevFeature.title}</strong>
-            </span>
-          </a>
-        ) : <span />}
-        {nextFeature ? (
-          <a className="public-feature-pager-link is-next" href={`/features/${nextFeature.slug}`} onClick={(event) => goTo(event, `/features/${nextFeature.slug}`)}>
-            <span>
-              <small>{copy.isArabic ? 'الميزة التالية' : 'Next feature'}</small>
-              <strong>{nextFeature.title}</strong>
-            </span>
-            <DirectionArrow size={15} aria-hidden="true" />
-          </a>
-        ) : <span />}
-      </nav>
+        <section className="blueprint-stream" aria-label={feature.title}>
+          <div className="blueprint-tabs" role="tablist" aria-label={feature.title} data-active-index={activeStageIndex}>
+            <span className="blueprint-tab-indicator" aria-hidden="true" />
+            {stages.map((item) => {
+              const active = item.id === stage;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  className={`blueprint-tab${active ? ' is-active' : ''}`}
+                  onClick={() => setStage(item.id)}
+                >
+                  <span className="blueprint-tab-num">{item.num}</span>
+                  <span>{item.label}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div key={`${feature.slug}-${stage}`} className="blueprint-stage-body" role="tabpanel">
+            <FeatureStageDiagram stage={stage} feature={feature} Icon={Icon} isArabic={copy.isArabic} />
+
+            <div className="blueprint-divider" />
+
+            {stage === 'overview' && (
+              <div className="blueprint-content">
+                <div className="blueprint-heading-row">
+                  <span className="blueprint-ghost-num">01</span>
+                  <h2>{page.whatIsItTitle || (copy.isArabic ? 'ما هي هذه الميزة؟' : 'What is this feature?')}</h2>
+                </div>
+                <p className="blueprint-prose">{detail.whatIsIt || feature.description}</p>
+                <div className="blueprint-divider is-subtle" />
+                <ul className="blueprint-points">
+                  {feature.points.map((point) => (
+                    <li key={point}>
+                      <span className="blueprint-point-dot" aria-hidden="true" />
+                      <span>{point}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {stage === 'discord' && (
+              <div className="blueprint-content">
+                <div className="blueprint-heading-row">
+                  <span className="blueprint-ghost-num">02</span>
+                  <h2>{page.howInDiscordTitle || (copy.isArabic ? 'كيف تعمل داخل ديسكورد؟' : 'How does it work in Discord?')}</h2>
+                </div>
+                <ol className="blueprint-timeline">
+                  {(detail.howInDiscord || []).map((step, stepIdx) => (
+                    <li key={step}>
+                      <span className="blueprint-timeline-num">{`0${stepIdx + 1}`}</span>
+                      <p>{step}</p>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            )}
+
+            {stage === 'enable' && (
+              <div className="blueprint-content">
+                <div className="blueprint-heading-row">
+                  <span className="blueprint-ghost-num">03</span>
+                  <h2>{page.howToEnableTitle || (copy.isArabic ? 'كيفية التفعيل ومن أين؟' : 'How to enable & where from')}</h2>
+                </div>
+                <ol className="blueprint-timeline">
+                  {(detail.howToEnable || []).map((step, stepIdx) => (
+                    <li key={step}>
+                      <span className="blueprint-timeline-num">{`0${stepIdx + 1}`}</span>
+                      <p>{step}</p>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            )}
+
+            <div className="blueprint-stage-footer">
+              <button
+                type="button"
+                className="public-features-nav-btn"
+                disabled={activeStageIndex === 0}
+                onClick={() => setStage(stages[Math.max(0, activeStageIndex - 1)].id)}
+              >
+                <BackArrow size={14} aria-hidden="true" />
+                {copy.isArabic ? 'المرحلة السابقة' : 'Previous stage'}
+              </button>
+              <button
+                type="button"
+                className="public-features-nav-btn"
+                disabled={activeStageIndex === stages.length - 1}
+                onClick={() => setStage(stages[Math.min(stages.length - 1, activeStageIndex + 1)].id)}
+              >
+                {copy.isArabic ? 'المرحلة التالية' : 'Next stage'}
+                <DirectionArrow size={14} aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+
+          <div className="blueprint-divider" />
+
+          <nav className="blueprint-pager" aria-label={page.label}>
+            {prevFeature ? (
+              <a className="blueprint-pager-link" href={`/features/${prevFeature.slug}`} onClick={(event) => goTo(event, `/features/${prevFeature.slug}`)}>
+                <BackArrow size={15} aria-hidden="true" />
+                <span>
+                  <small>{copy.isArabic ? 'الميزة السابقة' : 'Previous feature'}</small>
+                  <strong>{prevFeature.title}</strong>
+                </span>
+              </a>
+            ) : <span />}
+            {nextFeature ? (
+              <a className="blueprint-pager-link is-next" href={`/features/${nextFeature.slug}`} onClick={(event) => goTo(event, `/features/${nextFeature.slug}`)}>
+                <span>
+                  <small>{copy.isArabic ? 'الميزة التالية' : 'Next feature'}</small>
+                  <strong>{nextFeature.title}</strong>
+                </span>
+                <DirectionArrow size={15} aria-hidden="true" />
+              </a>
+            ) : <span />}
+          </nav>
+        </section>
+      </div>
     </main>
   );
 }

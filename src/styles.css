@@ -3555,10 +3555,86 @@ html[dir="rtl"] .pulse-meter-track > b { transform-origin: right center; }
 .public-orbit-shield-ring { position: absolute; aspect-ratio: 1; border: 1px solid light-dark(rgba(120, 113, 108, .22), rgba(168, 162, 152, .2)); border-radius: 50%; pointer-events: none; }
 .public-orbit-shield-ring-one { width: 92%; box-shadow: 0 0 60px light-dark(rgba(61, 122, 90, .05), rgba(91, 154, 120, .06)); }
 .public-orbit-shield-ring-two { width: 68%; border-style: dashed; opacity: .72; }
-.public-orbit-shield-core { position: relative; z-index: 2; width: 108px; height: 108px; display: grid; place-items: center; color: light-dark(#3D7A5A, #76B593); background: radial-gradient(circle at 34% 25%, light-dark(#EAEFEA, #202622), light-dark(#DCE4DC, #181B19) 75%); border: 1px solid light-dark(rgba(61, 122, 90, .28), rgba(91, 154, 120, .35)); border-radius: 31px; box-shadow: 0 15px 45px light-dark(rgba(61, 122, 90, .14), rgba(0, 0, 0, .42)); transition: color .35s ease, border-color .35s ease, box-shadow .35s ease; }
-.public-orbit-shield-core::before { position: absolute; z-index: -1; inset: -33px; background: radial-gradient(circle, light-dark(rgba(91, 154, 120, .42), rgba(91, 154, 120, .56)) 0%, light-dark(rgba(168, 162, 152, .24), rgba(168, 162, 152, .3)) 36%, transparent 73%); border-radius: 50%; content: ""; opacity: 0; filter: blur(17px); transform: scale(.68); transition: opacity .4s ease, transform .55s cubic-bezier(.2, .75, .25, 1); }
-.public-orbit-shield-core:hover { color: light-dark(#9f1239, #fecdd3); border-color: var(--gold); box-shadow: 0 0 0 1px light-dark(rgba(61, 122, 90, .3), rgba(91, 154, 120, .42)), 0 0 42px light-dark(rgba(61, 122, 90, .28), rgba(91, 154, 120, .4)), inset 0 1px 0 rgba(255, 255, 255, .25); }
-.public-orbit-shield-core:hover::before { opacity: 1; transform: scale(1.2); }
+.public-orbit-shield-core {
+  position: relative;
+  z-index: 2;
+  width: 112px;
+  height: 122px;
+  display: grid;
+  place-items: center;
+  color: var(--gold);
+  transition: transform .35s cubic-bezier(.2, .75, .25, 1), filter .35s ease;
+}
+.public-orbit-shield-core::before {
+  position: absolute;
+  z-index: -1;
+  inset: -30px;
+  background: radial-gradient(circle, var(--gold-soft) 0%, rgba(91, 154, 120, 0.22) 42%, transparent 72%);
+  border-radius: 50%;
+  content: "";
+  opacity: 0.72;
+  filter: blur(18px);
+  animation: public-hex-breathe 4.4s ease-in-out infinite;
+  transition: opacity .35s ease, transform .5s cubic-bezier(.2, .75, .25, 1);
+}
+:root[data-theme="sunset"] .public-orbit-shield-core::before {
+  background: radial-gradient(circle, rgba(230, 126, 81, 0.36) 0%, rgba(244, 162, 97, 0.18) 44%, transparent 72%);
+}
+.public-orbit-hex-shell {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  clip-path: polygon(50% 0%, 94% 25%, 94% 75%, 50% 100%, 6% 75%, 6% 25%);
+  background: linear-gradient(145deg, rgba(91, 154, 120, 0.55), rgba(255, 255, 255, 0.14) 50%, rgba(91, 154, 120, 0.35));
+  filter: drop-shadow(0 16px 32px rgba(0, 0, 0, 0.35));
+  transition: background .35s ease;
+}
+:root[data-theme="light"] .public-orbit-hex-shell {
+  background: linear-gradient(145deg, rgba(61, 122, 90, 0.45), rgba(255, 255, 255, 0.85) 50%, rgba(61, 122, 90, 0.3));
+  filter: drop-shadow(0 14px 26px rgba(61, 122, 90, 0.18));
+}
+:root[data-theme="sunset"] .public-orbit-hex-shell {
+  background: linear-gradient(145deg, rgba(230, 126, 81, 0.68), rgba(244, 162, 97, 0.25) 52%, rgba(230, 126, 81, 0.38));
+}
+.public-orbit-hex-inner {
+  width: calc(100% - 3px);
+  height: calc(100% - 3px);
+  display: grid;
+  place-items: center;
+  clip-path: polygon(50% 0%, 94% 25%, 94% 75%, 50% 100%, 6% 75%, 6% 25%);
+  background: radial-gradient(circle at 35% 24%, rgba(34, 42, 38, 0.96), rgba(18, 21, 23, 0.98) 76%);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--gold);
+  transition: color .3s ease, background .35s ease;
+}
+:root[data-theme="light"] .public-orbit-hex-inner {
+  background: radial-gradient(circle at 35% 24%, #f4f7f4, #e3ebe4 78%);
+}
+:root[data-theme="sunset"] .public-orbit-hex-inner {
+  background: radial-gradient(circle at 35% 24%, rgba(32, 42, 60, 0.95), rgba(15, 20, 29, 0.98) 78%);
+}
+.public-orbit-hex-inner svg {
+  filter: drop-shadow(0 0 12px var(--gold-soft));
+  transition: transform .35s cubic-bezier(.2, .75, .25, 1), filter .35s ease;
+}
+.public-orbit-shield-core:hover {
+  transform: translateY(-2px);
+}
+.public-orbit-shield-core:hover::before {
+  opacity: 1;
+  transform: scale(1.16);
+}
+.public-orbit-shield-core:hover .public-orbit-hex-inner svg {
+  transform: scale(1.07);
+  filter: drop-shadow(0 0 16px var(--gold));
+}
+@keyframes public-hex-breathe {
+  0%, 100% { opacity: 0.62; transform: scale(0.95); }
+  50% { opacity: 0.95; transform: scale(1.06); }
+}
 .public-orbit { position: absolute; z-index: 3; top: 50%; left: 50%; width: 0; height: 0; animation: public-info-orbit 24s linear infinite; }
 .public-orbit > span { position: absolute; top: 0; left: 110px; width: 38px; height: 38px; display: grid; place-items: center; color: var(--rose-hi); background: light-dark(#f7f4f4, #1e1f28); border: 1px solid light-dark(rgba(120, 113, 108, .25), rgba(168, 162, 152, .25)); border-radius: 12px; box-shadow: 0 8px 22px rgba(0, 0, 0, .22); transform: translate(-50%, -50%); animation: public-info-counter-orbit 24s linear infinite; }
 .public-orbit-two, .public-orbit-two > span { animation-delay: -4.8s; }
@@ -3687,8 +3763,8 @@ html[dir="rtl"] .pulse-meter-track > b { transform-origin: right center; }
   .public-orbit-shield { width: 244px; height: 244px; }
   .public-orbit-shield-ring-one { width: 92%; }
   .public-orbit-shield-ring-two { width: 68%; }
-  .public-orbit-shield-core { width: 88px; height: 88px; border-radius: 25px; }
-  .public-orbit-shield-core svg { width: 44px; height: 44px; }
+  .public-orbit-shield-core { width: 92px; height: 100px; }
+  .public-orbit-shield-core svg { width: 36px; height: 36px; }
   .public-orbit > span { left: 104px; }
   .public-info-section { width: calc(100% - 36px); margin-bottom: 48px; }
   .public-setup-step-content { grid-template-columns: 1fr; gap: 16px; padding: 17px; }

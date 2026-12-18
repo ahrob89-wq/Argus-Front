@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowLeft, ArrowRight, ArrowUpLeft, ArrowUpRight, Activity, AlertTriangle, Archive, BadgeCheck, BarChart3, Bot, Check, Clipboard, ClipboardCheck, Database, Eye, ExternalLink, Fingerprint, KeyRound, Link2, LockKeyhole, MessageSquareWarning, Radio, Settings2, Shield, ShieldAlert, ShieldCheck, Siren, UserPlus, UserRound } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpLeft, ArrowUpRight, Activity, AlertTriangle, Archive, BadgeCheck, BarChart3, Bot, Check, Clipboard, ClipboardCheck, Database, Eye, ExternalLink, Fingerprint, KeyRound, Link2, LockKeyhole, MessageSquareWarning, Radio, Settings2, Shield, ShieldAlert, ShieldCheck, Siren, Terminal, UserPlus, UserRound } from 'lucide-react';
 import { publicPagesCopy } from '../publicPagesCopy.js';
 import ArgusMark from './ArgusMark.jsx';
 import LanguageToggle from './LanguageToggle.jsx';
@@ -33,12 +33,22 @@ const setupIcons = {
   health: Activity
 };
 
-function OrbitingShield({ className = '' }) {
+function OrbitingShield({ className = '', variant = 'features' }) {
+  const CoreIcon = variant === 'privacy'
+    ? <Fingerprint size={44} strokeWidth={1.5} />
+    : variant === 'setup'
+      ? <Terminal size={42} strokeWidth={1.6} />
+      : <ArgusMark size={44} />;
+
   return (
     <div className={`public-orbit-shield ${className}`} aria-hidden="true">
       <div className="public-orbit-shield-ring public-orbit-shield-ring-one" />
       <div className="public-orbit-shield-ring public-orbit-shield-ring-two" />
-      <span className="public-orbit-shield-core"><ShieldCheck size={54} strokeWidth={1.4} /></span>
+      <span className={`public-orbit-shield-core is-${variant}`}>
+        <span className="public-orbit-hex-shell">
+          <span className="public-orbit-hex-inner">{CoreIcon}</span>
+        </span>
+      </span>
       <span className="public-orbit public-orbit-one"><span><Eye size={17} /></span></span>
       <span className="public-orbit public-orbit-two"><span><Database size={17} /></span></span>
       <span className="public-orbit public-orbit-three"><span><LockKeyhole size={16} /></span></span>
@@ -117,7 +127,7 @@ function FeaturesPage({ copy, onNavigate }) {
           <a className="public-info-hero-link" href="/privacy">{copy.privacyLink}<DirectionArrow size={15} aria-hidden="true" /></a>
         </div>
         <div className="public-info-hero-art" aria-hidden="true">
-          <OrbitingShield />
+          <OrbitingShield variant="features" />
         </div>
       </section>
 
@@ -398,7 +408,7 @@ function PrivacyPage({ copy }) {
           <div className="public-privacy-promise"><ShieldCheck size={18} aria-hidden="true" /><span>{page.promise}</span></div>
         </div>
         <div className="public-privacy-hero-visual" aria-hidden="true">
-          <OrbitingShield className="public-orbit-shield-privacy" />
+          <OrbitingShield className="public-orbit-shield-privacy" variant="privacy" />
         </div>
       </section>
 
@@ -506,7 +516,7 @@ function SetupPage({ copy }) {
             <ExternalLink size={15} aria-hidden="true" />
           </a>
         </div>
-        <div className="public-info-hero-art" aria-hidden="true"><OrbitingShield /></div>
+        <div className="public-info-hero-art" aria-hidden="true"><OrbitingShield variant="setup" /></div>
       </section>
 
       <section className="public-info-section public-setup-tl-section" aria-label={page.eyebrow}>

@@ -242,13 +242,27 @@ export default function LandingPage({ language, authenticated, onLanguageToggle,
             >
               {[0, 1, 2].flatMap((cycle) => copy.features.map((feature, index) => {
                 const Icon = featureIcons[index % featureIcons.length];
+                const href = feature.slug ? `/features/${feature.slug}` : '/features';
                 return (
                   <SwiperSlide key={`${cycle}-${feature.title}`} aria-hidden={cycle !== 1}>
-                    <article className="landing-feature-card">
+                    <a
+                      className="landing-feature-card"
+                      href={href}
+                      onPointerMove={(event) => {
+                        if (prefersReducedMotion) return;
+                        const rect = event.currentTarget.getBoundingClientRect();
+                        event.currentTarget.style.setProperty('--spot-x', `${event.clientX - rect.left}px`);
+                        event.currentTarget.style.setProperty('--spot-y', `${event.clientY - rect.top}px`);
+                      }}
+                    >
                       <span className="landing-feature-icon"><Icon size={19} strokeWidth={1.8} aria-hidden="true" /></span>
                       <h3>{feature.title}</h3>
                       <p>{feature.description}</p>
-                    </article>
+                      <span className="landing-feature-card-link">
+                        <span>{language === 'ar' ? 'اكتشف المزيد' : 'Discover more'}</span>
+                        <DirectionArrow size={13} aria-hidden="true" />
+                      </span>
+                    </a>
                   </SwiperSlide>
                 );
               }))}

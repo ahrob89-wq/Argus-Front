@@ -3596,8 +3596,14 @@ html[dir="rtl"] .pulse-meter-track > b { transform-origin: right center; }
 @keyframes landing-privacy-orbit { to { transform: rotate(1turn); } }
 @keyframes landing-privacy-counter-orbit { to { transform: translate(-50%, -50%) rotate(-1turn); } }
 .landing-privacy-note { position: absolute; z-index: 3; bottom: 3px; left: 50%; transform: translateX(-50%); padding: 8px 13px; color: var(--rose-hi); background: light-dark(#fdf2f4, #1c1820); border: 1px solid light-dark(rgba(61, 122, 90, .22), rgba(168, 162, 152, .25)); border-radius: 999px; box-shadow: 0 7px 20px rgba(0, 0, 0, .22); font-size: 11px; white-space: nowrap; }
-.landing-footer { position: relative; width: 100%; padding: 0 max(32px, calc((100% - 1140px) / 2)); background: light-dark(#e9e9ed, #14151a); border-top: 1px solid var(--border); }
-.landing-footer::before { position: absolute; top: -1px; left: 50%; width: min(380px, 45%); height: 1px; transform: translateX(-50%); background: linear-gradient(90deg, transparent, var(--gold), transparent); content: ""; }
+.landing-footer { position: relative; overflow: hidden; width: 100%; padding: 0 max(32px, calc((100% - 1140px) / 2)); background: light-dark(#e9e9ed, #14151a); border-top: 1px solid var(--border); }
+.landing-footer::before { position: absolute; top: 0; left: 0; width: min(340px, 40%); height: 1.5px; background: linear-gradient(90deg, transparent 0%, var(--gold) 50%, transparent 100%); box-shadow: 0 0 12px var(--gold-soft); content: ""; pointer-events: none; animation: landingFooterBeam 5.5s linear infinite; }
+@keyframes landingFooterBeam {
+  0% { transform: translateX(-100%); opacity: 0; }
+  12% { opacity: 1; }
+  88% { opacity: 1; }
+  100% { transform: translateX(350%); opacity: 0; }
+}
 .landing-footer-main { min-height: 88px; display: flex; align-items: center; gap: 20px; }
 .landing-footer-brand { display: inline-flex; align-items: center; gap: 9px; color: light-dark(#1a1916, #e9e8e5); font: 750 14px/1 Manrope, 'DM Sans', sans-serif; }
 .landing-footer-mark { width: 30px; height: 30px; display: grid; place-items: center; color: #fff; background: var(--gold); border-radius: 9px; }

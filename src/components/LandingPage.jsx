@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Activity, Archive, ArrowUpLeft, ArrowUpRight, BarChart3, BellRing, Bird, Bot, ChevronLeft, ChevronRight, Database, Eye, Fingerprint, Link2, LockKeyhole, MessageSquareWarning, Pause, Play, Radio, ShieldAlert, ShieldCheck, Siren, TriangleAlert, Users } from 'lucide-react';
+import { Activity, Archive, ArrowUpLeft, ArrowUpRight, BarChart3, BellRing, Bird, Bot, Database, Eye, Fingerprint, Link2, LockKeyhole, MessageSquareWarning, Pause, Play, Radio, ShieldAlert, ShieldCheck, Siren, TriangleAlert, Users } from 'lucide-react';
 import { A11y, Autoplay, Keyboard } from 'swiper/modules';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import 'swiper/css';
@@ -24,6 +24,36 @@ const floatingSecurityIcons = [
   { Icon: Activity, position: 'eleven' },
   { Icon: Database, position: 'twelve' }
 ];
+
+const RAVEN_FEATHERS = [
+  { id: 'l1', side: 'left', top: '20%', offset: 'clamp(16px, 3.2vw, 58px)', rot: '-22deg', size: 34, delay: '0s' },
+  { id: 'l2', side: 'left', top: '52%', offset: 'clamp(28px, 5vw, 84px)', rot: '16deg', size: 28, delay: '-2.1s' },
+  { id: 'l3', side: 'left', top: '78%', offset: 'clamp(18px, 3vw, 52px)', rot: '-34deg', size: 24, delay: '-4.2s' },
+  { id: 'r1', side: 'right', top: '24%', offset: 'clamp(20px, 3.6vw, 64px)', rot: '26deg', size: 32, delay: '-1.3s' },
+  { id: 'r2', side: 'right', top: '56%', offset: 'clamp(28px, 4.8vw, 82px)', rot: '-18deg', size: 30, delay: '-3.4s' },
+  { id: 'r3', side: 'right', top: '81%', offset: 'clamp(16px, 2.8vw, 48px)', rot: '38deg', size: 24, delay: '-5.1s' }
+];
+
+function RavenFeatherSvg({ size = 30 }) {
+  return (
+    <svg width={size} height={size * 1.65} viewBox="0 0 36 60" fill="none" aria-hidden="true">
+      <path
+        d="M27 4C18 8 10 18 7 32C6 37 7 42 9 46L15 39L12 50C15 51 19 49 23 45C29 38 33 24 31 11L27 4Z"
+        fill="currentColor"
+        fillOpacity="0.16"
+        stroke="currentColor"
+        strokeWidth="1.35"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M27 5C22 18 16 33 8 56"
+        stroke="currentColor"
+        strokeWidth="1.35"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
 
 function MagneticAuraDivider({ prefersReducedMotion }) {
   const stripRef = useRef(null);
@@ -86,9 +116,8 @@ export default function LandingPage({ language, authenticated, onLanguageToggle,
   const [featureCarousel, setFeatureCarousel] = useState(null);
   const [activeFeatureIndex, setActiveFeatureIndex] = useState(0);
   const [carouselPaused, setCarouselPaused] = useState(false);
-  const [edgeScanning, setEdgeScanning] = useState(false);
   const floatingIconRefs = useRef([]);
-  const scanTimerRef = useRef(0);
+  const featherRefs = useRef([]);
 
   useEffect(() => {
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -107,22 +136,8 @@ export default function LandingPage({ language, authenticated, onLanguageToggle,
     return () => window.clearTimeout(startTimer);
   }, [featureCarousel, prefersReducedMotion, carouselPaused]);
 
-  const triggerEdgeScan = () => {
-    setEdgeScanning(true);
-    window.clearTimeout(scanTimerRef.current);
-    scanTimerRef.current = window.setTimeout(() => setEdgeScanning(false), 620);
-  };
-
-  const stepFeatureSlide = (direction) => {
-    if (!featureCarousel) return;
-    triggerEdgeScan();
-    if (direction === 'prev') featureCarousel.slidePrev?.(520);
-    else featureCarousel.slideNext?.(520);
-  };
-
   const jumpToFeature = (index) => {
     if (!featureCarousel) return;
-    triggerEdgeScan();
     const count = copy.features.length;
     featureCarousel.slideToLoop?.(index + count, 520);
   };
@@ -154,6 +169,40 @@ export default function LandingPage({ language, authenticated, onLanguageToggle,
       if (!element) return;
       element.style.setProperty('--escape-x', '0px');
       element.style.setProperty('--escape-y', '0px');
+    });
+  };
+
+  const repelFeathers = (event) => {
+    if (prefersReducedMotion) return;
+    const radius = 150;
+    featherRefs.current.forEach((element, index) => {
+      if (!element) return;
+      const bounds = element.getBoundingClientRect();
+      const dx = bounds.left + bounds.width / 2 - event.clientX;
+      const dy = bounds.top + bounds.height / 2 - event.clientY;
+      const distance = Math.hypot(dx, dy);
+      if (distance >= radius) {
+        element.style.setProperty('--feather-x', '0px');
+        element.style.setProperty('--feather-y', '0px');
+        element.style.setProperty('--feather-tilt', '0deg');
+        return;
+      }
+      const angle = distance < 1 ? index * 1.9 : Math.atan2(dy, dx);
+      const proximity = 1 - distance / radius;
+      const force = 34 * proximity * proximity;
+      const tilt = (dx >= 0 ? 1 : -1) * 18 * proximity;
+      element.style.setProperty('--feather-x', `${(Math.cos(angle) * force).toFixed(1)}px`);
+      element.style.setProperty('--feather-y', `${(Math.sin(angle) * force).toFixed(1)}px`);
+      element.style.setProperty('--feather-tilt', `${tilt.toFixed(1)}deg`);
+    });
+  };
+
+  const resetFeathers = () => {
+    featherRefs.current.forEach((element) => {
+      if (!element) return;
+      element.style.setProperty('--feather-x', '0px');
+      element.style.setProperty('--feather-y', '0px');
+      element.style.setProperty('--feather-tilt', '0deg');
     });
   };
 
@@ -230,57 +279,39 @@ export default function LandingPage({ language, authenticated, onLanguageToggle,
 
         <MagneticAuraDivider prefersReducedMotion={prefersReducedMotion} />
 
-        <section className="landing-features" id="features" aria-labelledby="features-title">
+        <section
+          className="landing-features"
+          id="features"
+          aria-labelledby="features-title"
+          onPointerMove={repelFeathers}
+          onPointerLeave={resetFeathers}
+        >
+          {!prefersReducedMotion && (
+            <div className="landing-raven-feathers" aria-hidden="true">
+              {RAVEN_FEATHERS.map((feather, idx) => (
+                <span
+                  key={feather.id}
+                  ref={(el) => { featherRefs.current[idx] = el; }}
+                  className={`landing-raven-feather is-${feather.side}`}
+                  style={{
+                    top: feather.top,
+                    [feather.side]: feather.offset,
+                    '--base-rot': feather.rot,
+                    '--feather-delay': feather.delay
+                  }}
+                >
+                  <span className="landing-raven-feather-sway">
+                    <RavenFeatherSvg size={feather.size} />
+                  </span>
+                </span>
+              ))}
+            </div>
+          )}
           <div className="landing-section-heading">
             <div><p className="landing-eyebrow"><span />{copy.featuresEyebrow}</p><h2 id="features-title">{copy.featuresTitle}</h2></div>
             <div className="landing-section-summary"><p>{copy.featuresDescription}</p><a href="/features">{copy.featuresDetails}<DirectionArrow size={14} aria-hidden="true" /></a></div>
           </div>
           <div className="landing-feature-viewport">
-            {(() => {
-              const total = copy.features.length || 1;
-              const prevFeature = copy.features[(activeFeatureIndex - 1 + total) % total];
-              const nextFeature = copy.features[(activeFeatureIndex + 1) % total];
-              const startFeature = language === 'ar' ? nextFeature : prevFeature;
-              const endFeature = language === 'ar' ? prevFeature : nextFeature;
-              return (
-                <>
-                  <button
-                    type="button"
-                    className={`landing-edge-scanner is-start${edgeScanning ? ' is-scanning' : ''}`}
-                    onClick={() => stepFeatureSlide(language === 'ar' ? 'next' : 'prev')}
-                    aria-label={language === 'ar' ? copy.nextFeature : copy.previousFeature}
-                  >
-                    <span className="landing-edge-glow" aria-hidden="true" />
-                    <span className="landing-edge-node" aria-hidden="true">
-                      <span className="landing-edge-ring" />
-                      <ChevronLeft size={16} />
-                    </span>
-                    <span className="landing-edge-peek" aria-hidden="true">
-                      <small>{language === 'ar' ? 'التالي' : 'Previous'}</small>
-                      <strong>{startFeature?.title}</strong>
-                    </span>
-                  </button>
-
-                  <button
-                    type="button"
-                    className={`landing-edge-scanner is-end${edgeScanning ? ' is-scanning' : ''}`}
-                    onClick={() => stepFeatureSlide(language === 'ar' ? 'prev' : 'next')}
-                    aria-label={language === 'ar' ? copy.previousFeature : copy.nextFeature}
-                  >
-                    <span className="landing-edge-glow" aria-hidden="true" />
-                    <span className="landing-edge-node" aria-hidden="true">
-                      <span className="landing-edge-ring" />
-                      <ChevronRight size={16} />
-                    </span>
-                    <span className="landing-edge-peek" aria-hidden="true">
-                      <small>{language === 'ar' ? 'السابق' : 'Next'}</small>
-                      <strong>{endFeature?.title}</strong>
-                    </span>
-                  </button>
-                </>
-              );
-            })()}
-
             <Swiper
               key={language}
               className="landing-feature-swiper"
@@ -299,7 +330,6 @@ export default function LandingPage({ language, authenticated, onLanguageToggle,
               onSlideChange={(swiper) => {
                 const count = copy.features.length || 1;
                 setActiveFeatureIndex(swiper.realIndex % count);
-                triggerEdgeScan();
               }}
             >
               {[0, 1, 2].flatMap((cycle) => copy.features.map((feature, index) => {

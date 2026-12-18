@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowLeft, ArrowRight, ArrowUpLeft, ArrowUpRight, Activity, AlertTriangle, Archive, BadgeCheck, BarChart3, Bot, Check, Clipboard, ClipboardCheck, Database, Eye, ExternalLink, Fingerprint, KeyRound, Link2, LockKeyhole, MessageSquareWarning, Radio, Settings2, Shield, ShieldAlert, ShieldCheck, Siren, Terminal, UserPlus, UserRound } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpLeft, ArrowUpRight, Activity, AlertTriangle, Archive, BadgeCheck, BarChart3, Bot, Check, Clipboard, ClipboardCheck, Database, Eye, ExternalLink, Fingerprint, KeyRound, Link2, LockKeyhole, MessageSquareWarning, Radio, Search, Settings2, Shield, ShieldAlert, ShieldCheck, Siren, Terminal, UserPlus, UserRound } from 'lucide-react';
 import { publicPagesCopy } from '../publicPagesCopy.js';
 import ArgusMark from './ArgusMark.jsx';
 import LanguageToggle from './LanguageToggle.jsx';
@@ -69,7 +69,7 @@ function PublicHeader({ language, copy, authenticated, onLanguageToggle, onLogin
       <nav className="landing-nav" aria-label={copy.navigation}>
         <a className={copy.currentPage === 'features' ? 'is-current' : ''} href="/features">{copy.featuresLink}</a>
         <a className={copy.currentPage === 'privacy' ? 'is-current' : ''} href="/privacy">{copy.privacyLink}</a>
-        <a className={copy.currentPage === 'setup' ? 'is-current' : ''} href="/setup">{copy.setupLink}</a>
+        <a className={['setup', 'setup-commands'].includes(copy.currentPage) ? 'is-current' : ''} href="/setup">{copy.setupLink}</a>
       </nav>
       <div className="landing-header-actions">
         <LanguageToggle language={language} onChange={onLanguageToggle} ariaLabel={copy.language} variant="landing" />
@@ -779,9 +779,10 @@ function PrivacyPage({ copy, legalDoc = 'privacy', onNavigate }) {
   );
 }
 
-function SetupPage({ copy }) {
+function SetupPage({ copy, onNavigate }) {
   const page = copy.setup;
   const BackArrow = copy.isArabic ? ArrowRight : ArrowLeft;
+  const DirectionArrow = copy.isArabic ? ArrowLeft : ArrowRight;
   const [doneSteps, setDoneSteps] = useState(new Set());
   const [copyFeedback, setCopyFeedback] = useState(null);
 
@@ -812,15 +813,30 @@ function SetupPage({ copy }) {
           <p className="landing-eyebrow"><span />{page.eyebrow}</p>
           <h1>{page.title}</h1>
           <p className="public-info-intro">{page.intro}</p>
-          <a
-            className="public-info-hero-link public-setup-invite"
-            href="https://discord.com/oauth2/authorize?client_id=1562067365305253950"
-            target="_blank"
-            rel="noreferrer"
-          >
-            {copy.isArabic ? 'أضف Argus إلى Discord' : 'Add Argus to Discord'}
-            <ExternalLink size={15} aria-hidden="true" />
-          </a>
+          <div className="public-setup-hero-actions">
+            <a
+              className="public-info-hero-link public-setup-invite"
+              href="https://discord.com/oauth2/authorize?client_id=1562067365305253950"
+              target="_blank"
+              rel="noreferrer"
+            >
+              {copy.isArabic ? 'أضف Argus إلى Discord' : 'Add Argus to Discord'}
+              <ExternalLink size={15} aria-hidden="true" />
+            </a>
+            <a
+              className="landing-secondary-button"
+              href="/setup/commands"
+              onClick={(event) => {
+                if (!onNavigate) return;
+                event.preventDefault();
+                onNavigate('/setup/commands');
+              }}
+            >
+              <Terminal size={15} aria-hidden="true" />
+              <span>{page.commandsButton || (copy.isArabic ? 'استعراض جميع أوامر البوت' : 'Explore all bot commands')}</span>
+              <DirectionArrow size={14} aria-hidden="true" />
+            </a>
+          </div>
         </div>
         <div className="public-info-hero-art" aria-hidden="true"><OrbitingShield variant="setup" /></div>
       </section>
@@ -926,6 +942,170 @@ function SetupPage({ copy }) {
   );
 }
 
+function SetupCommandsPage({ copy, onNavigate }) {
+  const page = copy.commandsPage || publicPagesCopy.en.commandsPage;
+  const BackArrow = copy.isArabic ? ArrowRight : ArrowLeft;
+  const [category, setCategory] = useState('all');
+  const [query, setQuery] = useState('');
+  const [copiedCmd, setCopiedCmd] = useState('');
+
+  const featuredItems = page.items.filter((item) => item.featured);
+  const normalizedQuery = query.trim().toLowerCase();
+  const filteredItems = page.items.filter((item) => {
+    const matchesCat = category === 'all' || item.category === category;
+    if (!matchesCat) return false;
+    if (!normalizedQuery) return true;
+    return (
+      item.cmd.toLowerCase().includes(normalizedQuery)
+      || item.summary.toLowerCase().includes(normalizedQuery)
+      || item.why.toLowerCase().includes(normalizedQuery)
+    );
+  });
+
+  const copyCmd = async (cmd) => {
+    try {
+      await navigator.clipboard.writeText(cmd);
+      setCopiedCmd(cmd);
+      window.setTimeout(() => setCopiedCmd(''), 1800);
+    } catch {
+      // Clipboard may be restricted in non-HTTPS contexts.
+    }
+  };
+
+  const goSetup = (event) => {
+    if (!onNavigate) return;
+    event.preventDefault();
+    onNavigate('/setup');
+  };
+
+  return (
+    <main className="public-info-main commands-page-main">
+      <section className="public-info-hero public-setup-hero">
+        <div className="public-info-hero-copy">
+          <a className="public-info-breadcrumb" href="/setup" onClick={goSetup}>
+            <BackArrow size={14} aria-hidden="true" />
+            {page.backToSetup}
+            <span>/</span>
+            <strong>{page.eyebrow}</strong>
+          </a>
+          <p className="landing-eyebrow"><span />{page.eyebrow}</p>
+          <h1>{page.title}</h1>
+          <p className="public-info-intro">{page.intro}</p>
+          <a className="landing-secondary-button" href="/setup" onClick={goSetup}>
+            <BackArrow size={15} aria-hidden="true" />
+            <span>{page.backToSetup}</span>
+          </a>
+        </div>
+        <div className="public-info-hero-art" aria-hidden="true">
+          <OrbitingShield variant="setup" />
+        </div>
+      </section>
+
+      <section className="commands-section" aria-labelledby="commands-featured-title">
+        <div className="public-info-section-heading">
+          <p className="landing-eyebrow" id="commands-featured-title"><span />{page.featuredTitle}</p>
+          <span className="public-info-section-count">{`0${featuredItems.length}`}</span>
+        </div>
+
+        <div className="commands-featured-grid">
+          {featuredItems.map((item) => {
+            const isCopied = copiedCmd === item.cmd;
+            return (
+              <article key={item.cmd} className="commands-featured-card">
+                <div className="commands-card-top">
+                  <button
+                    type="button"
+                    className={`blueprint-cmd-chip${isCopied ? ' is-copied' : ''}`}
+                    onClick={() => copyCmd(item.cmd)}
+                  >
+                    <code>{item.cmd}</code>
+                    {isCopied ? <Check size={12} aria-hidden="true" /> : <Clipboard size={12} aria-hidden="true" />}
+                  </button>
+                  <span className="commands-perm-badge">{item.permission}</span>
+                </div>
+                <p className="commands-summary">{item.summary}</p>
+                <div className="commands-why-box">
+                  <small>{page.whyLabel}</small>
+                  <p>{item.why}</p>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+
+      <section className="commands-section" aria-labelledby="commands-all-title">
+        <div className="public-info-section-heading">
+          <p className="landing-eyebrow" id="commands-all-title"><span />{page.allTitle}</p>
+          <span className="public-info-section-count">{String(filteredItems.length).padStart(2, '0')}</span>
+        </div>
+
+        <div className="commands-toolbar">
+          <div className="commands-search-wrap">
+            <Search size={15} aria-hidden="true" />
+            <input
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder={page.searchPlaceholder}
+              aria-label={page.searchPlaceholder}
+            />
+          </div>
+          <div className="commands-cat-pills" role="tablist" aria-label={page.allTitle}>
+            {page.categories.map((cat) => {
+              const active = category === cat.id;
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  className={`features-cat-pill${active ? ' is-active' : ''}`}
+                  onClick={() => setCategory(cat.id)}
+                >
+                  <span>{cat.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {filteredItems.length === 0 ? (
+          <p className="commands-empty">{page.emptySearch}</p>
+        ) : (
+          <div className="commands-list">
+            {filteredItems.map((item) => {
+              const isCopied = copiedCmd === item.cmd;
+              return (
+                <article key={item.cmd} className="commands-row">
+                  <div className="commands-row-head">
+                    <button
+                      type="button"
+                      className={`blueprint-cmd-chip${isCopied ? ' is-copied' : ''}`}
+                      onClick={() => copyCmd(item.cmd)}
+                    >
+                      <code>{item.cmd}</code>
+                      {isCopied ? <Check size={12} aria-hidden="true" /> : <Clipboard size={12} aria-hidden="true" />}
+                    </button>
+                    <span className="commands-perm-badge">{item.permission}</span>
+                  </div>
+                  <div className="commands-row-body">
+                    <p className="commands-summary">{item.summary}</p>
+                    <p className="commands-why-inline">
+                      <strong>{page.whyLabel}: </strong>
+                      <span>{item.why}</span>
+                    </p>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )}
+      </section>
+    </main>
+  );
+}
+
 export default function PublicInfoPage({ page, featureSlug = null, legalDoc = 'privacy', language, authenticated, onLanguageToggle, onNavigate, onLogin }) {
   const translated = publicPagesCopy[language] || publicPagesCopy.en;
   const copy = { ...translated, isArabic: language === 'ar', currentPage: page, language };
@@ -934,11 +1114,13 @@ export default function PublicInfoPage({ page, featureSlug = null, legalDoc = 'p
       <PublicHeader language={language} copy={copy} authenticated={authenticated} onLanguageToggle={onLanguageToggle} onLogin={onLogin} />
       {page === 'privacy'
         ? <PrivacyPage copy={copy} legalDoc={legalDoc} onNavigate={onNavigate} />
-        : page === 'setup'
-          ? <SetupPage copy={copy} />
-          : featureSlug
-            ? <FeatureDetailPage copy={copy} featureSlug={featureSlug} onNavigate={onNavigate} onLogin={onLogin} />
-            : <FeaturesPage copy={copy} onNavigate={onNavigate} />}
+        : page === 'setup-commands'
+          ? <SetupCommandsPage copy={copy} onNavigate={onNavigate} />
+          : page === 'setup'
+            ? <SetupPage copy={copy} onNavigate={onNavigate} />
+            : featureSlug
+              ? <FeatureDetailPage copy={copy} featureSlug={featureSlug} onNavigate={onNavigate} onLogin={onLogin} />
+              : <FeaturesPage copy={copy} onNavigate={onNavigate} />}
       <PageFooter copy={copy} language={language} authenticated={authenticated} onLogin={onLogin} />
     </div>
   );

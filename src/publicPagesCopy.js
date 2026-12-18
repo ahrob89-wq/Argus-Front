@@ -362,7 +362,215 @@ export const publicPagesCopy = {
         'If setup reports permission or hierarchy errors, fix those in Discord and run /argus-setup again; it can find and repair existing Argus resources.'
       ],
       warningTitle: 'Give the bot only the access you need',
-      warning: 'Some protections cannot work without their Discord permissions. Do not place the Argus role below roles it must manage. Setup creates a private operations area; review its visibility and channel permissions after provisioning.'
+      warning: 'Some protections cannot work without their Discord permissions. Do not place the Argus role below roles it must manage. Setup creates a private operations area; review its visibility and channel permissions after provisioning.',
+      commandsButton: 'Explore all bot commands'
+    },
+    commandsPage: {
+      eyebrow: 'COMMAND REFERENCE',
+      title: 'Every Argus command, explained with its purpose.',
+      intro: 'A complete guide to all slash commands and context actions in Argus—highlighting the essential commands first, with copy-ready syntax and why each command matters.',
+      backToSetup: 'Setup guide',
+      searchPlaceholder: 'Search commands (e.g. lockdown, backup, antinuke)…',
+      featuredTitle: 'Essential Commands',
+      allTitle: 'All Bot Commands',
+      whyLabel: 'Why use it?',
+      permissionLabel: 'Required access',
+      emptySearch: 'No commands match your search.',
+      categories: [
+        { id: 'all', label: 'All Commands' },
+        { id: 'setup', label: 'Setup & Audit' },
+        { id: 'protection', label: 'Protection & Lockdown' },
+        { id: 'moderation', label: 'Moderation & Appeals' },
+        { id: 'backup', label: 'Backups v2' }
+      ],
+      items: [
+        {
+          cmd: '/argus-setup',
+          category: 'setup',
+          featured: true,
+          permission: 'Administrator',
+          summary: 'Creates Argus security channels, Quarantine/Admin roles, and links server settings automatically.',
+          why: 'Run this once right after inviting Argus so #argus-logs, #security-alerts, #silent-tracking, #appeals-review, and #verify are ready without manual setup.'
+        },
+        {
+          cmd: '/argus health',
+          category: 'setup',
+          featured: true,
+          permission: 'Administrator',
+          summary: 'Audits bot permissions, role hierarchy, database connectivity, and AutoMod rules.',
+          why: 'Verifies that Argus actually has the permissions and role position needed to contain raids or rogue bots before an incident happens.'
+        },
+        {
+          cmd: '/lockdown on [level] [reason]',
+          category: 'protection',
+          featured: true,
+          permission: 'Manage Channels / Admin',
+          summary: 'Activates emergency lockdown in Soft, Medium, or Hard mode and journals channel overwrites.',
+          why: 'Stops active raids or spam waves in seconds while keeping a clean snapshot so /lockdown off can restore every channel safely.'
+        },
+        {
+          cmd: '/backup create',
+          category: 'backup',
+          featured: true,
+          permission: 'Administrator',
+          summary: 'Creates a sanitized structural snapshot of roles, categories, channels, and permissions.',
+          why: 'Gives you an instant recovery point before making big server changes or in case a compromised staff account deletes channels.'
+        },
+        {
+          cmd: '/argus audit',
+          category: 'setup',
+          permission: 'Administrator',
+          summary: 'Scans server permissions, role hierarchy, log channel, and protections with a 0–100% readiness score.',
+          why: 'Quickly spots security gaps (like missing log channels or misordered roles) with an actionable score.'
+        },
+        {
+          cmd: '/argus inspect <target>',
+          category: 'setup',
+          permission: 'Moderator / Admin',
+          summary: 'Inspects a member or server security posture in detail.',
+          why: 'Useful when investigating a suspicious account or reviewing risk signals before deciding on a restriction.'
+        },
+        {
+          cmd: '/ping',
+          category: 'setup',
+          permission: 'Everyone',
+          summary: 'Displays WebSocket latency, memory metrics, and process uptime.',
+          why: 'Confirms the bot is responsive and checks connection latency to Discord.'
+        },
+        {
+          cmd: '/antinuke status',
+          category: 'protection',
+          permission: 'Administrator',
+          summary: 'Shows current Anti-Nuke configuration, thresholds, and bot health status.',
+          why: 'Lets staff verify whether Anti-Nuke is in Enforce or Monitor mode and check active rate limits.'
+        },
+        {
+          cmd: '/antinuke set <setting> <value>',
+          category: 'protection',
+          permission: 'Server Owner',
+          summary: 'Configures Anti-Nuke mode, quarantine role, bot screening, and escalation settings.',
+          why: 'Lets the server owner tune how aggressively Argus isolates rogue admins or newly added bots.'
+        },
+        {
+          cmd: '/antinuke threshold <category> <limit> <window_seconds>',
+          category: 'protection',
+          permission: 'Server Owner',
+          summary: 'Sets sliding-window rate limits for channel/role deletions, creations, kicks, or webhooks.',
+          why: 'Prevents false triggers on busy servers while catching rapid destructive bursts.'
+        },
+        {
+          cmd: '/antinuke whitelist add|remove|list',
+          category: 'protection',
+          permission: 'Server Owner',
+          summary: 'Manages trusted users, bots, and roles exempt from Anti-Nuke triggers.',
+          why: 'Ensures trusted head admins or utility bots aren’t accidentally quarantined during legitimate maintenance.'
+        },
+        {
+          cmd: '/lockdown off',
+          category: 'protection',
+          permission: 'Manage Channels / Admin',
+          summary: 'Lifts emergency lockdown and restores saved channel overwrites and invites.',
+          why: 'Cleanly reopens the server once a raid has passed without manually fixing dozens of channels.'
+        },
+        {
+          cmd: '/lockdown status | set | clear-conflicts | resolve-invite',
+          category: 'protection',
+          permission: 'Admin / Server Owner',
+          summary: 'Inspects lockdown journal health, tunes raid thresholds, or resolves invite/channel conflicts.',
+          why: 'Gives owners full transparency and recovery tools if a channel was edited mid-lockdown.'
+        },
+        {
+          cmd: '/argus-verification panel',
+          category: 'protection',
+          permission: 'Administrator',
+          summary: 'Publishes or refreshes the bilingual button verification panel in #verify.',
+          why: 'Blocks automated self-bots from entering main chats while letting real members verify in one click.'
+        },
+        {
+          cmd: '/argus-verification strip-unverified-roles <enabled>',
+          category: 'protection',
+          permission: 'Administrator',
+          summary: 'Controls whether flagged members lose manageable roles until they complete verification.',
+          why: 'Adds strict containment for high-risk joins without touching protected staff roles.'
+        },
+        {
+          cmd: '/argus trust | untrust | trusted',
+          category: 'moderation',
+          permission: 'Moderator / Admin',
+          summary: 'Grants or revokes staff trust so a member bypasses silent-tracking risk scoring.',
+          why: 'Prevents legitimate alt accounts or known community members from being repeatedly flagged.'
+        },
+        {
+          cmd: '/argus jail <member> <duration> <reason>',
+          category: 'moderation',
+          permission: 'Moderate Members',
+          summary: 'Times out a member (up to 28 days), sends a DM reason, and optionally announces it.',
+          why: 'Provides a structured, logged timeout workflow with clear communication to the member.'
+        },
+        {
+          cmd: '/argus unjail <member> [reason]',
+          category: 'moderation',
+          permission: 'Moderate Members',
+          summary: 'Removes a member’s active timeout early and logs the release.',
+          why: 'Used when an appeal is approved or a restriction is lifted ahead of schedule.'
+        },
+        {
+          cmd: '/argus history <member>',
+          category: 'moderation',
+          permission: 'Moderator',
+          summary: 'Shows recent Argus security events and moderation cases for a member.',
+          why: 'Helps moderators see prior warnings or tracking history before making a final decision.'
+        },
+        {
+          cmd: '/argus automod-audit | sync-automod',
+          category: 'moderation',
+          permission: 'Administrator',
+          summary: 'Reviews or syncs Argus-managed Discord AutoMod rules.',
+          why: 'Keeps Discord’s native AutoMod rules aligned with Argus protection without manual rule building.'
+        },
+        {
+          cmd: '/appeal <reason> & /argus set-review-channel',
+          category: 'moderation',
+          permission: 'Everyone / Admin',
+          summary: 'Allows restricted members to submit an appeal to #appeals-review for staff review.',
+          why: 'Gives falsely flagged or timed-out members a fair, organized way to request review.'
+        },
+        {
+          cmd: 'Argus Scan (Context Menu)',
+          category: 'moderation',
+          permission: 'Moderator',
+          summary: 'Right-click any message or user → Apps → Argus Scan for an instant risk & link check.',
+          why: 'Lets moderators inspect suspicious messages or users directly in chat without typing a command.'
+        },
+        {
+          cmd: '/backup list',
+          category: 'backup',
+          permission: 'Administrator',
+          summary: 'Lists stored structural snapshots for the server with timestamps and counts.',
+          why: 'Helps you pick the right snapshot ID before previewing or restoring.'
+        },
+        {
+          cmd: '/backup diff <snapshot_id>',
+          category: 'backup',
+          permission: 'Server Owner',
+          summary: 'Runs a dry-run comparison between the live server and a saved snapshot.',
+          why: 'Shows exact additions, edits, and deletions—plus a 6-character confirmation code—before anything is changed.'
+        },
+        {
+          cmd: '/backup restore <snapshot_id> <confirm_code> <nonce>',
+          category: 'backup',
+          permission: 'Server Owner',
+          summary: 'Restores server roles, categories, channels, and permissions from a snapshot.',
+          why: 'Recovers your server layout after accidental deletions or an attack, while safely stripping Administrator grants by default.'
+        },
+        {
+          cmd: '/backup resume | delete',
+          category: 'backup',
+          permission: 'Server Owner',
+          summary: 'Resumes an interrupted restoration or permanently deletes an old snapshot.',
+          why: 'Ensures large server restores can finish safely and keeps your backup archive tidy.'
+        }
+      ]
     },
     privacy: {
       eyebrow: 'DATA HANDLING',
@@ -908,7 +1116,215 @@ export const publicPagesCopy = {
         'إذا أظهر الإعداد أخطاء صلاحيات أو ترتيب رتب، أصلحها في Discord ثم أعد تشغيل /argus-setup؛ يستطيع العثور على موارد Argus الموجودة وإصلاحها.'
       ],
       warningTitle: 'امنح البوت الوصول الذي تحتاجه فقط',
-      warning: 'لن تعمل بعض الحمايات دون صلاحيات Discord المناسبة. لا تضع رتبة Argus أسفل الرتب التي يجب أن يديرها. ينشئ الإعداد مساحة عمليات خاصة؛ راجع مستوى ظهورها وصلاحيات قنواتها بعد التجهيز.'
+      warning: 'لن تعمل بعض الحمايات دون صلاحيات Discord المناسبة. لا تضع رتبة Argus أسفل الرتب التي يجب أن يديرها. ينشئ الإعداد مساحة عمليات خاصة؛ راجع مستوى ظهورها وصلاحيات قنواتها بعد التجهيز.',
+      commandsButton: 'استعراض جميع أوامر البوت'
+    },
+    commandsPage: {
+      eyebrow: 'دليل الأوامر الكامل',
+      title: 'كل أوامر Argus، مع شرح وظيفتها ولماذا تُستخدم.',
+      intro: 'مرجع شامل لجميع أوامر Slash وقوائم الفحص في Argus — يبدأ بأهم الأوامر الأساسية، مع زر نسخ فوري وتوضيح الغرض والصلاحية المطلوبة لكل أمر.',
+      backToSetup: 'دليل الإعداد',
+      searchPlaceholder: 'ابحث عن أمر (مثل lockdown، backup، antinuke)…',
+      featuredTitle: 'أهم الأوامر الأساسية',
+      allTitle: 'جميع أوامر البوت',
+      whyLabel: 'لماذا يُستخدم؟',
+      permissionLabel: 'الصلاحية المطلوبة',
+      emptySearch: 'لا توجد أوامر تطابق بحثك.',
+      categories: [
+        { id: 'all', label: 'كل الأوامر' },
+        { id: 'setup', label: 'التجهيز والفحص' },
+        { id: 'protection', label: 'الحماية والطوارئ' },
+        { id: 'moderation', label: 'الإشراف والاستئنافات' },
+        { id: 'backup', label: 'النسخ الاحتياطي v2' }
+      ],
+      items: [
+        {
+          cmd: '/argus-setup',
+          category: 'setup',
+          featured: true,
+          permission: 'Administrator',
+          summary: 'ينشئ قنوات أمان Argus ورتب العزل والإدارة ويربط إعدادات السيرفر تلقائيًا.',
+          why: 'يُشغّل مرة واحدة فور إضافة البوت لتجهيز #argus-logs و#security-alerts و#silent-tracking و#appeals-review و#verify دون إعداد يدوي.'
+        },
+        {
+          cmd: '/argus health',
+          category: 'setup',
+          featured: true,
+          permission: 'Administrator',
+          summary: 'يفحص صلاحيات البوت وترتيب الرتب واتصال قاعدة البيانات وقواعد AutoMod.',
+          why: 'يتأكد أن البوت يملك الصلاحيات والترتيب الفعلي اللازم للتدخل وحماية السيرفر قبل وقوع أي هجوم.'
+        },
+        {
+          cmd: '/lockdown on [level] [reason]',
+          category: 'protection',
+          featured: true,
+          permission: 'Manage Channels / Admin',
+          summary: 'يفعّل الإغلاق الطارئ بمستوى Soft أو Medium أو Hard مع حفظ صلاحيات القنوات.',
+          why: 'يوقف الغارات أو موجات السبام خلال ثوانٍ مع الاحتفاظ بنسخة للصلاحيات حتى يعيد /lockdown off كل قناة كما كانت.'
+        },
+        {
+          cmd: '/backup create',
+          category: 'backup',
+          featured: true,
+          permission: 'Administrator',
+          summary: 'ينشئ لقطة منظمة لهيكل السيرفر (الرتب، الفئات، القنوات، وتجاوزات الصلاحيات).',
+          why: 'يوفر نقطة استعادة فورية قبل أي تعديلات كبيرة أو في حال قام حساب مخترق بحذف القنوات.'
+        },
+        {
+          cmd: '/argus audit',
+          category: 'setup',
+          permission: 'Administrator',
+          summary: 'يفحص صلاحيات السيرفر وترتيب الرتب وقناة السجل والحمايات مع تقييم جاهزية (0–100%).',
+          why: 'يكشف الثغرات الإعدادية بسرعة (مثل غياب قناة السجلات أو انخفاض رتبة البوت) ويعطيك نسبة واضحة.'
+        },
+        {
+          cmd: '/argus inspect <target>',
+          category: 'setup',
+          permission: 'Moderator / Admin',
+          summary: 'يعرض فحصًا تفصيليًا لحالة عضو أو إعدادات أمان السيرفر.',
+          why: 'مفيد عند التحقيق في حساب مشبوه أو مراجعة مؤشرات الخطر قبل اتخاذ إجراء إداري.'
+        },
+        {
+          cmd: '/ping',
+          category: 'setup',
+          permission: 'الجميع',
+          summary: 'يعرض سرعة الاستجابة (WebSocket latency) واستهلاك الذاكرة ومدة التشغيل.',
+          why: 'للتأكد من أن البوت متصل ويعمل بسرعة طبيعية مع خوادم Discord.'
+        },
+        {
+          cmd: '/antinuke status',
+          category: 'protection',
+          permission: 'Administrator',
+          summary: 'يعرض إعدادات مكافحة التخريب الحالية والحدود الزمنية وحالة البوت.',
+          why: 'يتيح للمشرفين التأكد من وضع التنفيذ أو المراقبة ومراجعة الحدود المضبوطة.'
+        },
+        {
+          cmd: '/antinuke set <setting> <value>',
+          category: 'protection',
+          permission: 'مالك السيرفر',
+          summary: 'يضبط نمط Anti-Nuke ورتبة العزل وفحص البوتات وإعدادات التصعيد.',
+          why: 'يمكّن مالك السيرفر من تخصيص شدة استجابة البوت ضد المخربين أو البوتات الجديدة.'
+        },
+        {
+          cmd: '/antinuke threshold <category> <limit> <window_seconds>',
+          category: 'protection',
+          permission: 'مالك السيرفر',
+          summary: 'يحدد الحد الأقصى للإجراءات (حذف/إنشاء قنوات أو رتب، طرد، Webhooks) خلال نافذة زمنية.',
+          why: 'يمنع الإنذارات الكاذبة في السيرفرات النشطة بينما يلتقط أي تخريب سريع فورًا.'
+        },
+        {
+          cmd: '/antinuke whitelist add|remove|list',
+          category: 'protection',
+          permission: 'مالك السيرفر',
+          summary: 'يدير قائمة الأعضاء والبوتات والرتب الموثوقة المستثناة من Anti-Nuke.',
+          why: 'يضمن عدم عزل كبار المشرفين أو البوتات الموثوقة أثناء التنظيم والصيانة.'
+        },
+        {
+          cmd: '/lockdown off',
+          category: 'protection',
+          permission: 'Manage Channels / Admin',
+          summary: 'يرفع الإغلاق الطارئ ويعيد صلاحيات القنوات والدعوات المحفوظة.',
+          why: 'يعيد فتح السيرفر بنظافة بعد انتهاء الغارة دون تعديل عشرات القنوات يدويًا.'
+        },
+        {
+          cmd: '/lockdown status | set | clear-conflicts | resolve-invite',
+          category: 'protection',
+          permission: 'Admin / مالك السيرفر',
+          summary: 'يعرض حالة سجل الإغلاق، أو يضبط حدود الغارات، أو يحل تعارضات الدعوات والقنوات.',
+          why: 'يعطي المالك أدوات دقيقة لمعالجة أي تعديل حدث على قناة أثناء الإغلاق.'
+        },
+        {
+          cmd: '/argus-verification panel',
+          category: 'protection',
+          permission: 'Administrator',
+          summary: 'ينشر أو يحدّث لوحة التحقق التفاعلية بالأزرار في قناة #verify.',
+          why: 'يمنع الحسابات الآلية من دخول القنوات بينما يتحقق العضو الحقيقي بضغطة زر.'
+        },
+        {
+          cmd: '/argus-verification strip-unverified-roles <enabled>',
+          category: 'protection',
+          permission: 'Administrator',
+          summary: 'يحدد ما إذا كان يُسحب من الأعضاء المشبوهين رتبهم القابلة للإدارة حتى إتمام التحقق.',
+          why: 'يضيف عزلًا وقائيًا للانضمامات عالية الخطورة مع الحفاظ على رتب الإدارة المحمية.'
+        },
+        {
+          cmd: '/argus trust | untrust | trusted',
+          category: 'moderation',
+          permission: 'Moderator / Admin',
+          summary: 'يمنح أو يسحب ثقة الإدارة ليتجاوز العضو التتبع الصامت.',
+          why: 'يمنع تكرر التنبيهات على الحسابات البديلة المعروفة أو الأعضاء الموثوقين.'
+        },
+        {
+          cmd: '/argus jail <member> <duration> <reason>',
+          category: 'moderation',
+          permission: 'Moderate Members',
+          summary: 'يعطي العضو تايم أوت (حتى 28 يومًا) مع إرسال السبب بالخاص وإعلان اختياري.',
+          why: 'يوفر إجراء عقوبة منظمًا ومسجلًا مع إبلاغ العضو بالسبب بوضوح.'
+        },
+        {
+          cmd: '/argus unjail <member> [reason]',
+          category: 'moderation',
+          permission: 'Moderate Members',
+          summary: 'يفك التايم أوت عن العضو مبكرًا ويسجل الإجراء.',
+          why: 'يُستخدم عند قبول استئناف العضو أو إنهاء التقييد قبل انتهاء مدته.'
+        },
+        {
+          cmd: '/argus history <member>',
+          category: 'moderation',
+          permission: 'Moderator',
+          summary: 'يعرض سجل الحالات الأمنية والإدارية السابقة للعضو.',
+          why: 'يساعد المشرفين على معرفة سوابق العضو قبل اتخاذ قرار نهائي.'
+        },
+        {
+          cmd: '/argus automod-audit | sync-automod',
+          category: 'moderation',
+          permission: 'Administrator',
+          summary: 'يفحص أو يزامن قواعد Discord AutoMod المُدارة عبر Argus.',
+          why: 'يبقي قواعد الحماية التلقائية في Discord متوافقة مع إعدادات Argus دون عناء يدوي.'
+        },
+        {
+          cmd: '/appeal <reason> و /argus set-review-channel',
+          category: 'moderation',
+          permission: 'الجميع / Admin',
+          summary: 'يتيح للأعضاء المقيّدين إرسال طلب مراجعة إلى قناة #appeals-review.',
+          why: 'يمنح الأعضاء المقيّدين بالخطأ وسيلة منظمة لطلب مراجعة حالتهم من المشرفين.'
+        },
+        {
+          cmd: 'Argus Scan (قائمة النقر بالزر الأيمن)',
+          category: 'moderation',
+          permission: 'Moderator',
+          summary: 'انقر بالزر الأيمن على أي رسالة أو عضو ← Apps ← Argus Scan لفحص فوري.',
+          why: 'يمكّن المشرف من فحص أي رسالة أو حساب مشبوه فورًا دون كتابة أي أمر.'
+        },
+        {
+          cmd: '/backup list',
+          category: 'backup',
+          permission: 'Administrator',
+          summary: 'يعرض قائمة النسخ الاحتياطية المحفوظة للسيرفر مع التواريخ والإحصائيات.',
+          why: 'لتحديد معرّف اللقطة المطلوبة بسهولة قبل المعاينة أو الاستعادة.'
+        },
+        {
+          cmd: '/backup diff <snapshot_id>',
+          category: 'backup',
+          permission: 'مالك السيرفر',
+          summary: 'يقارن السيرفر الحالي مع النسخة المختارة (Dry-Run) قبل تنفيذ أي تغيير.',
+          why: 'يعرض الإضافات والتعديلات بدقة مع رمز تأكيد من 6 أحرف لتفادي أي مفاجآت.'
+        },
+        {
+          cmd: '/backup restore <snapshot_id> <confirm_code> <nonce>',
+          category: 'backup',
+          permission: 'مالك السيرفر',
+          summary: 'يستعيد الرتب والفئات والقنوات والصلاحيات من النسخة المحددة.',
+          why: 'يعيد بناء السيرفر بعد أي حذف أو تخريب مع إزالة صلاحية Administrator افتراضيًا للأمان.'
+        },
+        {
+          cmd: '/backup resume | delete',
+          category: 'backup',
+          permission: 'مالك السيرفر',
+          summary: 'يستكمل عملية استعادة متوقفة أو يحذف نسخة قديمة نهائيًا.',
+          why: 'يضمن إكمال الاستعادة في السيرفرات الكبيرة والحفاظ على نظافة أرشيف النسخ.'
+        }
+      ]
     },
     privacy: {
       eyebrow: 'كيف تُستخدم البيانات',

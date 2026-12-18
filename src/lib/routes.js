@@ -8,6 +8,7 @@ export function resolveRoute(pathname) {
 
   if (path === '/') return { name: 'landing' };
   if (['/features', '/setup'].includes(path)) return { name: 'public-page', page: path.slice(1) };
+  if (path === '/setup/commands' || path === '/commands') return { name: 'public-page', page: 'setup-commands' };
   if (path === '/privacy' || path === '/trust') return { name: 'public-page', page: 'privacy', legalDoc: 'privacy' };
   if (path === '/terms') return { name: 'public-page', page: 'privacy', legalDoc: 'terms' };
   const privacySubMatch = path.match(/^\/privacy\/(privacy|terms|data-retention|security)$/);

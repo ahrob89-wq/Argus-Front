@@ -25,6 +25,57 @@ const floatingSecurityIcons = [
   { Icon: Database, position: 'twelve' }
 ];
 
+function MagneticAuraDivider({ prefersReducedMotion }) {
+  const stripRef = useRef(null);
+  const [pulsing, setPulsing] = useState(false);
+
+  const handlePointerMove = (event) => {
+    if (prefersReducedMotion || !stripRef.current) return;
+    const rect = stripRef.current.getBoundingClientRect();
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+    const pullX = ((x / Math.max(1, rect.width)) - 0.5) * 44;
+    const pullY = ((y / Math.max(1, rect.height)) - 0.5) * 14;
+    stripRef.current.style.setProperty('--aura-x', `${x}px`);
+    stripRef.current.style.setProperty('--aura-y', `${y}px`);
+    stripRef.current.style.setProperty('--aura-pull-x', `${pullX.toFixed(1)}px`);
+    stripRef.current.style.setProperty('--aura-pull-y', `${pullY.toFixed(1)}px`);
+  };
+
+  const handlePointerLeave = () => {
+    if (!stripRef.current) return;
+    stripRef.current.style.setProperty('--aura-pull-x', '0px');
+    stripRef.current.style.setProperty('--aura-pull-y', '0px');
+  };
+
+  const triggerPulse = () => {
+    if (prefersReducedMotion) return;
+    setPulsing(false);
+    window.requestAnimationFrame(() => setPulsing(true));
+  };
+
+  return (
+    <div
+      ref={stripRef}
+      className={`landing-aura-divider${pulsing ? ' is-pulsing' : ''}`}
+      aria-hidden="true"
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
+      onClick={triggerPulse}
+      onAnimationEnd={() => setPulsing(false)}
+    >
+      <span className="landing-aura-dots" />
+      <span className="landing-aura-spotlight" />
+      <span className="landing-aura-line" />
+      <span className="landing-aura-core">
+        <span className="landing-aura-ring is-outer" />
+        <span className="landing-aura-ring is-inner" />
+        <span className="landing-aura-node" />
+      </span>
+    </div>
+  );
+}
+
 export default function LandingPage({ language, authenticated, onLanguageToggle, onLogin }) {
   const copy = landingCopy[language] || landingCopy.en;
   const accountButton = authenticated ? copy.dashboardButton : copy.loginButton;
@@ -177,6 +228,8 @@ export default function LandingPage({ language, authenticated, onLanguageToggle,
           <LandingRaven language={language} prefersReducedMotion={prefersReducedMotion} />
         </section>
 
+        <MagneticAuraDivider prefersReducedMotion={prefersReducedMotion} />
+
         <section className="landing-features" id="features" aria-labelledby="features-title">
           <div className="landing-section-heading">
             <div><p className="landing-eyebrow"><span />{copy.featuresEyebrow}</p><h2 id="features-title">{copy.featuresTitle}</h2></div>
@@ -274,6 +327,8 @@ export default function LandingPage({ language, authenticated, onLanguageToggle,
             </div>
           </div>
         </section>
+
+        <MagneticAuraDivider prefersReducedMotion={prefersReducedMotion} />
 
         <section className="landing-privacy" id="privacy" aria-labelledby="privacy-title">
           <div className="landing-privacy-copy">

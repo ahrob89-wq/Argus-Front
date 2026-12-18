@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Activity, ArrowUpLeft, ArrowUpRight, BellRing, Bird, Database, Eye, Fingerprint, Link2, LockKeyhole, Radio, Shield, ShieldAlert, ShieldCheck, Siren, TriangleAlert, Users } from 'lucide-react';
+import { Activity, Archive, ArrowUpLeft, ArrowUpRight, BarChart3, BellRing, Bird, Bot, ChevronLeft, ChevronRight, Database, Eye, Fingerprint, Link2, LockKeyhole, MessageSquareWarning, Pause, Play, Radio, ShieldAlert, ShieldCheck, Siren, TriangleAlert, Users } from 'lucide-react';
 import { A11y, Autoplay, Keyboard } from 'swiper/modules';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import 'swiper/css';
@@ -9,7 +9,7 @@ import LandingRaven from './LandingRaven.jsx';
 import LanguageToggle from './LanguageToggle.jsx';
 import ThemeToggle from './ThemeToggle.jsx';
 
-const featureIcons = [ShieldAlert, Activity, Users, Link2, Database];
+const featureIcons = [ShieldAlert, Activity, Users, Link2, MessageSquareWarning, Bot, ShieldCheck, Archive, BarChart3, LockKeyhole];
 const floatingSecurityIcons = [
   { Icon: ShieldCheck, position: 'one' },
   { Icon: Eye, position: 'two' },
@@ -33,7 +33,11 @@ export default function LandingPage({ language, authenticated, onLanguageToggle,
     window.matchMedia('(prefers-reduced-motion: reduce)').matches
   );
   const [featureCarousel, setFeatureCarousel] = useState(null);
+  const [activeFeatureIndex, setActiveFeatureIndex] = useState(0);
+  const [carouselPaused, setCarouselPaused] = useState(false);
+  const [edgeScanning, setEdgeScanning] = useState(false);
   const floatingIconRefs = useRef([]);
+  const scanTimerRef = useRef(0);
 
   useEffect(() => {
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -44,13 +48,33 @@ export default function LandingPage({ language, authenticated, onLanguageToggle,
 
   useEffect(() => {
     if (!featureCarousel?.autoplay) return;
-    if (prefersReducedMotion) {
+    if (prefersReducedMotion || carouselPaused) {
       featureCarousel.autoplay.stop?.();
       return;
     }
-    const startTimer = window.setTimeout(() => featureCarousel.autoplay?.start?.(), 700);
+    const startTimer = window.setTimeout(() => featureCarousel.autoplay?.start?.(), 500);
     return () => window.clearTimeout(startTimer);
-  }, [featureCarousel, prefersReducedMotion]);
+  }, [featureCarousel, prefersReducedMotion, carouselPaused]);
+
+  const triggerEdgeScan = () => {
+    setEdgeScanning(true);
+    window.clearTimeout(scanTimerRef.current);
+    scanTimerRef.current = window.setTimeout(() => setEdgeScanning(false), 620);
+  };
+
+  const stepFeatureSlide = (direction) => {
+    if (!featureCarousel) return;
+    triggerEdgeScan();
+    if (direction === 'prev') featureCarousel.slidePrev?.(520);
+    else featureCarousel.slideNext?.(520);
+  };
+
+  const jumpToFeature = (index) => {
+    if (!featureCarousel) return;
+    triggerEdgeScan();
+    const count = copy.features.length;
+    featureCarousel.slideToLoop?.(index + count, 520);
+  };
 
   const repelFloatingIcons = (event) => {
     if (prefersReducedMotion) return;
@@ -159,6 +183,30 @@ export default function LandingPage({ language, authenticated, onLanguageToggle,
             <div className="landing-section-summary"><p>{copy.featuresDescription}</p><a href="/features">{copy.featuresDetails}<DirectionArrow size={14} aria-hidden="true" /></a></div>
           </div>
           <div className="landing-feature-viewport">
+            <button
+              type="button"
+              className={`landing-edge-scanner is-start${edgeScanning ? ' is-scanning' : ''}`}
+              onClick={() => stepFeatureSlide(language === 'ar' ? 'next' : 'prev')}
+              aria-label={language === 'ar' ? copy.nextFeature : copy.previousFeature}
+            >
+              <span className="landing-edge-laser" aria-hidden="true" />
+              <span className="landing-edge-arrow" aria-hidden="true">
+                <ChevronLeft size={16} />
+              </span>
+            </button>
+
+            <button
+              type="button"
+              className={`landing-edge-scanner is-end${edgeScanning ? ' is-scanning' : ''}`}
+              onClick={() => stepFeatureSlide(language === 'ar' ? 'prev' : 'next')}
+              aria-label={language === 'ar' ? copy.previousFeature : copy.nextFeature}
+            >
+              <span className="landing-edge-laser" aria-hidden="true" />
+              <span className="landing-edge-arrow" aria-hidden="true">
+                <ChevronRight size={16} />
+              </span>
+            </button>
+
             <Swiper
               key={language}
               className="landing-feature-swiper"
@@ -174,9 +222,14 @@ export default function LandingPage({ language, authenticated, onLanguageToggle,
               keyboard={{ enabled: true, onlyInViewport: true }}
               a11y={{ prevSlideMessage: copy.previousFeature, nextSlideMessage: copy.nextFeature }}
               onSwiper={setFeatureCarousel}
+              onSlideChange={(swiper) => {
+                const count = copy.features.length || 1;
+                setActiveFeatureIndex(swiper.realIndex % count);
+                triggerEdgeScan();
+              }}
             >
               {[0, 1, 2].flatMap((cycle) => copy.features.map((feature, index) => {
-                const Icon = featureIcons[index];
+                const Icon = featureIcons[index % featureIcons.length];
                 return (
                   <SwiperSlide key={`${cycle}-${feature.title}`} aria-hidden={cycle !== 1}>
                     <article className="landing-feature-card">
@@ -188,6 +241,37 @@ export default function LandingPage({ language, authenticated, onLanguageToggle,
                 );
               }))}
             </Swiper>
+
+            <div className="landing-pulse-rail">
+              <div className="landing-pulse-dots" role="tablist" aria-label={copy.featuresTitle}>
+                {copy.features.map((feature, index) => {
+                  const active = activeFeatureIndex === index;
+                  return (
+                    <button
+                      key={feature.title}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      aria-label={feature.title}
+                      title={feature.title}
+                      className={`landing-pulse-dot${active ? ' is-active' : ''}`}
+                      onClick={() => jumpToFeature(index)}
+                    />
+                  );
+                })}
+              </div>
+              {!prefersReducedMotion && (
+                <button
+                  type="button"
+                  className="landing-pulse-toggle"
+                  onClick={() => setCarouselPaused((prev) => !prev)}
+                  aria-label={carouselPaused ? (language === 'ar' ? 'تشغيل العرض التلقائي' : 'Resume auto-scroll') : (language === 'ar' ? 'إيقاف العرض التلقائي' : 'Pause auto-scroll')}
+                  title={carouselPaused ? (language === 'ar' ? 'تشغيل' : 'Play') : (language === 'ar' ? 'إيقاف مؤقت' : 'Pause')}
+                >
+                  {carouselPaused ? <Play size={13} aria-hidden="true" /> : <Pause size={13} aria-hidden="true" />}
+                </button>
+              )}
+            </div>
           </div>
         </section>
 

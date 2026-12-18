@@ -3262,6 +3262,150 @@ html[dir="rtl"] .pulse-meter-track > b { transform-origin: right center; }
 .landing-feature-card h3 { margin-top: 16px; color: light-dark(#1a1916, #e9e8e5); font-size: 13px; font-weight: 650; }
 .landing-feature-card p { margin-top: 7px; color: light-dark(#4e4e56, #92939c); font-size: 12px; line-height: 1.75; }
 .landing-feature-icon { width: 33px; height: 33px; display: grid; place-items: center; color: var(--gold); background: var(--gold-soft); border-radius: 8px; }
+
+/* Laser Edge Scanners */
+.landing-edge-scanner {
+  position: absolute;
+  top: 22px;
+  bottom: 58px;
+  width: 54px;
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.landing-edge-scanner.is-start { left: 6px; }
+.landing-edge-scanner.is-end { right: 6px; }
+.landing-edge-laser {
+  position: relative;
+  width: 2px;
+  height: 76%;
+  border-radius: 999px;
+  background: linear-gradient(180deg, transparent 0%, var(--gold) 25%, var(--gold) 75%, transparent 100%);
+  box-shadow: 0 0 12px var(--gold), 0 0 24px var(--gold-soft);
+  opacity: 0.45;
+  overflow: hidden;
+  transition: opacity .25s ease, transform .25s ease, box-shadow .25s ease;
+}
+.landing-edge-laser::after {
+  content: "";
+  position: absolute;
+  left: -2px;
+  right: -2px;
+  height: 36%;
+  top: -36%;
+  background: linear-gradient(180deg, transparent, #fff, transparent);
+  opacity: 0.7;
+  animation: landingLaserSweep 3.4s ease-in-out infinite;
+}
+.landing-edge-scanner.is-end .landing-edge-laser::after {
+  animation-delay: 1.7s;
+}
+@keyframes landingLaserSweep {
+  0% { top: -36%; opacity: 0; }
+  20% { opacity: 0.85; }
+  80% { opacity: 0.85; }
+  100% { top: 100%; opacity: 0; }
+}
+.landing-edge-scanner.is-scanning .landing-edge-laser {
+  opacity: 0.96;
+  box-shadow: 0 0 18px var(--gold), 0 0 36px var(--gold);
+  transform: scaleY(1.06);
+}
+.landing-edge-arrow {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--on-accent);
+  background: var(--gold);
+  box-shadow: 0 0 22px var(--gold), 0 6px 18px rgba(0, 0, 0, 0.35);
+  opacity: 0;
+  transform: scale(0.7);
+  transition: opacity .22s ease, transform .25s cubic-bezier(.34, 1.56, .64, 1);
+}
+.landing-edge-scanner:hover .landing-edge-laser,
+.landing-edge-scanner:focus-visible .landing-edge-laser {
+  opacity: 0.25;
+}
+.landing-edge-scanner:hover .landing-edge-arrow,
+.landing-edge-scanner:focus-visible .landing-edge-arrow {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Pulse Rail + Speed / Pause Control */
+.landing-pulse-rail {
+  position: relative;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 24px;
+}
+.landing-pulse-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.landing-pulse-dot {
+  width: 8px;
+  min-width: 8px;
+  height: 8px;
+  min-height: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--muted);
+  opacity: 0.35;
+  cursor: pointer;
+  transition: width .28s cubic-bezier(.34, 1.56, .64, 1), opacity .2s ease, background .2s ease, box-shadow .2s ease;
+}
+.landing-pulse-dot:hover {
+  opacity: 0.78;
+  background: var(--gold);
+}
+.landing-pulse-dot.is-active {
+  width: 24px;
+  opacity: 1;
+  background: var(--gold);
+  box-shadow: 0 0 12px var(--gold);
+}
+.landing-pulse-toggle {
+  width: 28px;
+  min-width: 28px;
+  height: 28px;
+  min-height: 28px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  cursor: pointer;
+  transition: color .16s ease, border-color .16s ease, background .16s ease, transform .15s ease;
+}
+.landing-pulse-toggle:hover {
+  color: var(--gold);
+  border-color: var(--gold);
+  transform: scale(1.06);
+}
+@media (max-width: 700px) {
+  .landing-edge-scanner { width: 34px; }
+}
 .landing-privacy { position: relative; isolation: isolate; overflow: hidden; width: min(1140px, calc(100% - 64px)); min-height: 310px; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(260px, .9fr); align-items: center; gap: 36px; margin: 72px auto 78px; padding: clamp(30px, 5vw, 58px); background: radial-gradient(ellipse at 82% 48%, light-dark(rgba(61, 122, 90, .08), rgba(91, 154, 120, .09)), transparent 38%), linear-gradient(125deg, light-dark(#f1f0ed, #1a1b22), light-dark(#e1e2e7, #12131a) 72%); border: 1px solid light-dark(#d6d3cc, #2a2c38); border-radius: 22px; box-shadow: 0 24px 70px rgba(0, 0, 0, .17), inset 0 1px 0 light-dark(rgba(255, 255, 255, .8), rgba(255, 255, 255, .035)); }
 .landing-privacy::before, .landing-privacy::after { position: absolute; z-index: -1; width: 330px; height: 330px; border: 1px solid light-dark(rgba(120, 113, 108, .12), rgba(168, 162, 152, .1)); border-radius: 50%; content: ""; pointer-events: none; }
 .landing-privacy::before { top: -225px; inset-inline-start: -115px; }

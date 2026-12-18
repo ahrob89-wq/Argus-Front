@@ -18,10 +18,15 @@ export const landingCopy = {
     featuresDescription: 'A focused set of protections built around prevention, measured response, and privacy.',
     features: [
       { title: 'Anti-Nuke protection', description: 'Detect bursts of destructive server changes and contain compromised accounts or unauthorized bots.' },
-      { title: 'Raid defense', description: 'Watch for unusual join waves and alert staff. Lockdown remains a deliberate, reversible staff action.' },
-      { title: 'Risk-aware member safety', description: 'Use account signals, quiet tracking, and button verification to review suspicious joins.' },
-      { title: 'Malicious link checks', description: 'Inspect links as they arrive and identify known phishing or harmful destinations.' },
-      { title: 'Server backups', description: 'Keep structural snapshots of channels, roles, and permissions for review and recovery.' }
+      { title: 'Raid defense & Lockdown', description: 'Watch for unusual join waves and trigger Soft, Medium, or Hard emergency lockdown.' },
+      { title: 'Risk-aware member safety', description: 'Use account signals and silent tracking to review suspicious joins without disturbing members.' },
+      { title: 'Malicious link guard', description: 'Unshorten masked URLs, catch typosquatting domains, and enforce per-channel link policies.' },
+      { title: 'Smart AI word guard', description: 'Detect slurs and banned words across languages with AI context checks and instant timeout alerts.' },
+      { title: 'Bot quarantine & review', description: 'Automatically isolate newly added bots and let staff Trust or Kick them from an alert card.' },
+      { title: 'Verification & appeals', description: 'Verify newcomers with a Discord button panel and manage member appeals cleanly.' },
+      { title: 'Server backups v2', description: 'Keep structural snapshots with live Diff previews and partial restore for roles or channels.' },
+      { title: '7-day security analytics', description: 'Track event trends, severity breakdowns, and interactive #argus-logs summary cards.' },
+      { title: 'Access control & auto-setup', description: 'Delegate dashboard pages per role or member and run full /setup from the browser.' }
     ],
     privacyEyebrow: 'PRIVACY BY DESIGN',
     privacyTitle: 'Security without archiving conversations.',
@@ -51,11 +56,16 @@ export const landingCopy = {
     featuresEyebrow: 'ماذا يقدم Argus', featuresTitle: 'أدوات أمان لسيرفرك',
     featuresDescription: 'ميزات تركز على الوقاية والاستجابة المتدرجة واحترام خصوصية الأعضاء.',
     features: [
-      { title: 'مكافحة التخريب', description: 'يرصد الارتفاع المفاجئ في تغييرات السيرفر التخريبية ويحتوي الحسابات المخترقة أو البوتات غير المصرح بها.' },
-      { title: 'الدفاع ضد الغارات', description: 'يراقب موجات الانضمام غير المعتادة وينبه المشرفين؛ يبقى الإغلاق الطارئ قرارًا يدويًا قابلًا للاستعادة.' },
-      { title: 'حماية الأعضاء حسب مستوى الخطر', description: 'يستخدم مؤشرات الحساب والتتبع الصامت والتحقق بالأزرار لمراجعة الانضمامات المشبوهة.' },
-      { title: 'فحص الروابط الضارة', description: 'يفحص الروابط عند وصولها ويساعد على اكتشاف وجهات التصيد والروابط المعروفة بالضرر.' },
-      { title: 'نسخ هيكل السيرفر', description: 'يحفظ لقطات لبنية القنوات والرتب والصلاحيات للمراجعة والاستعادة.' }
+      { title: 'مكافحة التخريب والعزل', description: 'يرصد التغييرات التخريبية السريعة ويعزل الحسابات المخترقة أو البوتات غير المصرح بها.' },
+      { title: 'الدفاع ضد الغارات والإغلاق', description: 'يراقب موجات الانضمام المفاجئة ويوفر إغلاقًا طارئًا بثلاث مستويات (Soft / Medium / Hard).' },
+      { title: 'التتبع الصامت للأعضاء', description: 'يقيّم الحسابات الجديدة بمؤشرات ذكية ويضع المشبوهة تحت المراقبة دون إزعاج الأعضاء.' },
+      { title: 'حماية الروابط والمختصرات', description: 'يفك الروابط المختصرة ويكشف النطاقات المنتحلة مع قوائم بيضاء وسوداء وقواعد لكل قناة.' },
+      { title: 'فلتر الكلمات بالذكاء الاصطناعي', description: 'يرصد الكلمات المسيئة بأي لغة بدقة عالية مع تايم أوت فوري وأزرار تحكم للمشرفين.' },
+      { title: 'عزل البوتات الجديدة', description: 'يعزل أي بوت يُضاف للسيرفر تلقائيًا ويرسل بطاقة مراجعة للمالك للوثوق أو الطرد.' },
+      { title: 'التحقق بالأزرار والاستئنافات', description: 'لوحة تحقق سريعة للأعضاء الجدد مع قناة مخصصة لمراجعة استئنافات الأعضاء.' },
+      { title: 'النسخ الاحتياطي v2', description: 'يحفظ بنية السيرفر مع مقارنة الفروقات (Diff) واستعادة جزئية للرتب أو القنوات.' },
+      { title: 'تحليلات وسجلات 7 أيام', description: 'رسوم بيانية لاتجاهات الأمان وبطاقة إحصائيات تفاعلية داخل #argus-logs.' },
+      { title: 'الصلاحيات والتجهيز التلقائي', description: 'توزيع صلاحيات اللوحة على المشرفين وتشغيل أمر /setup من الموقع بضغطة زر.' }
     ],
     privacyEyebrow: 'الخصوصية من البداية',
     privacyTitle: 'حماية دون أرشفة المحادثات.',

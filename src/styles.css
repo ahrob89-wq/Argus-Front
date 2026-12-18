@@ -65,15 +65,15 @@
   --chart-text: #c8b4bc;
   --chart-muted: #8a7380;
   --chart-primary: #d98a52;
-  --hex-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='98' viewBox='0 0 56 98'%3E%3Cpath d='M28 66L0 50L0 16L28 0L56 16L56 50L28 66L28 100' fill='none' stroke='%23d98a52' stroke-opacity='0.075' stroke-width='1'/%3E%3Cpath d='M28 0L28 34L0 50L0 84L28 100L56 84L56 50L28 34' fill='none' stroke='%23d98a52' stroke-opacity='0.075' stroke-width='1'/%3E%3C/svg%3E");
+  --hex-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='98' viewBox='0 0 56 98'%3E%3Cpath d='M28 66L0 50L0 16L28 0L56 16L56 50L28 66L28 100' fill='none' stroke='%23d98a52' stroke-opacity='0.085' stroke-width='1'/%3E%3Cpath d='M28 0L28 34L0 50L0 84L28 100L56 84L56 50L28 34' fill='none' stroke='%23d98a52' stroke-opacity='0.085' stroke-width='1'/%3E%3C/svg%3E");
 }
 :root[data-theme="sunset"] body {
   background-color: #16111c;
   background-image:
     radial-gradient(ellipse at 85% 8%, rgba(217, 138, 82, 0.22), transparent 46%),
     radial-gradient(ellipse at 18% 85%, rgba(140, 74, 71, 0.24), transparent 52%),
-    linear-gradient(155deg, #16111c 0%, #241626 52%, #19131e 100%),
-    var(--hex-pattern);
+    var(--hex-pattern),
+    linear-gradient(155deg, #16111c 0%, #241626 52%, #19131e 100%);
 }
 @media (prefers-color-scheme: light) {
   :root:not([data-theme]) { --hex-pattern: var(--hex-pattern-light); }

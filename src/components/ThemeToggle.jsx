@@ -50,7 +50,7 @@ function playThemeChime(theme) {
 }
 
 function updateThemeColor(theme) {
-  const color = theme === 'dark' ? '#101115' : theme === 'sunset' ? '#16111c' : '#f4f5f7';
+  const color = theme === 'dark' ? '#101115' : theme === 'sunset' ? '#0f141d' : '#f4f5f7';
   document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
     meta.content = color;
   });

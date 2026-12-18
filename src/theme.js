@@ -8,7 +8,7 @@ const savedTheme = (() => {
 })();
 
 const initialTheme = savedTheme || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-const themeColor = initialTheme === 'dark' ? '#08090d' : initialTheme === 'sunset' ? '#16111c' : '#f4f5f7';
+const themeColor = initialTheme === 'dark' ? '#08090d' : initialTheme === 'sunset' ? '#0f141d' : '#f4f5f7';
 document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
   meta.content = themeColor;
 });

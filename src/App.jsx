@@ -4,6 +4,7 @@ import { checkGuildAccess, getAuthSession, getGuilds, logoutFromDashboard } from
 import { resolveRoute } from './lib/routes.js';
 import { warmDashboardChunks } from './lib/preload.js';
 import { translations } from './i18n.js';
+import { getLanguageDir, getLanguageMeta, normalizeLanguage } from './lib/languages.js';
 import { ContentSkeleton, FullPageSkeleton } from './components/LoadingSkeleton.jsx';
 import RavenToast, { showRavenToast } from './components/RavenToast.jsx';
 import ConfirmDialog from './components/ConfirmDialog.jsx';
@@ -44,7 +45,7 @@ function firstGuildPage(guild) {
 function DashboardApp() {
   const [language, setLanguage] = useState(() => {
     try {
-      return localStorage.getItem('argus-dashboard-language') === 'ar' ? 'ar' : 'en';
+      return normalizeLanguage(localStorage.getItem('argus-dashboard-language'));
     } catch {
       return 'en';
     }
@@ -64,7 +65,7 @@ function DashboardApp() {
   const currentUserId = auth.user?.id || null;
 
   const changeLanguage = useCallback((nextLanguage) => {
-    const safeLanguage = nextLanguage === 'ar' ? 'ar' : 'en';
+    const safeLanguage = normalizeLanguage(nextLanguage);
     if (safeLanguage === language) return;
     try {
       localStorage.setItem('argus-dashboard-language', safeLanguage);
@@ -74,7 +75,7 @@ function DashboardApp() {
 
     const applySwitch = () => {
       document.documentElement.lang = safeLanguage;
-      document.documentElement.dir = safeLanguage === 'ar' ? 'rtl' : 'ltr';
+      document.documentElement.dir = getLanguageDir(safeLanguage);
       setLanguage(safeLanguage);
     };
 
@@ -99,8 +100,16 @@ function DashboardApp() {
       }, 130);
     }
 
+    const toastByLang = {
+      ar: 'تم التبديل إلى اللغة العربية.',
+      en: 'Switched to English.',
+      fr: 'Langue changée en français.',
+      es: 'Idioma cambiado a español.',
+      de: 'Sprache auf Deutsch geändert.',
+      tr: 'Dil Türkçe olarak değiştirildi.'
+    };
     showRavenToast(
-      safeLanguage === 'ar' ? 'تم التبديل إلى اللغة العربية.' : 'Switched to English.',
+      toastByLang[safeLanguage] || `Switched to ${getLanguageMeta(safeLanguage).label}.`,
       'info',
       2500
     );
@@ -130,7 +139,7 @@ function DashboardApp() {
 
   useEffect(() => {
     document.documentElement.lang = language;
-    document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr';
+    document.documentElement.dir = getLanguageDir(language);
   }, [language]);
 
   useEffect(() => {

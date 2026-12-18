@@ -6,6 +6,7 @@ import 'swiper/css';
 import { landingCopy } from '../landingCopy.js';
 import ArgusMark from './ArgusMark.jsx';
 import LandingRaven from './LandingRaven.jsx';
+import LanguageToggle from './LanguageToggle.jsx';
 import ThemeToggle from './ThemeToggle.jsx';
 
 const featureIcons = [ShieldAlert, Activity, Users, Link2, Database];
@@ -25,7 +26,7 @@ const floatingSecurityIcons = [
 ];
 
 export default function LandingPage({ language, authenticated, onLanguageToggle, onLogin }) {
-  const copy = landingCopy[language];
+  const copy = landingCopy[language] || landingCopy.en;
   const accountButton = authenticated ? copy.dashboardButton : copy.loginButton;
   const DirectionArrow = language === 'ar' ? ArrowUpLeft : ArrowUpRight;
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(() =>
@@ -119,10 +120,7 @@ export default function LandingPage({ language, authenticated, onLanguageToggle,
         </nav>
 
         <div className="landing-header-actions">
-          <div className="landing-language" role="group" aria-label={copy.language}>
-            <button type="button" aria-pressed={language === 'en'} onClick={() => onLanguageToggle('en')}>EN</button>
-            <button type="button" aria-pressed={language === 'ar'} onClick={() => onLanguageToggle('ar')}>عربي</button>
-          </div>
+          <LanguageToggle language={language} onChange={onLanguageToggle} ariaLabel={copy.language} variant="landing" />
           <ThemeToggle language={language} />
           <button className="landing-login-link" type="button" onClick={onLogin}>{accountButton}</button>
         </div>

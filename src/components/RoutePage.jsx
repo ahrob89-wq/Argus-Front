@@ -1,5 +1,6 @@
 import { ArrowUpRight, Building2, Home, LogOut, Shield } from 'lucide-react';
 import ArgusMark from './ArgusMark.jsx';
+import LanguageToggle from './LanguageToggle.jsx';
 import ThemeToggle from './ThemeToggle.jsx';
 
 const messages = {
@@ -44,7 +45,7 @@ const messages = {
 };
 
 export default function RoutePage({ route, language, auth, authNotice, authBusy, guildAccess, onAccessRetry, onSignIn, onSignOut, onGuilds, onLoginPage, onHome, onLanguageToggle }) {
-  const copy = messages[language];
+  const copy = messages[language] || messages.en;
   let content = route.name === 'login' ? copy.login
     : route.name === 'guilds' ? copy.guilds
       : route.name === 'guild' ? copy.guild
@@ -79,9 +80,7 @@ export default function RoutePage({ route, language, auth, authNotice, authBusy,
         </a>
         <nav aria-label={copy.navigation}>
           <ThemeToggle language={language} />
-          <button type="button" className="route-language-button" onClick={() => onLanguageToggle(language === 'en' ? 'ar' : 'en')}>
-            {copy.language}
-          </button>
+          <LanguageToggle language={language} onChange={onLanguageToggle} ariaLabel={copy.language} />
           {auth.status === 'authenticated' && (
             <button type="button" className="route-home-link" onClick={onSignOut} disabled={authBusy}>
               <LogOut size={14} aria-hidden="true" />{authBusy ? copy.signingOut : copy.signOut}

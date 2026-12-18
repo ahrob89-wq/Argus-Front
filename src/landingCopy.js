@@ -66,5 +66,141 @@ export const landingCopy = {
     footer: 'أمان مدروس لمجتمعات Discord.',
     footerNote: 'حماية للمجتمعات، لا لجمع المحادثات.',
     footerStatus: 'الخصوصية أولًا'
+  },
+  fr: {
+    navigation: 'Navigation principale', language: 'Langue', featuresLink: 'Fonctionnalités', privacyLink: 'Confidentialité', setupLink: 'Guide d’installation',
+    loginButton: 'Connexion', dashboardButton: 'Ouvrir le tableau de bord', addBot: 'Ajouter le bot', learnMore: 'Découvrir', featuresDetails: 'Voir toutes les fonctions', privacyDetails: 'Détails de confidentialité',
+    previousFeature: 'Fonction précédente', nextFeature: 'Fonction suivante',
+    eyebrow: 'PROTECTION DISCRÈTE POUR DISCORD',
+    title: 'Protégez votre communauté, sans le bruit.',
+    description: 'Argus est un bot de sécurité pour Discord. Il détecte les activités destructrices, les raids, les comptes à risque et les liens malveillants avec une réponse mesurée.',
+    promise: 'Conçu pour protéger votre serveur tout en laissant les discussions quotidiennes fluides.',
+    modelLabel: 'L’APPROCHE ARGUS', modelTitle: 'Une protection réfléchie',
+    modelSteps: [
+      { title: 'Surveiller les risques', description: 'Analyser les événements de sécurité et signaux importants.' },
+      { title: 'Répondre avec mesure', description: 'Contenir les activités suspectes sans bannir à la hâte.' },
+      { title: 'Garder une trace claire', description: 'Fournir aux modérateurs des alertes et un historique d’audit.' }
+    ],
+    modelFootnote: 'L’état de la protection dépend de la configuration du bot et des permissions Discord.',
+    featuresEyebrow: 'CE QUE FAIT ARGUS', featuresTitle: 'Outils de sécurité pour votre serveur',
+    featuresDescription: 'Un ensemble ciblé de protections axées sur la prévention, la réponse graduée et la confidentialité.',
+    features: [
+      { title: 'Protection Anti-Nuke', description: 'Détecte les vagues de modifications destructrices et isole les comptes compromis ou bots non autorisés.' },
+      { title: 'Défense anti-raid', description: 'Surveille les pics d’arrivées inhabituels et alerte le staff. Le verrouillage reste réversible.' },
+      { title: 'Sécurité des membres', description: 'Utilise les signaux du compte, le suivi discret et la vérification par bouton.' },
+      { title: 'Contrôle des liens malveillants', description: 'Analyse les liens entrants pour bloquer le phishing et les destinations dangereuses.' },
+      { title: 'Sauvegardes de structure', description: 'Conserve des instantanés des salons, rôles et permissions pour la restauration.' }
+    ],
+    privacyEyebrow: 'CONFIDENTIALITÉ PAR CONCEPTION',
+    privacyTitle: 'La sécurité sans archiver vos conversations.',
+    privacyDescription: 'Argus analyse les messages en mémoire pour détecter les menaces et ne stocke jamais le contenu des messages.',
+    privacyPointOne: 'Analysé en mémoire',
+    privacyPointTwo: 'Aucun message stocké',
+    privacyNote: 'Aucune archive de messages',
+    footer: 'Une sécurité maîtrisée pour les communautés Discord.',
+    footerNote: 'Conçu pour protéger les communautés, pas pour collecter les messages.',
+    footerStatus: 'Priorité à la confidentialité'
+  },
+  es: {
+    navigation: 'Navegación principal', language: 'Idioma', featuresLink: 'Funciones', privacyLink: 'Privacidad', setupLink: 'Guía de inicio',
+    loginButton: 'Iniciar sesión', dashboardButton: 'Abrir panel', addBot: 'Añadir el bot', learnMore: 'Explorar funciones', featuresDetails: 'Ver todas las funciones', privacyDetails: 'Detalles de privacidad',
+    previousFeature: 'Función anterior', nextFeature: 'Siguiente función',
+    eyebrow: 'PROTECCIÓN SILENCIOSA PARA DISCORD',
+    title: 'Mantén segura tu comunidad, sin ruido.',
+    description: 'Argus es un bot de seguridad para servidores de Discord. Vigila actividad destructiva, raids, cuentas sospechosas y enlaces maliciosos con respuesta proporcional.',
+    promise: 'Diseñado para proteger el servidor sin interrumpir las conversaciones diarias.',
+    modelLabel: 'EL ENFOQUE ARGUS', modelTitle: 'Protección con criterio',
+    modelSteps: [
+      { title: 'Detectar riesgos', description: 'Supervisa eventos de seguridad y señales relevantes.' },
+      { title: 'Responder con medida', description: 'Contiene la actividad sospechosa sin expulsiones precipitadas.' },
+      { title: 'Registro transparente', description: 'Ofrece alertas claras e historial de auditoría al equipo.' }
+    ],
+    modelFootnote: 'El estado de protección depende de la configuración del bot y los permisos en Discord.',
+    featuresEyebrow: 'QUÉ HACE ARGUS', featuresTitle: 'Herramientas de seguridad para tu servidor',
+    featuresDescription: 'Protecciones enfocadas en la prevención, respuesta graduada y privacidad.',
+    features: [
+      { title: 'Protección Anti-Nuke', description: 'Detecta cambios destructivos masivos y contiene cuentas comprometidas o bots no autorizados.' },
+      { title: 'Defensa contra raids', description: 'Vigila oleadas inusuales de ingresos y alerta al equipo. El bloqueo es reversible.' },
+      { title: 'Seguridad según riesgo', description: 'Usa señales de cuenta, seguimiento silencioso y verificación por botones.' },
+      { title: 'Análisis de enlaces', description: 'Revisa enlaces al instante para detectar phishing y sitios maliciosos.' },
+      { title: 'Copias de seguridad', description: 'Guarda instantáneas de canales, roles y permisos para restaurar el servidor.' }
+    ],
+    privacyEyebrow: 'PRIVACIDAD DESDE EL DISEÑO',
+    privacyTitle: 'Seguridad sin archivar conversaciones.',
+    privacyDescription: 'Argus evalúa los mensajes en memoria y no guarda el contenido de los mensajes en la base de datos.',
+    privacyPointOne: 'Análisis en memoria',
+    privacyPointTwo: 'Sin guardar mensajes',
+    privacyNote: 'Sin archivo de mensajes',
+    footer: 'Seguridad inteligente para comunidades de Discord.',
+    footerNote: 'Creado para proteger comunidades, no para recopilar chats.',
+    footerStatus: 'Privacidad primero'
+  },
+  de: {
+    navigation: 'Hauptnavigation', language: 'Sprache', featuresLink: 'Funktionen', privacyLink: 'Datenschutz', setupLink: 'Einrichtung',
+    loginButton: 'Anmelden', dashboardButton: 'Dashboard öffnen', addBot: 'Bot hinzufügen', learnMore: 'Funktionen ansehen', featuresDetails: 'Alle Funktionen', privacyDetails: 'Datenschutzdetails',
+    previousFeature: 'Vorherige Funktion', nextFeature: 'Nächste Funktion',
+    eyebrow: 'RUHIGER SCHUTZ FÜR DISCORD',
+    title: 'Schütze deine Community, ganz ohne Lärm.',
+    description: 'Argus ist ein Sicherheits-Bot für Discord-Server. Er erkennt destruktive Aktionen, Raids, riskante Konten und schädliche Links und reagiert angemessen.',
+    promise: 'Entwickelt für starken Schutz, ohne den Alltag auf dem Server zu stören.',
+    modelLabel: 'DER ARGUS-ANSATZ', modelTitle: 'Schutz mit System',
+    modelSteps: [
+      { title: 'Risiken erkennen', description: 'Wichtige Sicherheitsereignisse und Signale im Blick behalten.' },
+      { title: 'Angemessen reagieren', description: 'Verdächtige Aktivitäten eindämmen statt voreilig zu bannen.' },
+      { title: 'Klar protokollieren', description: 'Dem Team präzise Warnungen und Audit-Logs bereitstellen.' }
+    ],
+    modelFootnote: 'Der Schutzstatus hängt von der Bot-Konfiguration und den Discord-Berechtigungen ab.',
+    featuresEyebrow: 'WAS ARGUS LEISTET', featuresTitle: 'Sicherheitstools für deinen Server',
+    featuresDescription: 'Fokussierte Schutzmechanismen für Prävention, abgestufte Reaktion und Datenschutz.',
+    features: [
+      { title: 'Anti-Nuke-Schutz', description: 'Erkennt plötzliche Massenänderungen und isoliert kompromittierte Konten oder fremde Bots.' },
+      { title: 'Raid-Abwehr', description: 'Überwacht ungewöhnliche Beitrittswellen und warnt Moderatoren.' },
+      { title: 'Mitgliederschutz', description: 'Nutzt Kontosignale, stilles Tracking und Button-Verifizierung.' },
+      { title: 'Link-Prüfung', description: 'Prüft Links in Echtzeit auf Phishing und schädliche Ziele.' },
+      { title: 'Server-Backups', description: 'Sichert Struktur-Snapshots von Kanälen, Rollen und Rechten.' }
+    ],
+    privacyEyebrow: 'DATENSCHUTZ AB WERK',
+    privacyTitle: 'Sicherheit ohne Chat-Archivierung.',
+    privacyDescription: 'Argus prüft Nachrichten im Arbeitsspeicher und speichert keine Nachrichteninhalte in der Datenbank.',
+    privacyPointOne: 'Prüfung im Speicher',
+    privacyPointTwo: 'Keine Nachrichten gespeichert',
+    privacyNote: 'Kein Nachrichtenarchiv',
+    footer: 'Durchdachte Sicherheit für Discord-Communities.',
+    footerNote: 'Gebaut zum Schutz von Communities, nicht zum Sammeln von Chats.',
+    footerStatus: 'Datenschutz zuerst'
+  },
+  tr: {
+    navigation: 'Ana menü', language: 'Dil', featuresLink: 'Özellikler', privacyLink: 'Gizlilik', setupLink: 'Kurulum rehberi',
+    loginButton: 'Giriş yap', dashboardButton: 'Paneli aç', addBot: 'Botu ekle', learnMore: 'Özellikleri keşfet', featuresDetails: 'Tüm özellikler', privacyDetails: 'Gizlilik detayları',
+    previousFeature: 'Önceki özellik', nextFeature: 'Sonraki özellik',
+    eyebrow: 'DISCORD İÇİN SESSİZ KORUMA',
+    title: 'Topluluğunu gürültüsüz koru.',
+    description: 'Argus, Discord sunucuları için geliştirilmiş bir güvenlik botudur. Yıkıcı işlemleri, baskınları, riskli hesapları ve zararlı bağlantıları ölçülü biçimde engeller.',
+    promise: 'Günlük sohbetleri bölmeden sunucuyu korumak için tasarlandı.',
+    modelLabel: 'ARGUS YAKLAŞIMI', modelTitle: 'Bilinçli koruma',
+    modelSteps: [
+      { title: 'Riskleri izle', description: 'Önemli güvenlik olaylarını ve sinyalleri takip et.' },
+      { title: 'Ölçülü yanıt ver', description: 'Aceleyle yasaklamak yerine şüpheli etkinliği sınırla.' },
+      { title: 'Net kayıt tut', description: 'Yetkililere anlaşılır uyarılar ve denetim geçmişi sun.' }
+    ],
+    modelFootnote: 'Koruma durumu bot ayarlarına ve Discord izinlerine bağlıdır.',
+    featuresEyebrow: 'ARGUS NELER YAPAR', featuresTitle: 'Sunucun için güvenlik araçları',
+    featuresDescription: 'Önleme, dengeli müdahale ve gizlilik odaklı koruma katmanları.',
+    features: [
+      { title: 'Anti-Nuke koruması', description: 'Ani yıkıcı değişiklikleri algılar ve yetkisiz botları veya ele geçirilen hesapları izole eder.' },
+      { title: 'Baskın (Raid) savunması', description: 'Olağandışı katılım dalgalarını izler ve yetkilileri uyarır.' },
+      { title: 'Risk odaklı üye güvenliği', description: 'Hesap sinyalleri, sessiz takip ve buton doğrulaması kullanır.' },
+      { title: 'Zararlı bağlantı kontrolü', description: 'Bağlantıları anlık tarayarak oltalama ve zararlı adresleri engeller.' },
+      { title: 'Sunucu yedekleri', description: 'Kanalların, rollerin ve izinlerin yapısal anlık görüntülerini saklar.' }
+    ],
+    privacyEyebrow: 'TASARIMDAN GİZLİLİK',
+    privacyTitle: 'Sohbetleri arşivlemeden güvenlik.',
+    privacyDescription: 'Argus mesajları bellekte değerlendirir ve mesaj içeriklerini veritabanına kaydetmez.',
+    privacyPointOne: 'Bellekte tarama',
+    privacyPointTwo: 'Mesaj içeriği saklanmaz',
+    privacyNote: 'Mesaj arşivi yok',
+    footer: 'Discord toplulukları için akıllı güvenlik.',
+    footerNote: 'Sohbet toplamak için değil, toplulukları korumak için üretildi.',
+    footerStatus: 'Önce gizlilik'
   }
 };

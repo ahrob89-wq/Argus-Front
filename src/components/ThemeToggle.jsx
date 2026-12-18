@@ -83,10 +83,19 @@ export default function ThemeToggle({ language }) {
   const buttonRefs = useRef([]);
   const isArabic = language === 'ar';
 
+  const themeLabels = {
+    ar: { group: 'مظهر الموقع', light: 'الوضع النهاري', sunset: 'وضع الغروب', dark: 'الوضع الليلي' },
+    en: { group: 'Site theme', light: 'Light mode', sunset: 'Sunset mode', dark: 'Dark mode' },
+    fr: { group: 'Thème du site', light: 'Mode clair', sunset: 'Mode crépuscule', dark: 'Mode sombre' },
+    es: { group: 'Tema del sitio', light: 'Modo claro', sunset: 'Modo atardecer', dark: 'Modo oscuro' },
+    de: { group: 'Seitenthema', light: 'Heller Modus', sunset: 'Sonnenuntergang', dark: 'Dunkler Modus' },
+    tr: { group: 'Site teması', light: 'Açık mod', sunset: 'Gün batımı', dark: 'Koyu mod' }
+  }[language] || { group: 'Site theme', light: 'Light mode', sunset: 'Sunset mode', dark: 'Dark mode' };
+
   const options = [
-    { id: 'light', Icon: Sun, label: isArabic ? 'الوضع النهاري' : 'Light mode' },
-    { id: 'sunset', Icon: Sunset, label: isArabic ? 'وضع الغروب' : 'Sunset mode' },
-    { id: 'dark', Icon: Moon, label: isArabic ? 'الوضع الليلي' : 'Dark mode' }
+    { id: 'light', Icon: Sun, label: themeLabels.light },
+    { id: 'sunset', Icon: Sunset, label: themeLabels.sunset },
+    { id: 'dark', Icon: Moon, label: themeLabels.dark }
   ];
 
   useEffect(() => {
@@ -163,7 +172,7 @@ export default function ThemeToggle({ language }) {
     <div
       className={`theme-toggle-pill is-${theme}`}
       role="radiogroup"
-      aria-label={isArabic ? 'مظهر الموقع' : 'Site theme'}
+      aria-label={themeLabels.group}
       data-active-index={activeIndex}
     >
       <span className="theme-toggle-thumb" aria-hidden="true" />

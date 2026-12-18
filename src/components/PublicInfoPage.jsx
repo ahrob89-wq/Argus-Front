@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, ArrowUpLeft, ArrowUpRight, Activity, AlertTriangle, Archive, BadgeCheck, Check, Clipboard, ClipboardCheck, Database, Eye, ExternalLink, Fingerprint, KeyRound, Link2, LockKeyhole, Radio, Settings2, Shield, ShieldAlert, ShieldCheck, Siren, UserPlus, UserRound } from 'lucide-react';
 import { publicPagesCopy } from '../publicPagesCopy.js';
 import ArgusMark from './ArgusMark.jsx';
+import LanguageToggle from './LanguageToggle.jsx';
 import ThemeToggle from './ThemeToggle.jsx';
 
 const featureIcons = {
@@ -56,10 +57,7 @@ function PublicHeader({ language, copy, authenticated, onLanguageToggle, onLogin
         <a className={copy.currentPage === 'setup' ? 'is-current' : ''} href="/setup">{copy.setupLink}</a>
       </nav>
       <div className="landing-header-actions">
-        <div className="landing-language" role="group" aria-label={copy.language}>
-          <button type="button" aria-pressed={language === 'en'} onClick={() => onLanguageToggle('en')}>EN</button>
-          <button type="button" aria-pressed={language === 'ar'} onClick={() => onLanguageToggle('ar')}>عربي</button>
-        </div>
+        <LanguageToggle language={language} onChange={onLanguageToggle} ariaLabel={copy.language} variant="landing" />
         <ThemeToggle language={language} />
         <button className="landing-login-link" type="button" onClick={onLogin}>{accountButton}</button>
       </div>

@@ -320,7 +320,9 @@ button.server-switcher:hover .server-chevron, button.server-switcher:hover > svg
   box-sizing: border-box;
   z-index: 1;
   width: 27px;
+  min-width: 0;
   height: 27px;
+  min-height: 0;
   display: grid;
   place-items: center;
   padding: 0;

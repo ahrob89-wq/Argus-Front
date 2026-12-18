@@ -3248,7 +3248,7 @@ html[dir="rtl"] .pulse-meter-track > b { transform-origin: right center; }
   position: absolute;
   inset: 0;
   pointer-events: none;
-  z-index: 1;
+  z-index: 4;
 }
 .landing-raven-feather {
   --feather-x: 0px;
@@ -3258,8 +3258,8 @@ html[dir="rtl"] .pulse-meter-track > b { transform-origin: right center; }
   --feather-delay: 0s;
   position: absolute;
   color: var(--gold);
-  opacity: 0.34;
-  filter: drop-shadow(0 0 12px var(--gold-soft));
+  opacity: 0.68;
+  filter: drop-shadow(0 0 14px var(--gold-soft));
   transform: translate3d(var(--feather-x), var(--feather-y), 0) rotate(calc(var(--base-rot) + var(--feather-tilt)));
   transition: transform .48s cubic-bezier(.2, .75, .25, 1), opacity .3s ease, filter .3s ease;
   will-change: transform;
@@ -3273,7 +3273,7 @@ html[dir="rtl"] .pulse-meter-track > b { transform-origin: right center; }
   0%, 100% { transform: translateY(0) rotate(0deg); }
   50% { transform: translateY(9px) rotate(6deg); }
 }
-@media (max-width: 1340px) {
+@media (max-width: 1024px) {
   .landing-raven-feathers { display: none; }
 }
 .landing-section-heading { display: flex; align-items: end; justify-content: space-between; gap: 35px; margin-bottom: 26px; }

@@ -26,12 +26,12 @@ const floatingSecurityIcons = [
 ];
 
 const RAVEN_FEATHERS = [
-  { id: 'l1', side: 'left', top: '20%', offset: 'clamp(16px, 3.2vw, 58px)', rot: '-22deg', size: 34, delay: '0s' },
-  { id: 'l2', side: 'left', top: '52%', offset: 'clamp(28px, 5vw, 84px)', rot: '16deg', size: 28, delay: '-2.1s' },
-  { id: 'l3', side: 'left', top: '78%', offset: 'clamp(18px, 3vw, 52px)', rot: '-34deg', size: 24, delay: '-4.2s' },
-  { id: 'r1', side: 'right', top: '24%', offset: 'clamp(20px, 3.6vw, 64px)', rot: '26deg', size: 32, delay: '-1.3s' },
-  { id: 'r2', side: 'right', top: '56%', offset: 'clamp(28px, 4.8vw, 82px)', rot: '-18deg', size: 30, delay: '-3.4s' },
-  { id: 'r3', side: 'right', top: '81%', offset: 'clamp(16px, 2.8vw, 48px)', rot: '38deg', size: 24, delay: '-5.1s' }
+  { id: 'l1', side: 'left', top: '18%', offset: 'clamp(10px, 2vw, 44px)', rot: '-22deg', size: 36, delay: '0s' },
+  { id: 'l2', side: 'left', top: '50%', offset: 'clamp(18px, 3vw, 66px)', rot: '16deg', size: 30, delay: '-2.1s' },
+  { id: 'l3', side: 'left', top: '78%', offset: 'clamp(12px, 2.2vw, 46px)', rot: '-34deg', size: 26, delay: '-4.2s' },
+  { id: 'r1', side: 'right', top: '20%', offset: 'clamp(10px, 2vw, 44px)', rot: '26deg', size: 34, delay: '-1.3s' },
+  { id: 'r2', side: 'right', top: '52%', offset: 'clamp(18px, 3vw, 66px)', rot: '-18deg', size: 32, delay: '-3.4s' },
+  { id: 'r3', side: 'right', top: '80%', offset: 'clamp(12px, 2.2vw, 46px)', rot: '38deg', size: 26, delay: '-5.1s' }
 ];
 
 function RavenFeatherSvg({ size = 30 }) {

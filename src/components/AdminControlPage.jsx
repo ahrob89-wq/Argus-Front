@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Activity, ArrowUpRight, Bot, ChevronDown, Layers, LogOut, Menu, RefreshCw, ScrollText, Server, Shield, SlidersHorizontal } from 'lucide-react';
+import { Activity, ArrowUpRight, Bot, CheckCircle2, ChevronDown, Globe, Layers, LogOut, Menu, RefreshCw, ScrollText, Server, Shield, SlidersHorizontal, Wrench } from 'lucide-react';
 import AppSidebar from './AppSidebar.jsx';
 import LanguageToggle from './LanguageToggle.jsx';
 import ThemeToggle from './ThemeToggle.jsx';
@@ -15,6 +15,62 @@ const features = [
   ['verification', 'Verification', 'التحقق'], ['backups', 'Backups', 'النسخ الاحتياطي'], ['alerts', 'Security alerts', 'التنبيهات الأمنية']
 ];
 
+const WEB_MAINT_KEY = 'argus-web-maintenance';
+
+function readWebMaintenance() {
+  try {
+    const raw = window.localStorage.getItem(WEB_MAINT_KEY);
+    if (!raw) return { enabled: false, message: '', eta: '15m' };
+    const parsed = JSON.parse(raw);
+    return {
+      enabled: Boolean(parsed?.enabled),
+      message: typeof parsed?.message === 'string' ? parsed.message : '',
+      eta: typeof parsed?.eta === 'string' ? parsed.eta : '15m'
+    };
+  } catch {
+    return { enabled: false, message: '', eta: '15m' };
+  }
+}
+
+function MaintenanceIllustration({ botActive, webActive }) {
+  const anyActive = botActive || webActive;
+  return (
+    <div className={`admin-maint-art${anyActive ? ' is-alert' : ''}`} aria-hidden="true">
+      <svg viewBox="0 0 220 150" fill="none">
+        <defs>
+          <radialGradient id="maintGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="var(--gold)" stopOpacity="0.34" />
+            <stop offset="100%" stopColor="var(--gold)" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+        <circle cx="110" cy="75" r="64" fill="url(#maintGlow)" />
+        <circle cx="110" cy="75" r="52" stroke="var(--border)" strokeDasharray="4 5" strokeWidth="1.2" />
+        <g className="admin-maint-gear-a">
+          <circle cx="76" cy="58" r="18" stroke="var(--gold)" strokeWidth="1.6" strokeDasharray="6 4" />
+          <circle cx="76" cy="58" r="7" fill="var(--gold-soft)" stroke="var(--gold)" strokeWidth="1.4" />
+        </g>
+        <g className="admin-maint-gear-b">
+          <circle cx="144" cy="94" r="14" stroke="var(--muted)" strokeWidth="1.4" strokeDasharray="5 4" />
+          <circle cx="144" cy="94" r="5" fill="var(--surface-2)" stroke="var(--muted)" strokeWidth="1.2" />
+        </g>
+        <path
+          d="M110 34L142 48V74C142 96 128 113 110 120C92 113 78 96 78 74V48L110 34Z"
+          fill="var(--surface-2)"
+          stroke="var(--gold)"
+          strokeWidth="1.7"
+        />
+        <path
+          d="M101 76L107 82L120 68"
+          stroke={anyActive ? 'var(--amber)' : 'var(--gold)'}
+          strokeWidth="2.4"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    </div>
+  );
+}
+
 export default function AdminControlPage({ section = 'overview', t, language, user, onNavigate, onSignOut, authBusy, onLanguageToggle, onSessionExpired }) {
   const ar = language === 'ar';
   const copy = getDashboardCopy(language);
@@ -27,6 +83,8 @@ export default function AdminControlPage({ section = 'overview', t, language, us
   const [selected, setSelected] = useState('');
   const [expandedPlanGuildId, setExpandedPlanGuildId] = useState('');
   const [busy, setBusy] = useState(false);
+  const [webMaint, setWebMaint] = useState(readWebMaintenance);
+  const [maintScopeTab, setMaintScopeTab] = useState('bot');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [reload, setReload] = useState(0);
   const handledExpiry = useRef(false);
@@ -39,7 +97,7 @@ export default function AdminControlPage({ section = 'overview', t, language, us
     saved: 'تم حفظ التغيير.', confirmGlobal: 'تأكيد تغيير وضع الصيانة؟ قد تتوقف الحماية في جميع الخوادم.', all: 'كل الخوادم',
     refresh: 'تحديث', feature: 'الخدمة', value: 'الحالة', action: 'التغيير', emptyAudit: 'لا توجد تغييرات مسجلة بعد.',
     freeNote: 'الخطة الافتراضية الجديدة مجانية. الخطة المدفوعة تُعيّن يدويًا؛ لا توجد فوترة آلية.', planFeatures: 'ميزات الخطط الافتراضية', previous: 'السابق', next: 'التالي',
-    sections: { overview: 'نظرة عامة', servers: 'الخوادم', plans: 'الخطط', services: 'الخدمات', audit: 'سجل التدقيق' },
+    sections: { overview: 'نظرة عامة', servers: 'الخوادم', plans: 'الخطط', services: 'الخدمات', maintenance: 'وضع الصيانة', audit: 'سجل التدقيق' },
     overviewSubtitle: 'حالة التشغيل وروابط مباشرة لإدارة أجزاء النظام.', currentState: 'حالة التشغيل', running: 'يعمل', maintenanceState: 'في وضع الصيانة',
     heartbeat: 'نبضة البوت', registered: 'إجمالي الخوادم المسجلة', servicesCount: 'الخدمات القابلة للتحكم', open: 'فتح الصفحة',
     deliveryApplied: 'أكد البوت تطبيق آخر إعدادات التحكم', deliveryPending: 'حُفظت الإعدادات لكن البوت لم يؤكد استلامها؛ سيواصل استخدام آخر إعدادات وصلته حتى يتصل.', deliveryUnconfigured: 'اتصال التحكم غير مضبوط. أضف رابط التحكم والرمز المشترك في إعدادات API والبوت.',
@@ -56,7 +114,7 @@ export default function AdminControlPage({ section = 'overview', t, language, us
     saved: 'Change saved.', confirmGlobal: 'Confirm maintenance mode change? Protection may pause across all servers.', all: 'All servers',
     refresh: 'Refresh', feature: 'Service', value: 'State', action: 'Change', emptyAudit: 'No changes recorded yet.',
     freeNote: 'New servers default to Free. Paid plans are assigned manually; automated billing is not configured.', planFeatures: 'Plan feature defaults', previous: 'Previous', next: 'Next',
-    sections: { overview: 'Overview', servers: 'Servers', plans: 'Plans', services: 'Services', audit: 'Audit log' },
+    sections: { overview: 'Overview', servers: 'Servers', plans: 'Plans', services: 'Services', maintenance: 'Maintenance', audit: 'Audit log' },
     overviewSubtitle: 'Operating status and direct paths to each control area.', currentState: 'Operating state', running: 'Running', maintenanceState: 'Maintenance mode',
     heartbeat: 'Bot heartbeat', registered: 'Registered servers', servicesCount: 'Configurable services', open: 'Open page',
     deliveryApplied: 'The bot confirmed the latest control settings', deliveryPending: 'Settings are saved, but the bot has not confirmed receipt; it keeps using its previous settings until it reconnects.', deliveryUnconfigured: 'Control delivery is not configured. Set the matching control URL and shared token in the API and bot environments.',
@@ -110,6 +168,18 @@ export default function AdminControlPage({ section = 'overview', t, language, us
     void save({ scope: 'global', targetId: 'global', changes: { maintenanceMode: !data.global?.maintenance_mode } });
   }
 
+  function updateWebMaintenance(patch) {
+    setWebMaint((prev) => {
+      const next = { ...prev, ...patch };
+      try {
+        window.localStorage.setItem(WEB_MAINT_KEY, JSON.stringify(next));
+      } catch {
+        // Session state still updates.
+      }
+      return next;
+    });
+  }
+
   function effective(feature) {
     const override = selectedGuild?.control?.feature_overrides?.[feature];
     if (typeof override === 'boolean') return override;
@@ -118,8 +188,8 @@ export default function AdminControlPage({ section = 'overview', t, language, us
   }
 
   const sectionTitle = section === 'planFeatures' ? copy.sitePlanFeatures : labels.sections[section] || labels.sections.overview;
-  const sectionPaths = { overview: '/admin/control', servers: '/admin/control/servers', plans: '/admin/control/plans', planFeatures: '/admin/control/plan-features', services: '/admin/control/services', audit: '/admin/control/audit' };
-  const selectedAdminPage = ({ overview: 'siteControl', servers: 'siteServers', plans: 'sitePlans', planFeatures: 'sitePlanFeatures', services: 'siteServices', audit: 'siteAudit' })[section] || 'siteControl';
+  const sectionPaths = { overview: '/admin/control', maintenance: '/admin/control/maintenance', servers: '/admin/control/servers', plans: '/admin/control/plans', planFeatures: '/admin/control/plan-features', services: '/admin/control/services', audit: '/admin/control/audit' };
+  const selectedAdminPage = ({ overview: 'siteControl', maintenance: 'siteMaintenance', servers: 'siteServers', plans: 'sitePlans', planFeatures: 'sitePlanFeatures', services: 'siteServices', audit: 'siteAudit' })[section] || 'siteControl';
 
   const planMatrix = section === 'planFeatures' && <div className="admin-plan-grid">{['free', 'paid'].map((planKey) => {
     const plan = data?.plans?.find((entry) => entry.plan === planKey);
@@ -171,26 +241,213 @@ export default function AdminControlPage({ section = 'overview', t, language, us
         <div className="topbar-actions live-topbar-actions"><UserProfileBadge user={user} ariaLabel={t.account} onNavigate={onNavigate} /><LanguageToggle language={language} onChange={onLanguageToggle} ariaLabel={t.language} /><ThemeToggle language={language} /><button className="live-topbar-signout" type="button" onClick={onSignOut} disabled={authBusy} aria-label={t.signOut}><LogOut size={15} /></button></div>
       </header>
       <main className="page-content live-read-page">
-        <div className="page-heading"><div><div className="eyebrow"><span className="eyebrow-line" />ARGUS ADMINISTRATION</div><h1>{sectionTitle}</h1><p>{section === 'overview' ? labels.overviewSubtitle : section === 'services' ? labels.servicesDescription : section === 'servers' ? labels.serverDescription : section === 'plans' ? labels.planDescription : section === 'planFeatures' ? (ar ? 'اختر لكل ميزة خطة واحدة فقط: مجانية أو مدفوعة.' : 'Assign each feature to Free or Paid; never both.') : labels.auditDescription}</p></div><div className="heading-actions"><button className="tracking-reset-button" type="button" onClick={() => setReload((v) => v + 1)} disabled={busy}><RefreshCw size={15} /> {labels.refresh}</button></div></div>
+        <div className="page-heading"><div><div className="eyebrow"><span className="eyebrow-line" />ARGUS ADMINISTRATION</div><h1>{sectionTitle}</h1><p>{section === 'overview' ? labels.overviewSubtitle : section === 'maintenance' ? (ar ? 'إدارة صيانة موقع الويب، البوت بالكامل، أو كل ميزة على حدة.' : 'Manage maintenance for the website, the Discord bot, or individual features.') : section === 'services' ? labels.servicesDescription : section === 'servers' ? labels.serverDescription : section === 'plans' ? labels.planDescription : section === 'planFeatures' ? (ar ? 'اختر لكل ميزة خطة واحدة فقط: مجانية أو مدفوعة.' : 'Assign each feature to Free or Paid; never both.') : labels.auditDescription}</p></div><div className="heading-actions"><button className="tracking-reset-button" type="button" onClick={() => setReload((v) => v + 1)} disabled={busy}><RefreshCw size={15} /> {labels.refresh}</button></div></div>
         {state === 'loading' && <ContentSkeleton variant="overview" label={t.loadingPage(sectionTitle)} />}
         {error && <div className="live-error-state" role="alert"><p>{error}</p><button className="tracking-reset-button" type="button" onClick={() => setReload((v) => v + 1)}>{t.retry}</button></div>}
         {data && <>
           <p className={`admin-control-delivery ${data.botControlDelivery?.status === 'applied' ? 'applied' : 'pending'}`} role="status"><span className={`status-indicator ${data.botControlDelivery?.status === 'applied' ? 'online' : 'muted'}`} />{!data.botControlConfigured || data.botControlDelivery?.status === 'unconfigured' ? labels.deliveryUnconfigured : data.botControlDelivery?.status === 'applied' ? `${labels.deliveryApplied}${data.botControlDelivery.acknowledgedAt ? ` · ${formatDashboardTimestamp(data.botControlDelivery.acknowledgedAt, language, t.timestampInvalid)}` : ''}` : labels.deliveryPending}</p>
           {data.botHeartbeat?.status === 'offline' && <p className="live-stale-state" role="status">{labels.heartbeatOffline}</p>}
           {section === 'overview' && <>
-            <section className="read-info-card panel admin-global-card"><div className="read-section-heading"><div><h2>{labels.global}</h2><p>{labels.maintenanceHelp}</p></div><Activity size={17} /></div>
-              <div className="health-status-list"><article className="health-status-card"><span className="health-status-icon"><Shield size={17} /></span><div><h2>{labels.maintenance}</h2><p>{data.global?.updated_at ? formatDashboardTimestamp(data.global.updated_at, language, t.timestampInvalid) : labels.off}</p></div><button className="tracking-reset-button" type="button" onClick={toggleMaintenance} disabled={busy} aria-pressed={data.global?.maintenance_mode === true}>{data.global?.maintenance_mode ? labels.maintenanceState : labels.running}</button></article></div>
-            </section>
             <section className="admin-overview-grid" aria-label={labels.currentState}>
               <article className="admin-overview-card panel"><span className="admin-overview-icon"><Bot size={19} /></span><div><small>{labels.heartbeat}</small><strong>{data.botHeartbeat?.status === 'online' ? labels.running : data.botHeartbeat?.status === 'offline' ? labels.off : (ar ? 'غير معروف' : 'Unknown')}</strong><p>{data.botHeartbeat?.lastHeartbeatAt ? formatDashboardTimestamp(data.botHeartbeat.lastHeartbeatAt, language, t.timestampInvalid) : (ar ? 'لا توجد نبضة حديثة' : 'No recent heartbeat')}</p></div></article>
               <article className="admin-overview-card panel"><span className="admin-overview-icon"><Server size={19} /></span><div><small>{labels.registered}</small><strong>{data.serverPage?.total ?? 0}</strong><p>{ar ? 'معرّفات محفوظة في Argus' : 'Guild IDs registered with Argus'}</p></div></article>
               <article className="admin-overview-card panel"><span className="admin-overview-icon"><SlidersHorizontal size={19} /></span><div><small>{labels.servicesCount}</small><strong>{features.length}</strong><p>{ar ? 'قابلة للتحكم بالخطة أو لكل خادم' : 'Managed by plan or server override'}</p></div></article>
+              <article className="admin-overview-card panel"><span className="admin-overview-icon"><Wrench size={19} /></span><div><small>{labels.maintenance}</small><strong>{data.global?.maintenance_mode ? labels.maintenanceState : labels.running}</strong><p>{webMaint.enabled ? (ar ? 'صيانة الويب مفعلة' : 'Web notice active') : (ar ? 'إدارة من صفحة الصيانة' : 'Managed in Maintenance page')}</p></div></article>
             </section>
             <section className="admin-destination-grid">{[
-              ['servers', Server, labels.sections.servers, labels.serverDescription], ['plans', Layers, labels.sections.plans, labels.planDescription], ['planFeatures', Layers, copy.sitePlanFeatures, ar ? 'اربط كل ميزة بخطة واحدة فقط.' : 'Assign each feature to one plan only.'], ['services', Bot, labels.sections.services, labels.servicesDescription], ['audit', ScrollText, labels.latestChanges, labels.auditDescription]
+              ['maintenance', Wrench, labels.sections.maintenance, ar ? 'تحكم بصيانة الويب أو البوت أو ميزة معينة.' : 'Manage website, bot, or per-feature maintenance.'],
+              ['servers', Server, labels.sections.servers, labels.serverDescription],
+              ['plans', Layers, labels.sections.plans, labels.planDescription],
+              ['planFeatures', Layers, copy.sitePlanFeatures, ar ? 'اربط كل ميزة بخطة واحدة فقط.' : 'Assign each feature to one plan only.'],
+              ['services', Bot, labels.sections.services, labels.servicesDescription],
+              ['audit', ScrollText, labels.latestChanges, labels.auditDescription]
             ].map(([key, Icon, title, description]) => <a className="admin-destination-card panel" key={key} href={sectionPaths[key]} onClick={(event) => { event.preventDefault(); onNavigate(sectionPaths[key]); }}><span className="admin-overview-icon"><Icon size={18} /></span><span><strong>{title}</strong><small>{description}</small></span><ArrowUpRight size={16} aria-hidden="true" /></a>)}</section>
             <section className="read-info-card panel"><div className="read-section-heading"><div><h2>{labels.latestChanges}</h2><p>{data.audit?.length || 0} · {labels.auditDescription}</p></div><ScrollText size={17} /></div>{data.audit?.length ? <div className="admin-audit-list">{data.audit.slice(0, 5).map((entry) => <article className="admin-audit-row compact" key={entry.id}><span className="admin-audit-scope">{entry.scope}</span><strong>{entry.target_id}</strong><span>{entry.action} · {entry.actor_id}</span><time>{formatDashboardTimestamp(entry.created_at, language, t.timestampInvalid)}</time></article>)}</div> : <p className="live-empty-state">{labels.emptyAudit}</p>}</section>
           </>}
+          {section === 'maintenance' && (
+            <section className="admin-maint-page">
+              <div className="panel admin-maint-hero">
+                <div className="admin-maint-hero-copy">
+                  <span className="eyebrow">{ar ? 'مركز التحكم بالصيانة' : 'MAINTENANCE CONTROL CENTER'}</span>
+                  <h2>{data.global?.maintenance_mode ? (ar ? 'البوت في وضع الصيانة حاليًا' : 'Bot is currently in maintenance mode') : webMaint.enabled ? (ar ? 'صيانة موقع الويب مفعّلة' : 'Website maintenance notice active') : (ar ? 'النظام يعمل بكامل طاقته' : 'All systems running normally')}</h2>
+                  <p>{ar ? 'اختر نطاق الصيانة المطلوب: إيقاف البوت بالكامل، وضع لافتة صيانة لموقع الويب فقط، أو تعطيل ميزة معينة في خادم محدد دون التأثير على باقي الخدمات.' : 'Choose the exact scope: pause the Discord bot globally, show a website-only maintenance notice, or pause a single feature on a selected server.'}</p>
+                  <div className="admin-maint-pills">
+                    <span className={`health-status-pill ${data.global?.maintenance_mode ? 'red' : 'green'}`}>
+                      <span className="status-indicator" />
+                      {ar ? `البوت: ${data.global?.maintenance_mode ? 'صيانة' : 'يعمل'}` : `Bot: ${data.global?.maintenance_mode ? 'Maintenance' : 'Online'}`}
+                    </span>
+                    <span className={`health-status-pill ${webMaint.enabled ? 'red' : 'green'}`}>
+                      <span className="status-indicator" />
+                      {ar ? `الموقع: ${webMaint.enabled ? 'صيانة' : 'متاح'}` : `Website: ${webMaint.enabled ? 'Maintenance' : 'Live'}`}
+                    </span>
+                  </div>
+                </div>
+                <MaintenanceIllustration botActive={Boolean(data.global?.maintenance_mode)} webActive={webMaint.enabled} />
+              </div>
+
+              <div className="features-cat-bar admin-maint-tabs" role="tablist" aria-label={labels.maintenance}>
+                {[
+                  { id: 'bot', icon: Bot, label: ar ? 'صيانة البوت بالكامل' : 'Bot Maintenance' },
+                  { id: 'web', icon: Globe, label: ar ? 'صيانة موقع الويب فقط' : 'Website Only' },
+                  { id: 'feature', icon: SlidersHorizontal, label: ar ? 'صيانة ميزة معينة' : 'Specific Feature' }
+                ].map(({ id, icon: TabIcon, label }) => {
+                  const active = maintScopeTab === id;
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      className={`features-cat-pill${active ? ' is-active' : ''}`}
+                      onClick={() => setMaintScopeTab(id)}
+                    >
+                      <TabIcon size={15} aria-hidden="true" />
+                      <span>{label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {maintScopeTab === 'bot' && (
+                <section className="panel admin-maint-card">
+                  <div className="read-section-heading">
+                    <div>
+                      <h2>{ar ? 'إيقاف/تشغيل ميزات البوت في Discord' : 'Global Discord Bot Maintenance'}</h2>
+                      <p>{labels.maintenanceHelp}</p>
+                    </div>
+                    <Bot size={18} aria-hidden="true" />
+                  </div>
+                  <div className="admin-maint-action-row">
+                    <div>
+                      <strong>{data.global?.maintenance_mode ? labels.maintenanceState : labels.running}</strong>
+                      <small>{data.global?.updated_at ? `${t.generatedAt}: ${formatDashboardTimestamp(data.global.updated_at, language, t.timestampInvalid)}` : labels.off}</small>
+                    </div>
+                    <button
+                      type="button"
+                      className={`landing-primary-button${data.global?.maintenance_mode ? ' is-danger' : ''}`}
+                      onClick={toggleMaintenance}
+                      disabled={busy}
+                    >
+                      {data.global?.maintenance_mode
+                        ? (ar ? 'إنهاء وضع الصيانة وتشغيل البوت' : 'Exit maintenance & resume bot')
+                        : (ar ? 'تفعيل وضع الصيانة للبوت' : 'Enable bot maintenance')}
+                    </button>
+                  </div>
+                </section>
+              )}
+
+              {maintScopeTab === 'web' && (
+                <section className="panel admin-maint-card">
+                  <div className="read-section-heading">
+                    <div>
+                      <h2>{ar ? 'وضع صيانة موقع الويب فقط' : 'Website Dashboard Maintenance'}</h2>
+                      <p>{ar ? 'يعرض إشعار صيانة للمستخدمين على صفحات الويب دون التأثير على عمل البوت داخل Discord.' : 'Displays a maintenance notice on the web dashboard without pausing the Discord bot.'}</p>
+                    </div>
+                    <Globe size={18} aria-hidden="true" />
+                  </div>
+                  <div className="admin-maint-web-form">
+                    <label className="admin-control-row">
+                      <span>
+                        {ar ? 'تفعيل وضع صيانة الويب' : 'Enable website maintenance banner'}
+                        <small>{ar ? 'يظهر للمتصفحين في هذا المتصفح ويمكنك تخصيص الرسالة' : 'Shows a customized maintenance notice for web visitors'}</small>
+                      </span>
+                      <input
+                        type="checkbox"
+                        checked={webMaint.enabled}
+                        onChange={(e) => updateWebMaintenance({ enabled: e.target.checked })}
+                      />
+                    </label>
+                    <div className="admin-maint-inputs">
+                      <label>
+                        <small>{ar ? 'رسالة الصيانة' : 'Maintenance message'}</small>
+                        <input
+                          type="text"
+                          value={webMaint.message}
+                          onChange={(e) => updateWebMaintenance({ message: e.target.value })}
+                          placeholder={ar ? 'نقوم بتحديث لوحة التحكم حاليًا وسنعود قريبًا…' : 'We are upgrading the dashboard and will be back shortly…'}
+                        />
+                      </label>
+                      <label>
+                        <small>{ar ? 'الوقت المتوقع للعودة' : 'Estimated return'}</small>
+                        <input
+                          type="text"
+                          value={webMaint.eta}
+                          onChange={(e) => updateWebMaintenance({ eta: e.target.value })}
+                          placeholder={ar ? '15 دقيقة' : '15 minutes'}
+                        />
+                      </label>
+                    </div>
+                    <div className={`admin-maint-preview${webMaint.enabled ? ' is-live' : ''}`}>
+                      <Wrench size={16} aria-hidden="true" />
+                      <div>
+                        <strong>{ar ? 'معاينة شريط الصيانة على الموقع' : 'Live Website Banner Preview'}</strong>
+                        <p>{webMaint.message.trim() || (ar ? 'نقوم حاليًا بأعمال صيانة مجدولة على موقع الويب فقط. البوت يعمل بشكل طبيعي في Discord.' : 'Scheduled website maintenance is underway. The Discord bot remains fully operational.')} ({webMaint.eta || '15m'})</p>
+                      </div>
+                      <CheckCircle2 size={16} aria-hidden="true" />
+                    </div>
+                  </div>
+                </section>
+              )}
+
+              {maintScopeTab === 'feature' && (
+                <section className="panel admin-maint-card">
+                  <div className="read-section-heading">
+                    <div>
+                      <h2>{ar ? 'صيانة ميزة معينة في خادم محدد' : 'Feature-Specific Maintenance'}</h2>
+                      <p>{ar ? 'أوقف ميزة واحدة مؤقتًا للصيانة في خادم مختار مع بقاء باقي الميزات تعمل.' : 'Pause a single feature for maintenance on a selected server while other protections stay active.'}</p>
+                    </div>
+                    <SlidersHorizontal size={18} aria-hidden="true" />
+                  </div>
+                  <div className="admin-server-toolbar">
+                    <label className="admin-search-field">
+                      <span className="sr-only">{labels.searchPage}</span>
+                      <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={labels.searchPage} aria-label={labels.searchPage} />
+                    </label>
+                    <select
+                      className="admin-maint-guild-select"
+                      value={selected}
+                      onChange={(e) => setSelected(e.target.value)}
+                      aria-label={labels.servers}
+                    >
+                      {visibleGuilds.map((guild) => (
+                        <option key={guild.guildId} value={guild.guildId}>{guild.name} ({guild.guildId})</option>
+                      ))}
+                    </select>
+                  </div>
+                  {selectedGuild ? (
+                    <div className="admin-maint-feature-grid">
+                      {features.map(([key, en, arLabel]) => {
+                        const isPaused = selectedGuild.control?.feature_overrides?.[key] === false;
+                        return (
+                          <article key={key} className={`admin-maint-feature-item${isPaused ? ' is-paused' : ''}`}>
+                            <div>
+                              <strong>{ar ? arLabel : en}</strong>
+                              <small>{isPaused ? (ar ? 'متوقفة للصيانة' : 'Paused for maintenance') : (ar ? 'تعمل بشكل طبيعي' : 'Active')}</small>
+                            </div>
+                            <button
+                              type="button"
+                              className="tracking-reset-button"
+                              disabled={busy || selectedGuild.control?.enabled === false}
+                              onClick={() => {
+                                if (!isPaused && !window.confirm(labels.confirmFeatureDisable)) return;
+                                void save({
+                                  scope: 'guild',
+                                  targetId: selectedGuild.guildId,
+                                  changes: { feature: { key, value: isPaused ? null : false } }
+                                });
+                              }}
+                            >
+                              {isPaused ? (ar ? 'إعادة التشغيل' : 'Restore') : (ar ? 'إيقاف للصيانة' : 'Pause')}
+                            </button>
+                          </article>
+                        );
+                      })}
+                    </div>
+                  ) : <p className="live-empty-state">{labels.noServers}</p>}
+                </section>
+              )}
+            </section>
+          )}
           {section === 'servers' && <section className="admin-servers-page"><div className="admin-server-toolbar"><label className="admin-search-field"><span className="sr-only">{labels.searchPage}</span><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={labels.searchPage} aria-label={labels.searchPage} /></label><span className="admin-server-total">{data.serverPage?.total ?? 0} {labels.servers}</span></div>
             <div className="admin-server-layout"><div className="admin-server-picker">{serverRows}{!visibleGuilds.length && <p className="live-empty-state">{labels.noServers}</p>}{data.serverPage?.total > data.serverPage?.pageSize && <div className="admin-pagination"><button className="tracking-reset-button" type="button" disabled={busy || serverPage <= 1} onClick={() => { setSelected(''); setServerPage((page) => Math.max(1, page - 1)); }}>{labels.previous}</button><span>{serverPage} / {Math.ceil(data.serverPage.total / data.serverPage.pageSize)}</span><button className="tracking-reset-button" type="button" disabled={busy || serverPage >= Math.ceil(data.serverPage.total / data.serverPage.pageSize)} onClick={() => { setSelected(''); setServerPage((page) => page + 1); }}>{labels.next}</button></div>}</div>
               {selectedGuild ? <section className="admin-server-summary panel"><span className="eyebrow">{ar ? 'معلومات الخادم' : 'SERVER DETAILS'}</span><h2>{selectedGuild.name}</h2><code>{selectedGuild.guildId}</code><div className="admin-server-summary-grid"><span>{ar ? 'حالة التسجيل' : 'Registration'}<strong>{selectedGuild.active ? labels.on : labels.off}</strong></span><span>{labels.plan}<strong>{selectedGuild.control?.plan === 'paid' ? labels.paid : labels.free}</strong></span><span>{ar ? 'خدمات Argus' : 'Argus services'}<strong>{selectedGuild.control?.enabled === false ? labels.off : labels.on}</strong></span></div><div className="admin-server-summary-actions"><a className="tracking-reset-button" href={sectionPaths.plans} onClick={(event) => { event.preventDefault(); onNavigate(sectionPaths.plans); }}>{ar ? 'إدارة الخطة' : 'Manage plan'}</a><a className="tracking-reset-button" href={sectionPaths.services} onClick={(event) => { event.preventDefault(); onNavigate(sectionPaths.services); }}>{ar ? 'إدارة الخدمات' : 'Manage services'}</a></div></section> : <p className="live-empty-state">{labels.noServers}</p>}</div>

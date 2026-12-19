@@ -150,12 +150,9 @@ export default function ThemeToggle({ language }) {
   };
 
   const handleKeyDown = (event, index) => {
-    const isRtl = document.documentElement.dir === 'rtl' || isArabic;
-    const prevKey = isRtl ? 'ArrowRight' : 'ArrowLeft';
-    const nextKey = isRtl ? 'ArrowLeft' : 'ArrowRight';
     let targetIdx = null;
-    if (event.key === nextKey || event.key === 'ArrowDown') targetIdx = (index + 1) % options.length;
-    else if (event.key === prevKey || event.key === 'ArrowUp') targetIdx = (index - 1 + options.length) % options.length;
+    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') targetIdx = (index + 1) % options.length;
+    else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') targetIdx = (index - 1 + options.length) % options.length;
     else if (event.key === 'Home') targetIdx = 0;
     else if (event.key === 'End') targetIdx = options.length - 1;
 
@@ -171,6 +168,7 @@ export default function ThemeToggle({ language }) {
   return (
     <div
       className={`theme-toggle-pill is-${theme}`}
+      dir="ltr"
       role="radiogroup"
       aria-label={themeLabels.group}
       data-active-index={activeIndex}

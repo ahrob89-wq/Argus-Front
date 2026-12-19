@@ -1,4 +1,5 @@
-import { ArrowUpRight, Building2, Home, LogOut, Shield } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowUpRight, Building2, Check, Home, LogOut, Shield } from 'lucide-react';
 import ArgusMark from './ArgusMark.jsx';
 import LanguageToggle from './LanguageToggle.jsx';
 import ThemeToggle from './ThemeToggle.jsx';
@@ -21,7 +22,8 @@ const messages = {
     page: { title: 'This page is not connected yet', description: 'The route is ready. Its data and controls will be added in its planned frontend step.' },
     notFound: { title: 'Page not found', description: 'The address may be incorrect, or this page may not be part of Argus.' },
     notices: { denied: 'Discord sign-in was canceled.', error: 'Sign-in could not be completed. Please try again.', logout: 'You have signed out.', logoutError: 'Sign-out could not be confirmed. Please retry.', expired: 'Your session expired. Sign in again to continue.' },
-    signIn: 'Continue with Discord', checking: 'Checking…', unavailable: 'Discord sign-in is not configured.', continue: 'Continue to servers', switchServer: 'Switch server', retry: 'Check again', home: 'Back to Argus home'
+    signIn: 'Continue with Discord', checking: 'Checking…', unavailable: 'Discord sign-in is not configured.', continue: 'Continue to servers', switchServer: 'Switch server', retry: 'Check again', home: 'Back to Argus home',
+    consentPrefix: 'I agree to the', termsLabel: 'Terms of Service', consentAnd: 'and', privacyLabel: 'Privacy Policy', consentHint: 'Please accept the Terms of Service to sign in.'
   },
   ar: {
     navigation: 'التنقل بين الصفحات', language: 'English', signOut: 'تسجيل الخروج', signingOut: 'جارٍ تسجيل الخروج…',
@@ -40,11 +42,13 @@ const messages = {
     page: { title: 'هذه الصفحة غير مربوطة بعد', description: 'المسار جاهز، وستتم إضافة بيانات الصفحة ووظائفها في خطوتها ضمن الخطة.' },
     notFound: { title: 'الصفحة غير موجودة', description: 'قد يكون العنوان غير صحيح أو أن الصفحة ليست ضمن لوحة Argus.' },
     notices: { denied: 'تم إلغاء تسجيل الدخول عبر Discord.', error: 'تعذر إكمال تسجيل الدخول. حاول مرة أخرى.', logout: 'تم تسجيل الخروج.', logoutError: 'تعذر تأكيد تسجيل الخروج. حاول مرة أخرى.', expired: 'انتهت جلستك. سجّل الدخول مجددًا للمتابعة.' },
-    signIn: 'المتابعة عبر Discord', checking: 'جارٍ التحقق…', unavailable: 'تسجيل الدخول عبر Discord غير مُعدّ.', continue: 'المتابعة إلى السيرفرات', switchServer: 'تبديل السيرفر', retry: 'إعادة التحقق', home: 'العودة إلى صفحة Argus'
+    signIn: 'المتابعة عبر Discord', checking: 'جارٍ التحقق…', unavailable: 'تسجيل الدخول عبر Discord غير مُعدّ.', continue: 'المتابعة إلى السيرفرات', switchServer: 'تبديل السيرفر', retry: 'إعادة التحقق', home: 'العودة إلى صفحة Argus',
+    consentPrefix: 'أوافق على', termsLabel: 'شروط الاستخدام', consentAnd: 'و', privacyLabel: 'سياسة الخصوصية', consentHint: 'يجب الموافقة على شروط الاستخدام أولًا لتسجيل الدخول.'
   }
 };
 
 export default function RoutePage({ route, language, auth, authNotice, authBusy, guildAccess, onAccessRetry, onSignIn, onSignOut, onGuilds, onLoginPage, onHome, onLanguageToggle }) {
+  const [termsAccepted, setTermsAccepted] = useState(false);
   const copy = messages[language] || messages.en;
   let content = route.name === 'login' ? copy.login
     : route.name === 'guilds' ? copy.guilds
@@ -106,11 +110,37 @@ export default function RoutePage({ route, language, auth, authNotice, authBusy,
         ) : guildAccess?.status === 'unauthenticated' ? (
           <button type="button" className="landing-primary-button" onClick={onLoginPage}>{copy.signIn}<ArrowUpRight size={15} aria-hidden="true" /></button>
         ) : route.name === 'login' && auth.status !== 'authenticated' ? (
-          <div className="route-actions">
-            <button type="button" className="landing-primary-button" onClick={onSignIn} disabled={authBusy || auth.status === 'checking' || !auth.loginAvailable}>
-              {authBusy ? copy.checking : copy.signIn}<ArrowUpRight size={15} aria-hidden="true" />
-            </button>
-            {!auth.loginAvailable && <span className="route-unavailable">{copy.unavailable}</span>}
+          <div className="route-login-gate">
+            <label className="route-consent-label">
+              <input
+                type="checkbox"
+                className="route-consent-input"
+                checked={termsAccepted}
+                onChange={(event) => setTermsAccepted(event.target.checked)}
+              />
+              <span className="route-consent-box" aria-hidden="true">
+                {termsAccepted && <Check size={12} strokeWidth={2.8} />}
+              </span>
+              <span className="route-consent-text">
+                {copy.consentPrefix}{' '}
+                <a href="/privacy/terms" target="_blank" rel="noreferrer">{copy.termsLabel}</a>{' '}
+                {copy.consentAnd}{' '}
+                <a href="/privacy" target="_blank" rel="noreferrer">{copy.privacyLabel}</a>
+              </span>
+            </label>
+            <div className="route-actions">
+              <button
+                type="button"
+                className="landing-primary-button"
+                onClick={onSignIn}
+                disabled={!termsAccepted || authBusy || auth.status === 'checking' || !auth.loginAvailable}
+                title={!termsAccepted ? copy.consentHint : undefined}
+              >
+                {authBusy ? copy.checking : copy.signIn}<ArrowUpRight size={15} aria-hidden="true" />
+              </button>
+              {!auth.loginAvailable && <span className="route-unavailable">{copy.unavailable}</span>}
+            </div>
+            {!termsAccepted && <p className="route-consent-hint">{copy.consentHint}</p>}
           </div>
         ) : route.name === 'login' && auth.status === 'authenticated' ? (
           <button type="button" className="landing-primary-button" onClick={onGuilds}>

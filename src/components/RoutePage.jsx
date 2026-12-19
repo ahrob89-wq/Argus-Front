@@ -111,23 +111,6 @@ export default function RoutePage({ route, language, auth, authNotice, authBusy,
           <button type="button" className="landing-primary-button" onClick={onLoginPage}>{copy.signIn}<ArrowUpRight size={15} aria-hidden="true" /></button>
         ) : route.name === 'login' && auth.status !== 'authenticated' ? (
           <div className="route-login-gate">
-            <label className="route-consent-label">
-              <input
-                type="checkbox"
-                className="route-consent-input"
-                checked={termsAccepted}
-                onChange={(event) => setTermsAccepted(event.target.checked)}
-              />
-              <span className="route-consent-box" aria-hidden="true">
-                {termsAccepted && <Check size={12} strokeWidth={2.8} />}
-              </span>
-              <span className="route-consent-text">
-                {copy.consentPrefix}{' '}
-                <a href="/privacy/terms" target="_blank" rel="noreferrer">{copy.termsLabel}</a>{' '}
-                {copy.consentAnd}{' '}
-                <a href="/privacy" target="_blank" rel="noreferrer">{copy.privacyLabel}</a>
-              </span>
-            </label>
             <div className="route-actions">
               <button
                 type="button"
@@ -140,7 +123,23 @@ export default function RoutePage({ route, language, auth, authNotice, authBusy,
               </button>
               {!auth.loginAvailable && <span className="route-unavailable">{copy.unavailable}</span>}
             </div>
-            {!termsAccepted && <p className="route-consent-hint">{copy.consentHint}</p>}
+            <label className="route-consent-label">
+              <input
+                type="checkbox"
+                className="route-consent-input"
+                checked={termsAccepted}
+                onChange={(event) => setTermsAccepted(event.target.checked)}
+              />
+              <span className="route-consent-box" aria-hidden="true">
+                {termsAccepted && <Check size={10} strokeWidth={2.8} />}
+              </span>
+              <span className="route-consent-text">
+                {copy.consentPrefix}{' '}
+                <a href="/privacy/terms" target="_blank" rel="noreferrer">{copy.termsLabel}</a>{' '}
+                {copy.consentAnd}{' '}
+                <a href="/privacy" target="_blank" rel="noreferrer">{copy.privacyLabel}</a>
+              </span>
+            </label>
           </div>
         ) : route.name === 'login' && auth.status === 'authenticated' ? (
           <button type="button" className="landing-primary-button" onClick={onGuilds}>

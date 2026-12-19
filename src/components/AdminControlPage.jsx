@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Activity, ArrowUpRight, Bot, CheckCircle2, ChevronDown, Globe, Layers, LogOut, Menu, RefreshCw, ScrollText, Server, Shield, SlidersHorizontal, Wrench } from 'lucide-react';
+import { Activity, ArrowUpRight, Bot, Check, CheckCircle2, ChevronDown, Copy, ExternalLink, Globe, Layers, LogOut, Menu, RefreshCw, ScrollText, Server, Shield, SlidersHorizontal, Wrench } from 'lucide-react';
 import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import AppSidebar from './AppSidebar.jsx';
 import LanguageToggle from './LanguageToggle.jsx';
@@ -86,6 +86,8 @@ export default function AdminControlPage({ section = 'overview', t, language, us
   const [busy, setBusy] = useState(false);
   const [webMaint, setWebMaint] = useState(readWebMaintenance);
   const [maintScopeTab, setMaintScopeTab] = useState('bot');
+  const [serverFilter, setServerFilter] = useState('all');
+  const [copiedGuildId, setCopiedGuildId] = useState('');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [reload, setReload] = useState(0);
   const handledExpiry = useRef(false);
@@ -152,6 +154,21 @@ export default function AdminControlPage({ section = 'overview', t, language, us
 
   const selectedGuild = data?.guilds?.find((guild) => guild.guildId === selected);
   const visibleGuilds = useMemo(() => data?.guilds || [], [data]);
+  const filteredServerList = useMemo(() => {
+    return visibleGuilds.filter((guild) => {
+      const isEnabled = guild.control?.enabled !== false;
+      const isPaid = guild.control?.plan === 'paid';
+      if (serverFilter === 'enabled') return isEnabled;
+      if (serverFilter === 'disabled') return !isEnabled;
+      if (serverFilter === 'paid') return isPaid;
+      if (serverFilter === 'free') return !isPaid;
+      return true;
+    });
+  }, [visibleGuilds, serverFilter]);
+  const serverAuditRows = useMemo(() => {
+    if (!selectedGuild || !Array.isArray(data?.audit)) return [];
+    return data.audit.filter((entry) => entry.target_id === selectedGuild.guildId).slice(0, 5);
+  }, [data, selectedGuild]);
   const overviewStats = useMemo(() => {
     const guilds = data?.guilds || [];
     const freePlan = data?.plans?.find((p) => p.plan === 'free')?.features || {};
@@ -649,10 +666,207 @@ export default function AdminControlPage({ section = 'overview', t, language, us
               )}
             </section>
           )}
-          {section === 'servers' && <section className="admin-servers-page"><div className="admin-server-toolbar"><label className="admin-search-field"><span className="sr-only">{labels.searchPage}</span><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={labels.searchPage} aria-label={labels.searchPage} /></label><span className="admin-server-total">{data.serverPage?.total ?? 0} {labels.servers}</span></div>
-            <div className="admin-server-layout"><div className="admin-server-picker">{serverRows}{!visibleGuilds.length && <p className="live-empty-state">{labels.noServers}</p>}{data.serverPage?.total > data.serverPage?.pageSize && <div className="admin-pagination"><button className="tracking-reset-button" type="button" disabled={busy || serverPage <= 1} onClick={() => { setSelected(''); setServerPage((page) => Math.max(1, page - 1)); }}>{labels.previous}</button><span>{serverPage} / {Math.ceil(data.serverPage.total / data.serverPage.pageSize)}</span><button className="tracking-reset-button" type="button" disabled={busy || serverPage >= Math.ceil(data.serverPage.total / data.serverPage.pageSize)} onClick={() => { setSelected(''); setServerPage((page) => page + 1); }}>{labels.next}</button></div>}</div>
-              {selectedGuild ? <section className="admin-server-summary panel"><span className="eyebrow">{ar ? 'معلومات الخادم' : 'SERVER DETAILS'}</span><h2>{selectedGuild.name}</h2><code>{selectedGuild.guildId}</code><div className="admin-server-summary-grid"><span>{ar ? 'حالة التسجيل' : 'Registration'}<strong>{selectedGuild.active ? labels.on : labels.off}</strong></span><span>{labels.plan}<strong>{selectedGuild.control?.plan === 'paid' ? labels.paid : labels.free}</strong></span><span>{ar ? 'خدمات Argus' : 'Argus services'}<strong>{selectedGuild.control?.enabled === false ? labels.off : labels.on}</strong></span></div><div className="admin-server-summary-actions"><a className="tracking-reset-button" href={sectionPaths.plans} onClick={(event) => { event.preventDefault(); onNavigate(sectionPaths.plans); }}>{ar ? 'إدارة الخطة' : 'Manage plan'}</a><a className="tracking-reset-button" href={sectionPaths.services} onClick={(event) => { event.preventDefault(); onNavigate(sectionPaths.services); }}>{ar ? 'إدارة الخدمات' : 'Manage services'}</a></div></section> : <p className="live-empty-state">{labels.noServers}</p>}</div>
-          </section>}
+          {section === 'servers' && (
+            <section className="admin-servers-page">
+              <div className="admin-server-toolbar">
+                <label className="admin-search-field">
+                  <span className="sr-only">{labels.searchPage}</span>
+                  <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={labels.searchPage} aria-label={labels.searchPage} />
+                </label>
+                <div className="admin-server-filter-chips" role="tablist" aria-label={labels.servers}>
+                  {[
+                    ['all', ar ? 'الكل' : 'All'],
+                    ['enabled', ar ? 'مفعل' : 'Active'],
+                    ['disabled', ar ? 'متوقف' : 'Paused'],
+                    ['paid', labels.paid],
+                    ['free', labels.free]
+                  ].map(([id, label]) => (
+                    <button
+                      key={id}
+                      type="button"
+                      role="tab"
+                      aria-selected={serverFilter === id}
+                      className={`admin-filter-chip${serverFilter === id ? ' is-active' : ''}`}
+                      onClick={() => setServerFilter(id)}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+                <span className="admin-server-total">{filteredServerList.length} / {data.serverPage?.total ?? 0}</span>
+              </div>
+
+              <div className="admin-server-layout">
+                <div className="admin-server-picker">
+                  <div className="admin-server-list" aria-label={labels.servers}>
+                    {filteredServerList.map((guild) => {
+                      const enabled = guild.control?.enabled !== false;
+                      const isPaid = guild.control?.plan === 'paid';
+                      const initials = guild.name?.trim().split(/\s+/).slice(0, 2).map((p) => p[0]).join('').toUpperCase() || 'SV';
+                      return (
+                        <button
+                          key={guild.guildId}
+                          type="button"
+                          className={`admin-server-item${selected === guild.guildId ? ' selected' : ''}`}
+                          aria-pressed={selected === guild.guildId}
+                          onClick={() => setSelected(guild.guildId)}
+                        >
+                          <span className="admin-server-avatar">{initials}</span>
+                          <span className="admin-server-copy">
+                            <strong>{guild.name}</strong>
+                            <small>{guild.guildId}</small>
+                          </span>
+                          <span className="admin-server-meta">
+                            <span className={`admin-plan-tag${isPaid ? ' is-paid' : ''}`}>{isPaid ? labels.paid : labels.free}</span>
+                            <span className={`admin-server-state${enabled ? ' online' : ''}`}>{enabled ? labels.on : labels.off}</span>
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {!filteredServerList.length && <p className="live-empty-state">{labels.noServers}</p>}
+                  {data.serverPage?.total > data.serverPage?.pageSize && (
+                    <div className="admin-pagination">
+                      <button className="tracking-reset-button" type="button" disabled={busy || serverPage <= 1} onClick={() => { setSelected(''); setServerPage((page) => Math.max(1, page - 1)); }}>{labels.previous}</button>
+                      <span>{serverPage} / {Math.ceil(data.serverPage.total / data.serverPage.pageSize)}</span>
+                      <button className="tracking-reset-button" type="button" disabled={busy || serverPage >= Math.ceil(data.serverPage.total / data.serverPage.pageSize)} onClick={() => { setSelected(''); setServerPage((page) => page + 1); }}>{labels.next}</button>
+                    </div>
+                  )}
+                </div>
+
+                {selectedGuild ? (
+                  <section className="admin-server-summary panel">
+                    <div className="admin-server-summary-head">
+                      <div className="admin-server-summary-title">
+                        <span className="admin-server-avatar is-lg">
+                          {selectedGuild.name?.trim().split(/\s+/).slice(0, 2).map((p) => p[0]).join('').toUpperCase() || 'SV'}
+                        </span>
+                        <div>
+                          <span className="eyebrow">{ar ? 'معلومات الخادم' : 'SERVER DETAILS'}</span>
+                          <h2>{selectedGuild.name}</h2>
+                          <button
+                            type="button"
+                            className="admin-copy-id-btn"
+                            onClick={async () => {
+                              try {
+                                await navigator.clipboard.writeText(selectedGuild.guildId);
+                                setCopiedGuildId(selectedGuild.guildId);
+                                window.setTimeout(() => setCopiedGuildId(''), 1600);
+                              } catch {
+                                // Clipboard unavailable.
+                              }
+                            }}
+                          >
+                            <code>{selectedGuild.guildId}</code>
+                            {copiedGuildId === selectedGuild.guildId ? <Check size={12} aria-hidden="true" /> : <Copy size={12} aria-hidden="true" />}
+                          </button>
+                        </div>
+                      </div>
+                      <a
+                        className="landing-primary-button admin-open-guild-btn"
+                        href={`/guilds/${selectedGuild.guildId}/overview`}
+                        onClick={(event) => { event.preventDefault(); onNavigate(`/guilds/${selectedGuild.guildId}/overview`); }}
+                      >
+                        <span>{ar ? 'فتح لوحة الخادم' : 'Open Dashboard'}</span>
+                        <ExternalLink size={14} aria-hidden="true" />
+                      </a>
+                    </div>
+
+                    <div className="admin-server-summary-grid">
+                      <span>{ar ? 'حالة التسجيل' : 'Registration'}<strong>{selectedGuild.active ? labels.on : labels.off}</strong></span>
+                      <span>
+                        {labels.plan}
+                        <strong>{selectedGuild.control?.plan === 'paid' ? labels.paid : labels.free}</strong>
+                      </span>
+                      <span>
+                        {ar ? 'خدمات Argus' : 'Argus services'}
+                        <strong>{selectedGuild.control?.enabled === false ? labels.off : labels.on}</strong>
+                      </span>
+                    </div>
+
+                    <div className="admin-server-quick-controls">
+                      <button
+                        type="button"
+                        className="tracking-reset-button"
+                        disabled={busy}
+                        onClick={() => {
+                          const nextEnabled = selectedGuild.control?.enabled === false;
+                          if (!nextEnabled && !window.confirm(labels.confirmGuildDisable)) return;
+                          void save({ scope: 'guild', targetId: selectedGuild.guildId, changes: { enabled: nextEnabled } });
+                        }}
+                      >
+                        {selectedGuild.control?.enabled === false ? (ar ? 'تفعيل Argus في الخادم' : 'Enable Argus') : (ar ? 'إيقاف Argus في الخادم' : 'Pause Argus')}
+                      </button>
+                      <button
+                        type="button"
+                        className="tracking-reset-button"
+                        disabled={busy}
+                        onClick={() => {
+                          const nextPlan = selectedGuild.control?.plan === 'paid' ? 'free' : 'paid';
+                          void save({ scope: 'guild', targetId: selectedGuild.guildId, changes: { plan: nextPlan } });
+                        }}
+                      >
+                        {selectedGuild.control?.plan === 'paid' ? (ar ? 'تحويل للخطة المجانية' : 'Switch to Free') : (ar ? 'ترقية للخطة المدفوعة' : 'Upgrade to Paid')}
+                      </button>
+                      <a className="tracking-reset-button" href={sectionPaths.plans} onClick={(event) => { event.preventDefault(); onNavigate(sectionPaths.plans); }}>{ar ? 'إدارة الخطة' : 'Manage plan'}</a>
+                      <a className="tracking-reset-button" href={sectionPaths.services} onClick={(event) => { event.preventDefault(); onNavigate(sectionPaths.services); }}>{ar ? 'إدارة الخدمات' : 'Manage services'}</a>
+                    </div>
+
+                    <div className="admin-server-features-box">
+                      <div className="admin-server-subhead">
+                        <h3>{ar ? 'حالة الميزات لهذا الخادم' : 'Server Feature Status'}</h3>
+                        <small>{ar ? 'اضغط لتبديل أي ميزة مباشرة' : 'Click any module to toggle'}</small>
+                      </div>
+                      <div className="admin-server-feature-pills">
+                        {features.map(([key, en, arLabel]) => {
+                          const active = selectedGuild.control?.enabled !== false && effective(key);
+                          return (
+                            <button
+                              key={key}
+                              type="button"
+                              disabled={busy || selectedGuild.control?.enabled === false}
+                              className={`admin-server-feat-chip${active ? ' is-on' : ' is-off'}`}
+                              onClick={() => {
+                                if (active && !window.confirm(labels.confirmFeatureDisable)) return;
+                                void save({
+                                  scope: 'guild',
+                                  targetId: selectedGuild.guildId,
+                                  changes: { feature: { key, value: !active } }
+                                });
+                              }}
+                            >
+                              <span className="status-indicator" />
+                              <span>{ar ? arLabel : en}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    <div className="admin-server-audit-box">
+                      <div className="admin-server-subhead">
+                        <h3>{ar ? 'أحدث التغييرات على هذا الخادم' : 'Recent Server Changes'}</h3>
+                        <small>{serverAuditRows.length}</small>
+                      </div>
+                      {serverAuditRows.length ? (
+                        <div className="admin-audit-list">
+                          {serverAuditRows.map((entry) => (
+                            <article className="admin-audit-row compact" key={entry.id}>
+                              <span className="admin-audit-scope">{entry.scope}</span>
+                              <span>{entry.action}</span>
+                              <time>{formatDashboardTimestamp(entry.created_at, language, t.timestampInvalid)}</time>
+                            </article>
+                          ))}
+                        </div>
+                      ) : (
+                        <p className="admin-server-audit-empty">{ar ? 'لا توجد تغييرات مسجلة لهذا الخادم مؤخرًا.' : 'No recent changes recorded for this server.'}</p>
+                      )}
+                    </div>
+                  </section>
+                ) : <p className="live-empty-state">{labels.noServers}</p>}
+              </div>
+            </section>
+          )}
           {section === 'plans' && <section className="admin-plans-page"><p className="admin-note">{ar ? 'اختر خطة لكل خادم، ثم افتح السهم لتخصيص ميزاته وحده.' : 'Choose a plan for each server, then expand its row to customize individual features.'}</p><section className="read-info-card panel"><div className="read-section-heading"><div><h2>{ar ? 'ربط الخوادم بالخطط' : 'Assign server plans'}</h2><p>{ar ? 'اختر الخطة المجانية أو المدفوعة لكل خادم.' : 'Choose a Free or Paid plan for each server.'}</p></div><Layers size={17} /></div><div className="admin-server-toolbar"><label className="admin-search-field"><span className="sr-only">{labels.searchPage}</span><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={labels.searchPage} aria-label={labels.searchPage} /></label><span className="admin-server-total">{data.serverPage?.total ?? 0} {labels.servers}</span></div>{serverPlanRows}{!visibleGuilds.length && <p className="live-empty-state">{labels.noServers}</p>}{data.serverPage?.total > data.serverPage?.pageSize && <div className="admin-pagination"><button className="tracking-reset-button" type="button" disabled={busy || serverPage <= 1} onClick={() => setServerPage((page) => Math.max(1, page - 1))}>{labels.previous}</button><span>{serverPage} / {Math.ceil(data.serverPage.total / data.serverPage.pageSize)}</span><button className="tracking-reset-button" type="button" disabled={busy || serverPage >= Math.ceil(data.serverPage.total / data.serverPage.pageSize)} onClick={() => setServerPage((page) => page + 1)}>{labels.next}</button></div>}</section><h2 className="admin-page-subheading">{labels.planFeatures}</h2>{planMatrix}</section>}
           {section === 'services' && <section className="admin-servers-page"><div className="admin-server-toolbar"><label className="admin-search-field"><span className="sr-only">{labels.searchPage}</span><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={labels.searchPage} aria-label={labels.searchPage} /></label><span className="admin-server-total">{data.serverPage?.total ?? 0} {labels.servers}</span></div><div className="admin-server-layout"><div className="admin-server-picker">{serverRows}{!visibleGuilds.length && <p className="live-empty-state">{labels.noServers}</p>}{data.serverPage?.total > data.serverPage?.pageSize && <div className="admin-pagination"><button className="tracking-reset-button" type="button" disabled={busy || serverPage <= 1} onClick={() => setServerPage((page) => Math.max(1, page - 1))}>{labels.previous}</button><span>{serverPage} / {Math.ceil(data.serverPage.total / data.serverPage.pageSize)}</span><button className="tracking-reset-button" type="button" disabled={busy || serverPage >= Math.ceil(data.serverPage.total / data.serverPage.pageSize)} onClick={() => setServerPage((page) => page + 1)}>{labels.next}</button></div>}</div>{guildEditor}</div></section>}
           {section === 'audit' && <section className="read-info-card panel"><div className="read-section-heading"><div><h2>{labels.audit}</h2><p>{data.audit?.length || 0} / 30 · {labels.auditDescription}</p></div><ScrollText size={17} /></div>{auditList}</section>}

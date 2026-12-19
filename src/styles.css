@@ -7171,6 +7171,183 @@ html[dir="rtl"] .settings-switch input:checked + .settings-switch-track .setting
 .admin-server-summary-grid strong { color: var(--text); font-size: 11px; }
 .admin-server-summary-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 13px; }
 .admin-server-summary-actions a { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 0 11px; color: var(--text); text-decoration: none; }
+
+/* Enhanced Admin Servers Page */
+.admin-server-filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.admin-filter-chip {
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color .16s ease, color .16s ease, background .16s ease;
+}
+.admin-filter-chip:hover {
+  color: var(--text);
+  border-color: var(--gold);
+}
+.admin-filter-chip.is-active {
+  color: var(--on-accent);
+  background: var(--gold);
+  border-color: var(--gold);
+}
+.admin-server-avatar {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--gold-soft);
+  border: 1px solid var(--border);
+  color: var(--gold);
+  font-size: 12px;
+  font-weight: 750;
+}
+.admin-server-avatar.is-lg {
+  width: 46px;
+  height: 46px;
+  flex: 0 0 46px;
+  border-radius: 13px;
+  font-size: 15px;
+}
+.admin-plan-tag {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--soft);
+  font-size: 10.5px;
+  font-weight: 650;
+}
+.admin-plan-tag.is-paid {
+  background: var(--gold-soft);
+  border-color: var(--gold);
+  color: var(--gold);
+}
+.admin-server-summary-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+.admin-server-summary-title {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+}
+.admin-server-summary-title h2 {
+  margin: 4px 0 4px;
+}
+.admin-copy-id-btn {
+  min-height: 26px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px;
+  border-radius: 7px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--soft);
+  font-family: inherit;
+  font-size: 11px;
+  cursor: pointer;
+  transition: border-color .15s ease, color .15s ease;
+}
+.admin-copy-id-btn:hover {
+  color: var(--gold);
+  border-color: var(--gold);
+}
+.admin-open-guild-btn {
+  min-height: 36px;
+  padding: 0 13px;
+  font-size: 12px;
+}
+.admin-server-quick-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.admin-server-quick-controls a {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+.admin-server-features-box,
+.admin-server-audit-box {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  display: grid;
+  gap: 10px;
+}
+.admin-server-subhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.admin-server-subhead h3 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 680;
+  color: var(--text);
+}
+.admin-server-subhead small {
+  font-size: 11px;
+  color: var(--soft);
+}
+.admin-server-feature-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.admin-server-feat-chip {
+  min-height: 32px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 11px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color .16s ease, color .16s ease, background .16s ease;
+}
+.admin-server-feat-chip.is-on {
+  color: var(--text);
+  border-color: var(--gold);
+  background: var(--gold-soft);
+}
+.admin-server-feat-chip.is-on .status-indicator {
+  color: var(--green);
+}
+.admin-server-feat-chip.is-off .status-indicator {
+  color: var(--soft);
+}
+.admin-server-feat-chip:hover:not(:disabled) {
+  border-color: var(--gold);
+}
+.admin-server-audit-empty {
+  margin: 0;
+  font-size: 12px;
+  color: var(--soft);
+}
 .admin-page-subheading { margin: 18px 0 10px; color: var(--text); font-size: 15px; }
 .admin-control-delivery { display: flex; align-items: center; gap: 9px; margin: 0 0 12px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 9px; font-size: 11px; line-height: 1.55; }
 .admin-control-delivery.applied { color: light-dark(#23784b, #73d3a1); background: color-mix(in srgb, var(--green) 7%, var(--panel)); border-color: color-mix(in srgb, var(--green) 28%, var(--border)); }

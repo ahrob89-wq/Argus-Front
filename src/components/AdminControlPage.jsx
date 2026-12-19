@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Activity, ArrowUpRight, Bot, CheckCircle2, ChevronDown, Globe, Layers, LogOut, Menu, RefreshCw, ScrollText, Server, Shield, SlidersHorizontal, Wrench } from 'lucide-react';
+import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import AppSidebar from './AppSidebar.jsx';
 import LanguageToggle from './LanguageToggle.jsx';
 import ThemeToggle from './ThemeToggle.jsx';
@@ -151,6 +152,58 @@ export default function AdminControlPage({ section = 'overview', t, language, us
 
   const selectedGuild = data?.guilds?.find((guild) => guild.guildId === selected);
   const visibleGuilds = useMemo(() => data?.guilds || [], [data]);
+  const overviewStats = useMemo(() => {
+    const guilds = data?.guilds || [];
+    const freePlan = data?.plans?.find((p) => p.plan === 'free')?.features || {};
+    const paidPlan = data?.plans?.find((p) => p.plan === 'paid')?.features || {};
+    let freeCount = 0;
+    let paidCount = 0;
+    let enabledCount = 0;
+    let pausedCount = 0;
+
+    guilds.forEach((guild) => {
+      if (guild.control?.plan === 'paid') paidCount += 1;
+      else freeCount += 1;
+      if (guild.control?.enabled === false) pausedCount += 1;
+      else enabledCount += 1;
+    });
+
+    const featureCoverage = features.map(([key, en, arLabel]) => {
+      let onCount = 0;
+      guilds.forEach((guild) => {
+        if (guild.control?.enabled === false) return;
+        const override = guild.control?.feature_overrides?.[key];
+        if (typeof override === 'boolean') {
+          if (override) onCount += 1;
+          return;
+        }
+        const tier = guild.control?.feature_plans?.[key] || guild.control?.plan || 'free';
+        const defaults = tier === 'paid' ? paidPlan : freePlan;
+        if (defaults?.[key] !== false) onCount += 1;
+      });
+      return {
+        key,
+        name: ar ? arLabel : en,
+        enabled: onCount,
+        disabled: Math.max(0, guilds.length - onCount)
+      };
+    });
+
+    const planDistribution = [
+      { name: ar ? 'الخطة المجانية' : 'Free Plan', value: freeCount, color: '#64748b' },
+      { name: ar ? 'الخطة المدفوعة' : 'Paid Plan', value: paidCount, color: 'var(--gold)' }
+    ].filter((item) => item.value > 0);
+
+    return {
+      totalLoaded: guilds.length,
+      freeCount,
+      paidCount,
+      enabledCount,
+      pausedCount,
+      featureCoverage,
+      planDistribution
+    };
+  }, [data, ar]);
 
   async function save(change) {
     setBusy(true); setError('');
@@ -248,21 +301,169 @@ export default function AdminControlPage({ section = 'overview', t, language, us
           <p className={`admin-control-delivery ${data.botControlDelivery?.status === 'applied' ? 'applied' : 'pending'}`} role="status"><span className={`status-indicator ${data.botControlDelivery?.status === 'applied' ? 'online' : 'muted'}`} />{!data.botControlConfigured || data.botControlDelivery?.status === 'unconfigured' ? labels.deliveryUnconfigured : data.botControlDelivery?.status === 'applied' ? `${labels.deliveryApplied}${data.botControlDelivery.acknowledgedAt ? ` · ${formatDashboardTimestamp(data.botControlDelivery.acknowledgedAt, language, t.timestampInvalid)}` : ''}` : labels.deliveryPending}</p>
           {data.botHeartbeat?.status === 'offline' && <p className="live-stale-state" role="status">{labels.heartbeatOffline}</p>}
           {section === 'overview' && <>
-            <section className="admin-overview-grid" aria-label={labels.currentState}>
-              <article className="admin-overview-card panel"><span className="admin-overview-icon"><Bot size={19} /></span><div><small>{labels.heartbeat}</small><strong>{data.botHeartbeat?.status === 'online' ? labels.running : data.botHeartbeat?.status === 'offline' ? labels.off : (ar ? 'غير معروف' : 'Unknown')}</strong><p>{data.botHeartbeat?.lastHeartbeatAt ? formatDashboardTimestamp(data.botHeartbeat.lastHeartbeatAt, language, t.timestampInvalid) : (ar ? 'لا توجد نبضة حديثة' : 'No recent heartbeat')}</p></div></article>
-              <article className="admin-overview-card panel"><span className="admin-overview-icon"><Server size={19} /></span><div><small>{labels.registered}</small><strong>{data.serverPage?.total ?? 0}</strong><p>{ar ? 'معرّفات محفوظة في Argus' : 'Guild IDs registered with Argus'}</p></div></article>
-              <article className="admin-overview-card panel"><span className="admin-overview-icon"><SlidersHorizontal size={19} /></span><div><small>{labels.servicesCount}</small><strong>{features.length}</strong><p>{ar ? 'قابلة للتحكم بالخطة أو لكل خادم' : 'Managed by plan or server override'}</p></div></article>
-              <article className="admin-overview-card panel"><span className="admin-overview-icon"><Wrench size={19} /></span><div><small>{labels.maintenance}</small><strong>{data.global?.maintenance_mode ? labels.maintenanceState : labels.running}</strong><p>{webMaint.enabled ? (ar ? 'صيانة الويب مفعلة' : 'Web notice active') : (ar ? 'إدارة من صفحة الصيانة' : 'Managed in Maintenance page')}</p></div></article>
+            <section className="admin-control-hero panel">
+              <div className="admin-control-hero-main">
+                <div className="admin-control-status-row">
+                  <span className={`health-status-pill ${data.botHeartbeat?.status === 'online' ? 'green' : 'red'}`}>
+                    <span className="status-indicator" />
+                    {ar ? `نبضة البوت: ${data.botHeartbeat?.status === 'online' ? 'يعمل' : 'غير متصل'}` : `Bot: ${data.botHeartbeat?.status === 'online' ? 'Online' : 'Offline'}`}
+                  </span>
+                  <span className={`health-status-pill ${data.global?.maintenance_mode ? 'red' : 'green'}`}>
+                    <span className="status-indicator" />
+                    {data.global?.maintenance_mode ? labels.maintenanceState : (ar ? 'التشغيل طبيعي' : 'Normal Operation')}
+                  </span>
+                </div>
+                <h2>{ar ? 'مركز القيادة والتحكم بالبوت' : 'Argus Bot Command & Control'}</h2>
+                <p>
+                  {ar
+                    ? `تُدير حاليًا ${data.serverPage?.total ?? 0} خوادم مسجلة (${overviewStats.enabledCount} نشط، ${overviewStats.pausedCount} متوقف) عبر ${features.length} وحدات حماية.`
+                    : `Managing ${data.serverPage?.total ?? 0} registered servers (${overviewStats.enabledCount} active, ${overviewStats.pausedCount} paused) across ${features.length} security modules.`}
+                </p>
+                <div className="admin-quick-dock">
+                  {[
+                    ['maintenance', Wrench, labels.sections.maintenance],
+                    ['servers', Server, labels.sections.servers],
+                    ['plans', Layers, labels.sections.plans],
+                    ['planFeatures', Layers, copy.sitePlanFeatures],
+                    ['services', Bot, labels.sections.services],
+                    ['audit', ScrollText, labels.sections.audit]
+                  ].map(([key, Icon, title]) => (
+                    <a
+                      key={key}
+                      className="admin-quick-pill"
+                      href={sectionPaths[key]}
+                      onClick={(event) => { event.preventDefault(); onNavigate(sectionPaths[key]); }}
+                    >
+                      <Icon size={14} aria-hidden="true" />
+                      <span>{title}</span>
+                    </a>
+                  ))}
+                </div>
+              </div>
+
+              <div className="admin-control-quick-guild">
+                <div className="admin-quick-guild-head">
+                  <small>{ar ? 'تحكم سريع بخادم' : 'QUICK SERVER CONTROL'}</small>
+                  <select
+                    value={selected}
+                    onChange={(e) => setSelected(e.target.value)}
+                    aria-label={labels.servers}
+                  >
+                    {visibleGuilds.map((g) => (
+                      <option key={g.guildId} value={g.guildId}>{g.name}</option>
+                    ))}
+                  </select>
+                </div>
+                {selectedGuild && (
+                  <div className="admin-quick-guild-body">
+                    <div className="admin-quick-guild-meta">
+                      <strong>{selectedGuild.name}</strong>
+                      <code>{selectedGuild.guildId}</code>
+                    </div>
+                    <div className="admin-quick-guild-actions">
+                      <button
+                        type="button"
+                        className="tracking-reset-button"
+                        disabled={busy}
+                        onClick={() => {
+                          const nextEnabled = selectedGuild.control?.enabled === false;
+                          if (!nextEnabled && !window.confirm(labels.confirmGuildDisable)) return;
+                          void save({ scope: 'guild', targetId: selectedGuild.guildId, changes: { enabled: nextEnabled } });
+                        }}
+                      >
+                        {selectedGuild.control?.enabled === false ? (ar ? 'تفعيل الخادم' : 'Enable Server') : (ar ? 'إيقاف الخادم' : 'Pause Server')}
+                      </button>
+                      <button
+                        type="button"
+                        className="tracking-reset-button"
+                        disabled={busy}
+                        onClick={() => {
+                          const nextPlan = selectedGuild.control?.plan === 'paid' ? 'free' : 'paid';
+                          void save({ scope: 'guild', targetId: selectedGuild.guildId, changes: { plan: nextPlan } });
+                        }}
+                      >
+                        {selectedGuild.control?.plan === 'paid' ? (ar ? 'تحويل لمجانية' : 'Switch to Free') : (ar ? 'ترقية لمدفوعة' : 'Upgrade to Paid')}
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
             </section>
-            <section className="admin-destination-grid">{[
-              ['maintenance', Wrench, labels.sections.maintenance, ar ? 'تحكم بصيانة الويب أو البوت أو ميزة معينة.' : 'Manage website, bot, or per-feature maintenance.'],
-              ['servers', Server, labels.sections.servers, labels.serverDescription],
-              ['plans', Layers, labels.sections.plans, labels.planDescription],
-              ['planFeatures', Layers, copy.sitePlanFeatures, ar ? 'اربط كل ميزة بخطة واحدة فقط.' : 'Assign each feature to one plan only.'],
-              ['services', Bot, labels.sections.services, labels.servicesDescription],
-              ['audit', ScrollText, labels.latestChanges, labels.auditDescription]
-            ].map(([key, Icon, title, description]) => <a className="admin-destination-card panel" key={key} href={sectionPaths[key]} onClick={(event) => { event.preventDefault(); onNavigate(sectionPaths[key]); }}><span className="admin-overview-icon"><Icon size={18} /></span><span><strong>{title}</strong><small>{description}</small></span><ArrowUpRight size={16} aria-hidden="true" /></a>)}</section>
-            <section className="read-info-card panel"><div className="read-section-heading"><div><h2>{labels.latestChanges}</h2><p>{data.audit?.length || 0} · {labels.auditDescription}</p></div><ScrollText size={17} /></div>{data.audit?.length ? <div className="admin-audit-list">{data.audit.slice(0, 5).map((entry) => <article className="admin-audit-row compact" key={entry.id}><span className="admin-audit-scope">{entry.scope}</span><strong>{entry.target_id}</strong><span>{entry.action} · {entry.actor_id}</span><time>{formatDashboardTimestamp(entry.created_at, language, t.timestampInvalid)}</time></article>)}</div> : <p className="live-empty-state">{labels.emptyAudit}</p>}</section>
+
+            <section className="admin-charts-grid">
+              <article className="panel admin-chart-card">
+                <div className="read-section-heading">
+                  <div>
+                    <h2>{ar ? 'تغطية الميزات عبر الخوادم' : 'Feature Coverage Across Servers'}</h2>
+                    <p>{ar ? 'عدد الخوادم المفعّلة فيها كل ميزة حاليًا مقابل المتوقفة.' : 'Servers with each protection enabled vs paused.'}</p>
+                  </div>
+                  <SlidersHorizontal size={17} aria-hidden="true" />
+                </div>
+                <div className="admin-chart-wrap">
+                  <ResponsiveContainer width="100%" height={235}>
+                    <BarChart data={overviewStats.featureCoverage} margin={{ top: 8, right: 12, left: -16, bottom: 8 }}>
+                      <CartesianGrid stroke="var(--chart-grid)" strokeDasharray="3 3" vertical={false} />
+                      <XAxis dataKey="name" stroke="var(--chart-text)" fontSize={11} tickLine={false} axisLine={false} />
+                      <YAxis allowDecimals={false} stroke="var(--chart-text)" fontSize={11} tickLine={false} axisLine={false} />
+                      <Tooltip
+                        contentStyle={{
+                          background: 'var(--surface-2)',
+                          border: '1px solid var(--border)',
+                          borderRadius: '10px',
+                          color: 'var(--text)',
+                          fontSize: '12px'
+                        }}
+                      />
+                      <Bar dataKey="enabled" name={ar ? 'مفعّل' : 'Enabled'} fill="var(--gold)" radius={[6, 6, 0, 0]} />
+                      <Bar dataKey="disabled" name={ar ? 'متوقف' : 'Paused'} fill="rgba(148, 163, 184, 0.28)" radius={[6, 6, 0, 0]} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              </article>
+
+              <article className="panel admin-chart-card">
+                <div className="read-section-heading">
+                  <div>
+                    <h2>{ar ? 'توزيع خطط الخوادم' : 'Server Plan Distribution'}</h2>
+                    <p>{ar ? 'نسبة الخوادم على الخطة المجانية مقابل المدفوعة.' : 'Share of servers on Free vs Paid plans.'}</p>
+                  </div>
+                  <Layers size={17} aria-hidden="true" />
+                </div>
+                <div className="admin-pie-wrap">
+                  <ResponsiveContainer width="100%" height={185}>
+                    <PieChart>
+                      <Pie
+                        data={overviewStats.planDistribution.length ? overviewStats.planDistribution : [{ name: ar ? 'لا توجد بيانات' : 'No data', value: 1, color: 'var(--border)' }]}
+                        dataKey="value"
+                        nameKey="name"
+                        innerRadius={50}
+                        outerRadius={76}
+                        paddingAngle={4}
+                      >
+                        {(overviewStats.planDistribution.length ? overviewStats.planDistribution : [{ color: 'var(--border)' }]).map((entry, idx) => (
+                          <Cell key={idx} fill={entry.color} />
+                        ))}
+                      </Pie>
+                      <Tooltip
+                        contentStyle={{
+                          background: 'var(--surface-2)',
+                          border: '1px solid var(--border)',
+                          borderRadius: '10px',
+                          color: 'var(--text)',
+                          fontSize: '12px'
+                        }}
+                      />
+                    </PieChart>
+                  </ResponsiveContainer>
+                  <div className="admin-pie-legend">
+                    <span><i style={{ background: '#64748b' }} />{labels.free}: <strong>{overviewStats.freeCount}</strong></span>
+                    <span><i style={{ background: 'var(--gold)' }} />{labels.paid}: <strong>{overviewStats.paidCount}</strong></span>
+                  </div>
+                </div>
+              </article>
+            </section>
+
+            <section className="read-info-card panel"><div className="read-section-heading"><div><h2>{labels.latestChanges}</h2><p>{data.audit?.length || 0} · {labels.auditDescription}</p></div><a className="tracking-reset-button" href={sectionPaths.audit} onClick={(e) => { e.preventDefault(); onNavigate(sectionPaths.audit); }}>{ar ? 'عرض السجل الكامل' : 'View full log'}</a></div>{data.audit?.length ? <div className="admin-audit-list">{data.audit.slice(0, 5).map((entry) => <article className="admin-audit-row compact" key={entry.id}><span className="admin-audit-scope">{entry.scope}</span><strong>{entry.target_id}</strong><span>{entry.action} · {entry.actor_id}</span><time>{formatDashboardTimestamp(entry.created_at, language, t.timestampInvalid)}</time></article>)}</div> : <p className="live-empty-state">{labels.emptyAudit}</p>}</section>
           </>}
           {section === 'maintenance' && (
             <section className="admin-maint-page">

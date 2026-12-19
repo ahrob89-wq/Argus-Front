@@ -88,6 +88,7 @@ export default function AdminControlPage({ section = 'overview', t, language, us
   const [maintScopeTab, setMaintScopeTab] = useState('bot');
   const [serverFilter, setServerFilter] = useState('all');
   const [copiedGuildId, setCopiedGuildId] = useState('');
+  const [savingPlanKey, setSavingPlanKey] = useState('');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [reload, setReload] = useState(0);
   const handledExpiry = useRef(false);
@@ -261,15 +262,108 @@ export default function AdminControlPage({ section = 'overview', t, language, us
   const sectionPaths = { overview: '/admin/control', maintenance: '/admin/control/maintenance', servers: '/admin/control/servers', plans: '/admin/control/plans', planFeatures: '/admin/control/plan-features', services: '/admin/control/services', audit: '/admin/control/audit' };
   const selectedAdminPage = ({ overview: 'siteControl', maintenance: 'siteMaintenance', servers: 'siteServers', plans: 'sitePlans', planFeatures: 'sitePlanFeatures', services: 'siteServices', audit: 'siteAudit' })[section] || 'siteControl';
 
-  const planMatrix = section === 'planFeatures' && <div className="admin-plan-grid">{['free', 'paid'].map((planKey) => {
-    const plan = data?.plans?.find((entry) => entry.plan === planKey);
-    return <section className="admin-plan-card" key={planKey}><header><div><span>{planKey === 'free' ? labels.free : labels.paid}</span><p>{planKey === 'free' ? labels.freeNote : (ar ? 'حدد الخدمات المتاحة ضمن الخطة المدفوعة.' : 'Select the services included in the Paid plan.')}</p></div><Layers size={18} aria-hidden="true" /></header>
-      {features.map(([key, en, arLabel]) => <label className="admin-control-row" key={key}><span>{ar ? arLabel : en}</span><input type="checkbox" checked={plan?.features?.[key] !== false} disabled={busy} onChange={(e) => {
-        if (!window.confirm(labels.planWarning)) { e.target.checked = plan?.features?.[key] !== false; return; }
-        void save({ scope: 'plan', targetId: planKey, changes: { exclusiveFeature: key, enabled: e.target.checked } });
-      }} /></label>)}
-    </section>;
-  })}</div>;
+  const freeFeaturesMap = data?.plans?.find((entry) => entry.plan === 'free')?.features || {};
+  const paidFeaturesMap = data?.plans?.find((entry) => entry.plan === 'paid')?.features || {};
+
+  const assignFeatureTier = async (featureKey, targetTier, currentTier) => {
+    if (busy || targetTier === currentTier) return;
+    setSavingPlanKey(featureKey);
+    try {
+      if (targetTier === 'off') {
+        if (currentTier === 'free' || currentTier === 'paid') {
+          await save({ scope: 'plan', targetId: currentTier, changes: { exclusiveFeature: featureKey, enabled: false } });
+        }
+      } else {
+        await save({ scope: 'plan', targetId: targetTier, changes: { exclusiveFeature: featureKey, enabled: true } });
+      }
+    } finally {
+      setSavingPlanKey('');
+    }
+  };
+
+  const planTierCounts = features.reduce((acc, [key]) => {
+    const inPaid = paidFeaturesMap[key] === true;
+    const inFree = freeFeaturesMap[key] !== false && !inPaid;
+    if (inPaid) acc.paid += 1;
+    else if (inFree) acc.free += 1;
+    else acc.off += 1;
+    return acc;
+  }, { free: 0, paid: 0, off: 0 });
+
+  const planMatrix = (section === 'planFeatures' || section === 'plans') && (
+    <section className="admin-plan-matrix-wrap">
+      <div className="admin-plan-summary-strip">
+        <article className="panel admin-plan-stat">
+          <small>{labels.free}</small>
+          <strong>{planTierCounts.free} / {features.length}</strong>
+        </article>
+        <article className="panel admin-plan-stat is-paid">
+          <small>{labels.paid}</small>
+          <strong>{planTierCounts.paid} / {features.length}</strong>
+        </article>
+        <article className="panel admin-plan-stat is-off">
+          <small>{ar ? 'معطّلة من الخطتين' : 'Disabled'}</small>
+          <strong>{planTierCounts.off} / {features.length}</strong>
+        </article>
+      </div>
+
+      <div className="panel admin-plan-matrix-card">
+        <div className="read-section-heading">
+          <div>
+            <h2>{labels.planFeatures}</h2>
+            <p>{ar ? 'اختر لكل ميزة خطة واحدة فقط (مجانية أو مدفوعة) أو عطّلها من الخطتين مباشرة.' : 'Assign each feature exclusively to Free, Paid, or Disabled.'}</p>
+          </div>
+          <Layers size={18} aria-hidden="true" />
+        </div>
+
+        <div className="admin-plan-matrix-list">
+          {features.map(([key, en, arLabel]) => {
+            const inPaid = paidFeaturesMap[key] === true;
+            const inFree = freeFeaturesMap[key] !== false && !inPaid;
+            const currentTier = inPaid ? 'paid' : inFree ? 'free' : 'off';
+            const isSavingRow = savingPlanKey === key;
+
+            return (
+              <article key={key} className={`admin-plan-matrix-row is-${currentTier}`}>
+                <div className="admin-plan-matrix-info">
+                  <strong>{ar ? arLabel : en}</strong>
+                  <small>
+                    {currentTier === 'paid'
+                      ? (ar ? 'متاحة في الخطة المدفوعة فقط' : 'Included in Paid plan only')
+                      : currentTier === 'free'
+                        ? (ar ? 'متاحة افتراضيًا في الخطة المجانية' : 'Included in Free plan by default')
+                        : (ar ? 'معطّلة افتراضيًا في كلتا الخطتين' : 'Disabled in both plans')}
+                  </small>
+                </div>
+
+                <div className="admin-plan-seg" role="group" aria-label={ar ? arLabel : en}>
+                  {[
+                    ['free', labels.free],
+                    ['paid', labels.paid],
+                    ['off', ar ? 'معطّلة' : 'Disabled']
+                  ].map(([tierKey, tierLabel]) => {
+                    const active = currentTier === tierKey;
+                    return (
+                      <button
+                        key={tierKey}
+                        type="button"
+                        disabled={busy || isSavingRow}
+                        aria-pressed={active}
+                        className={`admin-plan-seg-btn is-${tierKey}${active ? ' is-active' : ''}`}
+                        onClick={() => void assignFeatureTier(key, tierKey, currentTier)}
+                      >
+                        {isSavingRow && active ? '…' : tierLabel}
+                      </button>
+                    );
+                  })}
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
 
   const serverRows = <div className="admin-server-list" aria-label={labels.servers}>{visibleGuilds.map((guild) => { const enabled = guild.control?.enabled !== false; return <button key={guild.guildId} type="button" className={`admin-server-item${selected === guild.guildId ? ' selected' : ''}`} aria-pressed={selected === guild.guildId} onClick={() => setSelected(guild.guildId)}><span className="admin-server-icon"><Server size={17} /></span><span className="admin-server-copy"><strong>{guild.name}</strong><small>{guild.guildId}</small></span><span className="admin-server-meta"><small>{guild.control?.plan === 'paid' ? labels.paid : labels.free}</small><span className={`admin-server-state${enabled ? ' online' : ''}`}>{enabled ? labels.on : labels.off}</span></span></button>; })}</div>;
 

@@ -7348,6 +7348,193 @@ html[dir="rtl"] .settings-switch input:checked + .settings-switch-track .setting
   font-size: 12px;
   color: var(--soft);
 }
+
+/* Unified 3-Way Plan Feature Matrix */
+.admin-plan-matrix-wrap {
+  display: grid;
+  gap: 14px;
+}
+
+.admin-plan-summary-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.admin-plan-stat {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  border: 1px solid rgba(16, 185, 129, 0.28);
+  background: rgba(16, 185, 129, 0.08);
+}
+
+.admin-plan-stat.is-paid {
+  border-color: rgba(var(--accent-rgb, 16, 185, 129), 0.35);
+  background: rgba(var(--accent-rgb, 16, 185, 129), 0.1);
+}
+
+.admin-plan-stat.is-off {
+  border-color: var(--line);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.admin-plan-stat span {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--soft);
+}
+
+.admin-plan-stat strong {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.admin-plan-matrix-card {
+  padding: 0;
+  overflow: hidden;
+}
+
+.admin-plan-matrix-list {
+  display: grid;
+}
+
+.admin-plan-matrix-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--line);
+  transition: background 0.18s ease;
+}
+
+.admin-plan-matrix-row:last-child {
+  border-bottom: none;
+}
+
+.admin-plan-matrix-row:hover {
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.admin-plan-matrix-row.is-free {
+  box-shadow: inset 3px 0 0 rgba(16, 185, 129, 0.7);
+}
+
+.admin-plan-matrix-row.is-paid {
+  box-shadow: inset 3px 0 0 rgba(var(--accent-rgb, 16, 185, 129), 0.85);
+}
+
+.admin-plan-matrix-row.is-off {
+  opacity: 0.78;
+}
+
+[dir='rtl'] .admin-plan-matrix-row.is-free {
+  box-shadow: inset -3px 0 0 rgba(16, 185, 129, 0.7);
+}
+
+[dir='rtl'] .admin-plan-matrix-row.is-paid {
+  box-shadow: inset -3px 0 0 rgba(var(--accent-rgb, 16, 185, 129), 0.85);
+}
+
+.admin-plan-matrix-info {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.admin-plan-matrix-info strong {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.admin-plan-matrix-info span {
+  font-size: 12px;
+  color: var(--soft);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.admin-plan-seg {
+  display: inline-grid;
+  grid-template-columns: repeat(3, minmax(74px, auto));
+  gap: 4px;
+  padding: 4px;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  background: rgba(0, 0, 0, 0.24);
+  flex-shrink: 0;
+}
+
+[data-theme='light'] .admin-plan-seg {
+  background: rgba(15, 23, 42, 0.05);
+}
+
+.admin-plan-seg-btn {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--soft);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 7px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.16s ease;
+  white-space: nowrap;
+}
+
+.admin-plan-seg-btn:hover:not(:disabled) {
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.admin-plan-seg-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.admin-plan-seg-btn.is-active.is-free {
+  background: rgba(16, 185, 129, 0.18);
+  border-color: rgba(16, 185, 129, 0.45);
+  color: #34d399;
+}
+
+[data-theme='light'] .admin-plan-seg-btn.is-active.is-free {
+  color: #047857;
+}
+
+.admin-plan-seg-btn.is-active.is-paid {
+  background: rgba(var(--accent-rgb, 16, 185, 129), 0.22);
+  border-color: rgba(var(--accent-rgb, 16, 185, 129), 0.55);
+  color: var(--accent);
+}
+
+.admin-plan-seg-btn.is-active.is-off {
+  background: rgba(148, 163, 184, 0.16);
+  border-color: rgba(148, 163, 184, 0.35);
+  color: var(--ink);
+}
+
+@media (max-width: 760px) {
+  .admin-plan-summary-strip {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-plan-matrix-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .admin-plan-seg {
+    grid-template-columns: repeat(3, 1fr);
+    width: 100%;
+  }
+}
 .admin-page-subheading { margin: 18px 0 10px; color: var(--text); font-size: 15px; }
 .admin-control-delivery { display: flex; align-items: center; gap: 9px; margin: 0 0 12px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 9px; font-size: 11px; line-height: 1.55; }
 .admin-control-delivery.applied { color: light-dark(#23784b, #73d3a1); background: color-mix(in srgb, var(--green) 7%, var(--panel)); border-color: color-mix(in srgb, var(--green) 28%, var(--border)); }

@@ -99,6 +99,8 @@ export default function AdminControlPage({ section = 'overview', t, language, us
   const [codeDurationId, setCodeDurationId] = useState('1m');
   const [codeMaxUses, setCodeMaxUses] = useState(1);
   const [copiedCodeId, setCopiedCodeId] = useState('');
+  const [codeFilter, setCodeFilter] = useState('all');
+  const [codeSearch, setCodeSearch] = useState('');
   const [serverDurationPick, setServerDurationPick] = useState({});
   const [planLimitsDraft, setPlanLimitsDraft] = useState(() => {
     try {
@@ -1046,181 +1048,268 @@ export default function AdminControlPage({ section = 'overview', t, language, us
             </section>
           )}
           {section === 'services' && <section className="admin-servers-page"><div className="admin-server-toolbar"><label className="admin-search-field"><span className="sr-only">{labels.searchPage}</span><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={labels.searchPage} aria-label={labels.searchPage} /></label><span className="admin-server-total">{data.serverPage?.total ?? 0} {labels.servers}</span></div><div className="admin-server-layout"><div className="admin-server-picker">{serverRows}{!visibleGuilds.length && <p className="live-empty-state">{labels.noServers}</p>}{data.serverPage?.total > data.serverPage?.pageSize && <div className="admin-pagination"><button className="tracking-reset-button" type="button" disabled={busy || serverPage <= 1} onClick={() => setServerPage((page) => Math.max(1, page - 1))}>{labels.previous}</button><span>{serverPage} / {Math.ceil(data.serverPage.total / data.serverPage.pageSize)}</span><button className="tracking-reset-button" type="button" disabled={busy || serverPage >= Math.ceil(data.serverPage.total / data.serverPage.pageSize)} onClick={() => setServerPage((page) => page + 1)}>{labels.next}</button></div>}</div>{guildEditor}</div></section>}
-          {section === 'codes' && (
+          {section === 'codes' && (() => {
+            const activeCodesCount = promoCodes.filter((c) => c.active).length;
+            const totalRedemptions = promoCodes.reduce((sum, c) => sum + (Number(c.usedCount) || 0), 0);
+            const q = codeSearch.trim().toLowerCase();
+            const filteredCodes = promoCodes.filter((c) => {
+              if (codeFilter === 'creator' && c.mode !== 'creator') return false;
+              if (codeFilter === 'random' && c.mode !== 'random') return false;
+              if (codeFilter === 'active' && !c.active) return false;
+              if (q && !c.code.toLowerCase().includes(q) && !(c.creatorName || '').toLowerCase().includes(q)) return false;
+              return true;
+            });
+            const previewCode = (codeInput.trim() || 'ARGUS-PRO-XXXX-XXXX').toUpperCase();
+            const previewDur = DURATION_OPTIONS.find((d) => d.id === codeDurationId);
+            const previewPct = Math.max(5, Math.min(100, Number(discountPercent) || 30));
+
+            return (
             <section className="admin-codes-page">
-              <section className="read-info-card panel admin-code-builder">
-                <div className="read-section-heading">
-                  <div>
-                    <h2>{ar ? 'إنشاء كود خصم أو اشتراك هدية' : 'Create Promo or Gift Code'}</h2>
-                    <p>{ar ? 'اختر بين التوليد العشوائي (للهدايا والتراخيص الفردية) أو كود مخصص لصانع محتوى (مثل LEMON30 بخصم 30%).' : 'Choose Random Key Generation (for single-use gifts) or a Creator Custom Code (e.g., LEMON30 for 30% off).'}</p>
-                  </div>
-                  <Ticket size={18} aria-hidden="true" />
-                </div>
+              <div className="admin-plan-summary-strip">
+                <article className="panel admin-plan-stat">
+                  <span>{ar ? 'إجمالي الأكواد' : 'Total Codes'}</span>
+                  <strong>{promoCodes.length}</strong>
+                </article>
+                <article className="panel admin-plan-stat is-paid">
+                  <span>{ar ? 'الأكواد النشطة' : 'Active Codes'}</span>
+                  <strong>{activeCodesCount}</strong>
+                </article>
+                <article className="panel admin-plan-stat is-off">
+                  <span>{ar ? 'مرات الاستخدام' : 'Total Redemptions'}</span>
+                  <strong>{totalRedemptions}</strong>
+                </article>
+              </div>
 
-                <div className="features-cat-bar admin-code-mode-tabs" role="tablist">
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={codeMode === 'random'}
-                    className={`features-cat-pill${codeMode === 'random' ? ' is-active' : ''}`}
-                    onClick={() => {
-                      setCodeMode('random');
-                      setDiscountPercent(100);
-                      setCodeMaxUses(1);
-                      setCodeInput(generateRandomPromoCode(targetPlan));
-                    }}
-                  >
-                    <Sparkles size={14} aria-hidden="true" />
-                    <span>{ar ? 'توليد كود عشوائي (هدية / ترخيص)' : 'Random Key Generator'}</span>
-                  </button>
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={codeMode === 'creator'}
-                    className={`features-cat-pill${codeMode === 'creator' ? ' is-active' : ''}`}
-                    onClick={() => {
-                      setCodeMode('creator');
-                      setDiscountPercent(30);
-                      setCodeMaxUses(100);
-                      setCodeInput('');
-                    }}
-                  >
-                    <Ticket size={14} aria-hidden="true" />
-                    <span>{ar ? 'كود صانع محتوى مخصص (خصم %)' : 'Creator / Custom Promo Code'}</span>
-                  </button>
-                </div>
-
-                <form
-                  className="admin-code-form"
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    const cleanCode = (codeInput.trim() || generateRandomPromoCode(targetPlan)).toUpperCase().replace(/[^A-Z0-9_-]/g, '');
-                    if (!cleanCode) return;
-                    const newEntry = {
-                      id: `code-${Date.now()}`,
-                      code: cleanCode,
-                      mode: codeMode,
-                      creatorName: codeMode === 'creator' ? (creatorName.trim() || 'Creator Partner') : '',
-                      discountPercent: Math.max(5, Math.min(100, Number(discountPercent) || 30)),
-                      targetPlan,
-                      durationId: codeDurationId,
-                      maxUses: codeMaxUses === '' || Number(codeMaxUses) <= 0 ? null : Number(codeMaxUses),
-                      usedCount: 0,
-                      active: true,
-                      createdAt: new Date().toISOString()
-                    };
-                    const next = [newEntry, ...promoCodes.filter((c) => c.code !== cleanCode)];
-                    setPromoCodes(next);
-                    savePromoCodes(next);
-                    if (codeMode === 'random') {
-                      setCodeInput(generateRandomPromoCode(targetPlan));
-                    } else {
-                      setCodeInput('');
-                      setCreatorName('');
-                    }
-                  }}
-                >
-                  <div className="admin-code-fields">
-                    <label>
-                      <small>{ar ? 'الكود' : 'Code'}</small>
-                      <div className="admin-code-input-row">
-                        <input
-                          dir="ltr"
-                          type="text"
-                          value={codeInput}
-                          onChange={(e) => setCodeInput(e.target.value.toUpperCase())}
-                          placeholder={codeMode === 'creator' ? 'LEMON30' : 'ARGUS-PRO-XXXX-XXXX'}
-                          required
-                        />
-                        {codeMode === 'random' && (
-                          <button type="button" className="tracking-reset-button" onClick={() => setCodeInput(generateRandomPromoCode(targetPlan))}>
-                            {ar ? 'توليد جديد' : 'Regenerate'}
-                          </button>
-                        )}
-                      </div>
-                    </label>
-
-                    {codeMode === 'creator' && (
-                      <label>
-                        <small>{ar ? 'اسم صانع المحتوى / الشريك' : 'Creator / Partner name'}</small>
-                        <input
-                          type="text"
-                          value={creatorName}
-                          onChange={(e) => setCreatorName(e.target.value)}
-                          placeholder={ar ? 'مثال: قناة أحمد / MrLemon' : 'e.g. MrLemon'}
-                        />
-                      </label>
-                    )}
-
-                    <label>
-                      <small>{ar ? 'نسبة الخصم (%)' : 'Discount (%)'}</small>
-                      <div className="admin-discount-row">
-                        <input
-                          type="number"
-                          min="5"
-                          max="100"
-                          value={discountPercent}
-                          onChange={(e) => setDiscountPercent(Number(e.target.value))}
-                        />
-                        <div className="admin-discount-presets">
-                          {[30, 50, 100].map((pct) => (
-                            <button key={pct} type="button" className={discountPercent === pct ? 'is-active' : ''} onClick={() => setDiscountPercent(pct)}>
-                              {pct === 100 ? (ar ? '100% مجاني' : '100% Free') : `${pct}%`}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    </label>
-
-                    <label>
-                      <small>{ar ? 'الخطة المستهدفة' : 'Target plan'}</small>
-                      <select value={targetPlan} onChange={(e) => setTargetPlan(e.target.value)}>
-                        <option value="pro">Pro</option>
-                        <option value="max">Max (3-Server Bundle)</option>
-                        <option value="both">{ar ? 'Pro و Max معاً' : 'Both Pro & Max'}</option>
-                      </select>
-                    </label>
-
-                    <label>
-                      <small>{ar ? 'مدة الاشتراك الممنوحة' : 'Subscription duration'}</small>
-                      <select value={codeDurationId} onChange={(e) => setCodeDurationId(e.target.value)}>
-                        {DURATION_OPTIONS.map((opt) => (
-                          <option key={opt.id} value={opt.id}>{ar ? opt.ar : opt.en}</option>
-                        ))}
-                      </select>
-                    </label>
-
-                    <label>
-                      <small>{ar ? 'الحد الأقصى للاستخدام (فارغ = مفتوح)' : 'Max uses (empty = unlimited)'}</small>
-                      <input
-                        type="number"
-                        min="1"
-                        value={codeMaxUses}
-                        onChange={(e) => setCodeMaxUses(e.target.value)}
-                        placeholder={ar ? 'مثال: 1 أو 100' : 'e.g. 1 or 100'}
-                      />
-                    </label>
+              <div className="admin-codes-studio">
+                <section className="read-info-card panel admin-code-builder">
+                  <div className="read-section-heading">
+                    <div>
+                      <h2>{ar ? 'منشئ الأكواد' : 'Code Studio'}</h2>
+                      <p>{ar ? 'اختر التوليد العشوائي للهدايا والتراخيص، أو كود مخصص لصانع محتوى.' : 'Generate random gift keys or custom creator promo codes.'}</p>
+                    </div>
+                    <Ticket size={18} aria-hidden="true" />
                   </div>
 
-                  <div className="admin-code-submit-row">
-                    <button type="submit" className="landing-primary-button">
+                  <div className="admin-code-mode-switch" role="tablist">
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={codeMode === 'random'}
+                      className={`admin-code-mode-btn${codeMode === 'random' ? ' is-active' : ''}`}
+                      onClick={() => {
+                        setCodeMode('random');
+                        setDiscountPercent(100);
+                        setCodeMaxUses(1);
+                        setCodeInput(generateRandomPromoCode(targetPlan));
+                      }}
+                    >
+                      <Sparkles size={15} aria-hidden="true" />
+                      <div>
+                        <strong>{ar ? 'توليد عشوائي' : 'Random Key'}</strong>
+                        <small>{ar ? 'للهدايا والاشتراكات الفردية' : 'Single-use gifts & keys'}</small>
+                      </div>
+                    </button>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={codeMode === 'creator'}
+                      className={`admin-code-mode-btn${codeMode === 'creator' ? ' is-active' : ''}`}
+                      onClick={() => {
+                        setCodeMode('creator');
+                        setDiscountPercent(30);
+                        setCodeMaxUses(100);
+                        setCodeInput('');
+                      }}
+                    >
                       <Ticket size={15} aria-hidden="true" />
-                      <span>{ar ? 'حفظ وإنشاء الكود' : 'Create & Save Code'}</span>
+                      <div>
+                        <strong>{ar ? 'كود صانع محتوى' : 'Creator Code'}</strong>
+                        <small>{ar ? 'كود خصم مخصص للمتابعين' : 'Custom partner promo'}</small>
+                      </div>
                     </button>
                   </div>
-                </form>
-              </section>
+
+                  <form
+                    className="admin-code-form"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      const cleanCode = (codeInput.trim() || generateRandomPromoCode(targetPlan)).toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+                      if (!cleanCode) return;
+                      const newEntry = {
+                        id: `code-${Date.now()}`,
+                        code: cleanCode,
+                        mode: codeMode,
+                        creatorName: codeMode === 'creator' ? (creatorName.trim() || 'Creator Partner') : '',
+                        discountPercent: previewPct,
+                        targetPlan,
+                        durationId: codeDurationId,
+                        maxUses: codeMaxUses === '' || Number(codeMaxUses) <= 0 ? null : Number(codeMaxUses),
+                        usedCount: 0,
+                        active: true,
+                        createdAt: new Date().toISOString()
+                      };
+                      const next = [newEntry, ...promoCodes.filter((c) => c.code !== cleanCode)];
+                      setPromoCodes(next);
+                      savePromoCodes(next);
+                      if (codeMode === 'random') {
+                        setCodeInput(generateRandomPromoCode(targetPlan));
+                      } else {
+                        setCodeInput('');
+                        setCreatorName('');
+                      }
+                    }}
+                  >
+                    <div className="admin-code-grid-2">
+                      <label className={codeMode === 'random' ? 'is-full' : ''}>
+                        <small>{ar ? 'الكود' : 'Code'}</small>
+                        <div className="admin-code-input-row">
+                          <input
+                            dir="ltr"
+                            type="text"
+                            value={codeInput}
+                            onChange={(e) => setCodeInput(e.target.value.toUpperCase())}
+                            placeholder={codeMode === 'creator' ? 'LEMON30' : 'ARGUS-PRO-XXXX-XXXX'}
+                            required
+                          />
+                          {codeMode === 'random' && (
+                            <button type="button" className="admin-regen-btn" onClick={() => setCodeInput(generateRandomPromoCode(targetPlan))}>
+                              <RefreshCw size={14} aria-hidden="true" />
+                              <span>{ar ? 'توليد جديد' : 'Regenerate'}</span>
+                            </button>
+                          )}
+                        </div>
+                      </label>
+
+                      {codeMode === 'creator' && (
+                        <label>
+                          <small>{ar ? 'اسم صانع المحتوى / الشريك' : 'Creator / Partner name'}</small>
+                          <input
+                            type="text"
+                            value={creatorName}
+                            onChange={(e) => setCreatorName(e.target.value)}
+                            placeholder={ar ? 'مثال: MrLemon' : 'e.g. MrLemon'}
+                          />
+                        </label>
+                      )}
+
+                      <label className="is-full">
+                        <small>{ar ? 'نسبة الخصم (%)' : 'Discount (%)'}</small>
+                        <div className="admin-discount-bar">
+                          <input
+                            type="number"
+                            min="5"
+                            max="100"
+                            value={discountPercent}
+                            onChange={(e) => setDiscountPercent(Number(e.target.value))}
+                          />
+                          <div className="admin-discount-presets">
+                            {[10, 30, 50, 100].map((pct) => (
+                              <button key={pct} type="button" className={discountPercent === pct ? 'is-active' : ''} onClick={() => setDiscountPercent(pct)}>
+                                {pct === 100 ? (ar ? '100% مجاني' : '100% Free') : `${pct}%`}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      </label>
+
+                      <label>
+                        <small>{ar ? 'الخطة المستهدفة' : 'Target plan'}</small>
+                        <select value={targetPlan} onChange={(e) => setTargetPlan(e.target.value)}>
+                          <option value="pro">Pro</option>
+                          <option value="max">Max (3-Server Bundle)</option>
+                          <option value="both">{ar ? 'Pro و Max معاً' : 'Both Pro & Max'}</option>
+                        </select>
+                      </label>
+
+                      <label>
+                        <small>{ar ? 'مدة الاشتراك الممنوحة' : 'Subscription duration'}</small>
+                        <select value={codeDurationId} onChange={(e) => setCodeDurationId(e.target.value)}>
+                          {DURATION_OPTIONS.map((opt) => (
+                            <option key={opt.id} value={opt.id}>{ar ? opt.ar : opt.en}</option>
+                          ))}
+                        </select>
+                      </label>
+
+                      <label className="is-full">
+                        <small>{ar ? 'الحد الأقصى للاستخدام (اتركه فارغاً لعدد غير محدود)' : 'Max uses (leave empty for unlimited)'}</small>
+                        <input
+                          type="number"
+                          min="1"
+                          value={codeMaxUses}
+                          onChange={(e) => setCodeMaxUses(e.target.value)}
+                          placeholder={ar ? 'مثال: 1 للهدايا أو 100 لصناع المحتوى' : 'e.g. 1 for gift or 100 for creator'}
+                        />
+                      </label>
+                    </div>
+
+                    <div className="admin-code-submit-row">
+                      <button type="submit" className="landing-primary-button">
+                        <Ticket size={15} aria-hidden="true" />
+                        <span>{ar ? 'حفظ وإنشاء الكود' : 'Create & Save Code'}</span>
+                      </button>
+                    </div>
+                  </form>
+                </section>
+
+                <aside className={`panel admin-ticket-preview is-${targetPlan}`}>
+                  <div className="admin-ticket-top">
+                    <span className="eyebrow">{ar ? 'معاينة البطاقة' : 'LIVE TICKET PREVIEW'}</span>
+                    <span className={`admin-code-discount-pill is-lg`}>
+                      {previewPct === 100 ? (ar ? 'هدية 100% مجانية' : '100% FREE GIFT') : (ar ? `خصم ${previewPct}%` : `${previewPct}% OFF`)}
+                    </span>
+                  </div>
+                  <div className="admin-ticket-code-box">
+                    <code dir="ltr">{previewCode}</code>
+                    {codeMode === 'creator' && (
+                      <small>{ar ? `صانع محتوى: ${creatorName.trim() || 'Partner'}` : `Creator: ${creatorName.trim() || 'Partner'}`}</small>
+                    )}
+                  </div>
+                  <div className="admin-ticket-divider" aria-hidden="true" />
+                  <dl className="admin-ticket-specs">
+                    <div>
+                      <dt>{ar ? 'الخطة' : 'Plan'}</dt>
+                      <dd>{targetPlan === 'both' ? 'Pro / Max' : targetPlan.toUpperCase()}</dd>
+                    </div>
+                    <div>
+                      <dt>{ar ? 'المدة' : 'Duration'}</dt>
+                      <dd>{previewDur ? (ar ? previewDur.ar : previewDur.en) : codeDurationId}</dd>
+                    </div>
+                    <div>
+                      <dt>{ar ? 'الاستخدامات' : 'Max Uses'}</dt>
+                      <dd>{codeMaxUses === '' || Number(codeMaxUses) <= 0 ? (ar ? 'غير محدود' : 'Unlimited') : codeMaxUses}</dd>
+                    </div>
+                  </dl>
+                </aside>
+              </div>
 
               <section className="read-info-card panel">
                 <div className="read-section-heading">
                   <div>
                     <h2>{ar ? 'الأكواد النشطة والمسجلة' : 'Active & Saved Codes'}</h2>
-                    <p>{ar ? `إجمالي الأكواد: ${promoCodes.length}` : `Total codes: ${promoCodes.length}`}</p>
+                    <p>{ar ? `عرض ${filteredCodes.length} من أصل ${promoCodes.length}` : `Showing ${filteredCodes.length} of ${promoCodes.length}`}</p>
+                  </div>
+                  <div className="admin-server-filter-chips" role="tablist">
+                    {[
+                      ['all', ar ? 'الكل' : 'All'],
+                      ['active', ar ? 'نشط' : 'Active'],
+                      ['creator', ar ? 'صناع محتوى' : 'Creators'],
+                      ['random', ar ? 'عشوائي' : 'Random']
+                    ].map(([fid, flabel]) => (
+                      <button key={fid} type="button" role="tab" aria-selected={codeFilter === fid} className={`admin-filter-chip${codeFilter === fid ? ' is-active' : ''}`} onClick={() => setCodeFilter(fid)}>
+                        {flabel}
+                      </button>
+                    ))}
                   </div>
                 </div>
-                {promoCodes.length ? (
+
+                <label className="admin-search-field admin-codes-search">
+                  <span className="sr-only">{ar ? 'ابحث بالكود أو اسم صانع المحتوى' : 'Search code or creator'}</span>
+                  <input value={codeSearch} onChange={(e) => setCodeSearch(e.target.value)} placeholder={ar ? 'ابحث بالكود أو اسم صانع المحتوى…' : 'Search by code or creator name…'} />
+                </label>
+
+                {filteredCodes.length ? (
                   <div className="admin-codes-list">
-                    {promoCodes.map((item) => {
+                    {filteredCodes.map((item) => {
                       const durObj = DURATION_OPTIONS.find((d) => d.id === item.durationId);
                       return (
                         <article key={item.id} className={`admin-code-row${item.active ? '' : ' is-inactive'}`}>
@@ -1232,9 +1321,9 @@ export default function AdminControlPage({ section = 'overview', t, language, us
                             <span className="admin-code-discount-pill">{item.discountPercent}%</span>
                           </div>
                           <div className="admin-code-meta">
-                            <span>{item.targetPlan === 'both' ? 'Pro / Max' : item.targetPlan.toUpperCase()}</span>
+                            <span className="admin-code-plan-tag">{item.targetPlan === 'both' ? 'Pro / Max' : item.targetPlan.toUpperCase()}</span>
                             <span>{durObj ? (ar ? durObj.ar : durObj.en) : item.durationId}</span>
-                            <span>{ar ? 'الاستخدام:' : 'Uses:'} {item.usedCount || 0} / {item.maxUses ?? '∞'}</span>
+                            <span>{ar ? 'الاستخدام:' : 'Uses:'} <strong>{item.usedCount || 0} / {item.maxUses ?? '∞'}</strong></span>
                           </div>
                           <div className="admin-code-actions">
                             <button
@@ -1281,11 +1370,12 @@ export default function AdminControlPage({ section = 'overview', t, language, us
                     })}
                   </div>
                 ) : (
-                  <p className="live-empty-state">{ar ? 'لا توجد أكواد بعد.' : 'No promo codes created yet.'}</p>
+                  <p className="live-empty-state">{ar ? 'لا توجد أكواد مطابقة.' : 'No matching promo codes.'}</p>
                 )}
               </section>
             </section>
-          )}
+            );
+          })()}
           {section === 'audit' && <section className="read-info-card panel"><div className="read-section-heading"><div><h2>{labels.audit}</h2><p>{data.audit?.length || 0} / 30 · {labels.auditDescription}</p></div><ScrollText size={17} /></div>{auditList}</section>}
           {section === 'planFeatures' && (
             <section className="admin-plans-page">

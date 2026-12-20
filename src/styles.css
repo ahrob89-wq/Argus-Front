@@ -10473,64 +10473,141 @@ button.argus-plan-badge:hover {
   display: grid;
   gap: 18px;
 }
-.admin-code-mode-tabs {
-  margin: 14px 0;
+.admin-codes-studio {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(280px, 0.9fr);
+  gap: 18px;
+  align-items: start;
+}
+.admin-code-mode-switch {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 14px 0 18px;
+}
+.admin-code-mode-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--text);
+  text-align: start;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+.admin-code-mode-btn svg {
+  color: var(--muted);
+  flex-shrink: 0;
+}
+.admin-code-mode-btn div {
+  display: grid;
+  gap: 2px;
+}
+.admin-code-mode-btn strong {
+  font-size: 13.5px;
+}
+.admin-code-mode-btn small {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.admin-code-mode-btn.is-active {
+  border-color: var(--gold);
+  background: rgba(var(--accent-rgb, 16, 185, 129), 0.1);
+}
+.admin-code-mode-btn.is-active svg {
+  color: var(--gold);
 }
 .admin-code-form {
   display: grid;
-  gap: 16px;
+  gap: 18px;
 }
-.admin-code-fields {
+.admin-code-grid-2 {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
 }
-.admin-code-fields label {
+.admin-code-grid-2 label {
   display: grid;
   gap: 6px;
+  min-width: 0;
 }
-.admin-code-fields small {
+.admin-code-grid-2 label.is-full {
+  grid-column: 1 / -1;
+}
+.admin-code-grid-2 small {
   color: var(--muted);
   font-size: 12px;
 }
-.admin-code-fields input,
-.admin-code-fields select {
-  padding: 9px 12px;
+.admin-code-grid-2 input,
+.admin-code-grid-2 select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
   border-radius: 10px;
   border: 1px solid var(--border);
   background: var(--surface-2);
   color: var(--text);
-  font-size: 13px;
+  font-size: 13.5px;
 }
 .admin-code-input-row {
   display: flex;
   gap: 8px;
+  align-items: stretch;
 }
 .admin-code-input-row input {
   flex: 1;
   min-width: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-weight: 700;
+  letter-spacing: 0.04em;
 }
-.admin-discount-row {
-  display: flex;
-  gap: 8px;
+.admin-regen-btn {
+  display: inline-flex;
   align-items: center;
+  gap: 6px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
 }
-.admin-discount-row input {
-  width: 78px;
+.admin-regen-btn:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+.admin-discount-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.admin-discount-bar input {
+  width: 96px;
+  flex: 0 0 96px;
 }
 .admin-discount-presets {
   display: flex;
-  gap: 4px;
+  gap: 6px;
   flex-wrap: wrap;
 }
 .admin-discount-presets button {
-  padding: 6px 9px;
-  border-radius: 8px;
+  padding: 8px 12px;
+  border-radius: 9px;
   border: 1px solid var(--border);
   background: var(--surface-2);
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: 12px;
+  font-weight: 600;
   cursor: pointer;
+  white-space: nowrap;
 }
 .admin-discount-presets button.is-active {
   border-color: var(--gold);
@@ -10540,6 +10617,84 @@ button.argus-plan-badge:hover {
 .admin-code-submit-row {
   display: flex;
   justify-content: flex-end;
+}
+
+.admin-ticket-preview {
+  padding: 22px;
+  display: grid;
+  gap: 16px;
+  border-radius: 16px;
+  background: linear-gradient(155deg, rgba(var(--accent-rgb, 16, 185, 129), 0.12), rgba(255, 255, 255, 0.02));
+  border-color: rgba(var(--accent-rgb, 16, 185, 129), 0.35);
+}
+.admin-ticket-preview.is-max {
+  background: linear-gradient(155deg, rgba(245, 158, 11, 0.14), rgba(230, 126, 81, 0.04));
+  border-color: rgba(245, 158, 11, 0.45);
+}
+.admin-ticket-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.admin-ticket-code-box {
+  display: grid;
+  gap: 6px;
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px dashed rgba(255, 255, 255, 0.2);
+  background: rgba(0, 0, 0, 0.22);
+  text-align: center;
+}
+.admin-ticket-code-box code {
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--text);
+  word-break: break-all;
+}
+.admin-ticket-code-box small {
+  color: #fbbf24;
+  font-size: 12px;
+}
+.admin-ticket-divider {
+  border-top: 1px dashed var(--border);
+}
+.admin-ticket-specs {
+  margin: 0;
+  display: grid;
+  gap: 10px;
+}
+.admin-ticket-specs div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+}
+.admin-ticket-specs dt {
+  color: var(--muted);
+}
+.admin-ticket-specs dd {
+  margin: 0;
+  font-weight: 700;
+}
+.admin-codes-search {
+  margin: 10px 0 14px;
+}
+.admin-code-plan-tag {
+  padding: 2px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  font-weight: 700;
+  color: var(--text);
+}
+@media (max-width: 960px) {
+  .admin-codes-studio,
+  .admin-code-grid-2,
+  .admin-code-mode-switch {
+    grid-template-columns: 1fr;
+  }
 }
 
 .admin-codes-list {

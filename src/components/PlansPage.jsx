@@ -1,5 +1,6 @@
-import { ArrowUpLeft, ArrowUpRight, Check, Crown, Layers, Server, ShieldCheck, Sparkles } from 'lucide-react';
-import { PLAN_CATALOG, PLAN_COMPARISON_ROWS, PLAN_IDS } from '../lib/plans.js';
+import { useState } from 'react';
+import { ArrowUpLeft, ArrowUpRight, Check, Crown, Layers, Server, ShieldCheck, Sparkles, Ticket } from 'lucide-react';
+import { DURATION_OPTIONS, PLAN_CATALOG, PLAN_COMPARISON_ROWS, PLAN_IDS, findPromoCode } from '../lib/plans.js';
 import { publicPagesCopy } from '../publicPagesCopy.js';
 import ArgusMark from './ArgusMark.jsx';
 import LanguageToggle from './LanguageToggle.jsx';
@@ -10,6 +11,9 @@ export default function PlansPage({ language = 'en', authenticated = false, onLa
   const copy = publicPagesCopy[language] || publicPagesCopy.en;
   const DirectionArrow = ar ? ArrowUpLeft : ArrowUpRight;
   const accountButton = authenticated ? copy.dashboardButton : copy.login;
+  const [promoInput, setPromoInput] = useState('');
+  const [appliedPromo, setAppliedPromo] = useState(null);
+  const [promoError, setPromoError] = useState('');
 
   const pageText = ar ? {
     eyebrow: 'خطط Argus المرنة',
@@ -71,6 +75,40 @@ export default function PlansPage({ language = 'en', authenticated = false, onLa
           <p className="landing-eyebrow"><span />{pageText.eyebrow}</p>
           <h1>{pageText.title}</h1>
           <p className="plans-hero-sub">{pageText.subtitle}</p>
+          <form
+            className="plans-promo-bar panel"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const found = findPromoCode(promoInput);
+              if (!found || !found.active || (found.maxUses && found.usedCount >= found.maxUses)) {
+                setAppliedPromo(null);
+                setPromoError(ar ? 'الكود غير صالح أو منتهي الصلاحية.' : 'Promo code is invalid or expired.');
+                return;
+              }
+              setAppliedPromo(found);
+              setPromoError('');
+            }}
+          >
+            <Ticket size={16} aria-hidden="true" />
+            <input
+              dir="ltr"
+              type="text"
+              value={promoInput}
+              onChange={(e) => { setPromoInput(e.target.value.toUpperCase()); if (promoError) setPromoError(''); }}
+              placeholder={ar ? 'هل لديك كود خصم أو هدية؟ مثال: ARGUS30' : 'Have a promo or gift code? e.g. ARGUS30'}
+            />
+            <button type="submit" className="landing-secondary-button">
+              {ar ? 'تطبيق الكود' : 'Apply code'}
+            </button>
+          </form>
+          {promoError && <p className="settings-validation" role="alert">{promoError}</p>}
+          {appliedPromo && (
+            <p className="plans-promo-applied" role="status">
+              {ar
+                ? `تم تطبيق الكود (${appliedPromo.code}) — خصم ${appliedPromo.discountPercent}%${appliedPromo.creatorName ? ` · شريك: ${appliedPromo.creatorName}` : ''}${appliedPromo.discountPercent === 100 ? ' (يمكنك تفعيله مباشرة من لوحة السيرفر)' : ''}`
+                : `Code (${appliedPromo.code}) applied — ${appliedPromo.discountPercent}% off${appliedPromo.creatorName ? ` · Partner: ${appliedPromo.creatorName}` : ''}`}
+            </p>
+          )}
         </section>
 
         <section className="plans-cards-grid" aria-label={pageText.eyebrow}>
@@ -78,6 +116,11 @@ export default function PlansPage({ language = 'en', authenticated = false, onLa
             const plan = PLAN_CATALOG[id];
             const planCopy = plan.copy[ar ? 'ar' : 'en'];
             const Icon = id === 'max' ? Crown : id === 'pro' ? Sparkles : Layers;
+            const promoApplies = appliedPromo && id !== 'basic' && (appliedPromo.targetPlan === 'both' || appliedPromo.targetPlan === id);
+            const discountedUsd = promoApplies
+              ? `$${(plan.priceNumber * (1 - appliedPromo.discountPercent / 100)).toFixed(2)}`
+              : null;
+            const promoDur = promoApplies ? DURATION_OPTIONS.find((d) => d.id === appliedPromo.durationId) : null;
             return (
               <article key={id} className={`panel plans-tier-card is-${id}${plan.popular ? ' is-popular' : ''}`}>
                 <div className="plans-tier-head">
@@ -92,8 +135,16 @@ export default function PlansPage({ language = 'en', authenticated = false, onLa
                 </div>
 
                 <div className="plans-tier-price">
-                  <strong>{plan.priceUsd}</strong>
-                  <span>{planCopy.period}</span>
+                  {discountedUsd ? (
+                    <>
+                      <strong>{discountedUsd}</strong>
+                      <del>{plan.priceUsd}</del>
+                      <span className="plans-discount-chip">-{appliedPromo.discountPercent}%</span>
+                    </>
+                  ) : (
+                    <strong>{plan.priceUsd}</strong>
+                  )}
+                  <span>{promoDur ? (ar ? promoDur.ar : promoDur.en) : planCopy.period}</span>
                 </div>
 
                 <p className="plans-tier-tagline">{planCopy.tagline}</p>

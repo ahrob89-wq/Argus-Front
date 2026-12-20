@@ -21,7 +21,7 @@ export function resolveRoute(pathname) {
   if (path === '/guilds') return { name: 'guilds' };
   if (path === '/admin/health') return { name: 'admin-health' };
   if (path === '/admin/control') return { name: 'admin-control', section: 'overview' };
-  const adminControlMatch = path.match(/^\/admin\/control\/(services|servers|plans|plan-features|audit|maintenance)$/);
+  const adminControlMatch = path.match(/^\/admin\/control\/(services|servers|plans|plan-features|codes|audit|maintenance)$/);
   if (adminControlMatch) return { name: 'admin-control', section: adminControlMatch[1] === 'plan-features' ? 'planFeatures' : adminControlMatch[1] };
 
   const guildRootMatch = path.match(/^\/guilds\/(\d{1,24})$/);

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Activity, ArrowUpRight, Bot, Check, CheckCircle2, ChevronDown, Copy, ExternalLink, Globe, Layers, LogOut, Menu, RefreshCw, ScrollText, Server, Shield, SlidersHorizontal, Wrench } from 'lucide-react';
+import { Activity, ArrowUpRight, Bot, Check, CheckCircle2, ChevronDown, Copy, ExternalLink, Globe, Layers, LogOut, Menu, Power, RefreshCw, ScrollText, Server, Shield, SlidersHorizontal, Sparkles, Ticket, Trash2, Wrench } from 'lucide-react';
 import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import AppSidebar from './AppSidebar.jsx';
 import LanguageToggle from './LanguageToggle.jsx';
@@ -9,7 +9,7 @@ import { ContentSkeleton } from './LoadingSkeleton.jsx';
 import { getAdminControl, saveAdminControl } from '../lib/api.js';
 import { formatDashboardTimestamp } from '../lib/formatters.js';
 import { getDashboardCopy } from '../dashboardCopy.js';
-import { PLAN_CATALOG, PLAN_IDS } from '../lib/plans.js';
+import { DURATION_OPTIONS, PLAN_CATALOG, PLAN_IDS, generateRandomPromoCode, getEffectiveGuildPlan, readPromoCodes, savePromoCodes, setGuildPlanOverride } from '../lib/plans.js';
 
 const features = [
   ['antiNuke', 'Anti-Nuke', 'مكافحة التخريب'], ['raidDefense', 'Raid defense', 'حماية الغارات'],
@@ -90,6 +90,16 @@ export default function AdminControlPage({ section = 'overview', t, language, us
   const [serverFilter, setServerFilter] = useState('all');
   const [copiedGuildId, setCopiedGuildId] = useState('');
   const [savingPlanKey, setSavingPlanKey] = useState('');
+  const [promoCodes, setPromoCodes] = useState(readPromoCodes);
+  const [codeMode, setCodeMode] = useState('random');
+  const [codeInput, setCodeInput] = useState(() => generateRandomPromoCode('pro'));
+  const [creatorName, setCreatorName] = useState('');
+  const [discountPercent, setDiscountPercent] = useState(100);
+  const [targetPlan, setTargetPlan] = useState('pro');
+  const [codeDurationId, setCodeDurationId] = useState('1m');
+  const [codeMaxUses, setCodeMaxUses] = useState(1);
+  const [copiedCodeId, setCopiedCodeId] = useState('');
+  const [serverDurationPick, setServerDurationPick] = useState({});
   const [planLimitsDraft, setPlanLimitsDraft] = useState(() => {
     try {
       const saved = JSON.parse(window.localStorage.getItem('argus-plan-limits-preview') || 'null');
@@ -272,9 +282,9 @@ export default function AdminControlPage({ section = 'overview', t, language, us
     return data?.plans?.find((plan) => plan.plan === selectedPlan)?.features?.[feature] !== false;
   }
 
-  const sectionTitle = section === 'planFeatures' ? copy.sitePlanFeatures : labels.sections[section] || labels.sections.overview;
-  const sectionPaths = { overview: '/admin/control', maintenance: '/admin/control/maintenance', servers: '/admin/control/servers', plans: '/admin/control/plans', planFeatures: '/admin/control/plan-features', services: '/admin/control/services', audit: '/admin/control/audit' };
-  const selectedAdminPage = ({ overview: 'siteControl', maintenance: 'siteMaintenance', servers: 'siteServers', plans: 'sitePlans', planFeatures: 'sitePlanFeatures', services: 'siteServices', audit: 'siteAudit' })[section] || 'siteControl';
+  const sectionTitle = section === 'planFeatures' ? copy.sitePlanFeatures : section === 'codes' ? copy.siteCodes : labels.sections[section] || labels.sections.overview;
+  const sectionPaths = { overview: '/admin/control', maintenance: '/admin/control/maintenance', servers: '/admin/control/servers', plans: '/admin/control/plans', planFeatures: '/admin/control/plan-features', codes: '/admin/control/codes', services: '/admin/control/services', audit: '/admin/control/audit' };
+  const selectedAdminPage = ({ overview: 'siteControl', maintenance: 'siteMaintenance', servers: 'siteServers', plans: 'sitePlans', planFeatures: 'sitePlanFeatures', codes: 'siteCodes', services: 'siteServices', audit: 'siteAudit' })[section] || 'siteControl';
 
   const freeFeaturesMap = data?.plans?.find((entry) => entry.plan === 'free')?.features || {};
   const paidFeaturesMap = data?.plans?.find((entry) => entry.plan === 'paid')?.features || {};
@@ -384,10 +394,50 @@ export default function AdminControlPage({ section = 'overview', t, language, us
   const serverPlanRows = <div className="admin-server-plan-list">{visibleGuilds.map((guild) => {
     const expanded = expandedPlanGuildId === guild.guildId;
     const planKey = guild.control?.plan || 'free';
+    const effectivePlan = getEffectiveGuildPlan(guild.guildId, planKey);
+    const chosenDuration = serverDurationPick[guild.guildId] || effectivePlan.durationId || '1m';
     const planFeatures = data?.plans?.find((plan) => plan.plan === planKey)?.features;
+    const applyGuildTier = (nextTier) => {
+      setGuildPlanOverride(guild.guildId, nextTier, nextTier === 'basic' ? 'lifetime' : chosenDuration, 'admin');
+      const backendPlan = nextTier === 'basic' ? 'free' : 'paid';
+      void save({ scope: 'guild', targetId: guild.guildId, changes: { plan: backendPlan } });
+    };
     return <article className={`admin-server-plan-row${expanded ? ' expanded' : ''}`} key={guild.guildId}>
-      <span className="admin-server-copy"><strong>{guild.name}</strong><small>{guild.guildId}</small></span>
-      <fieldset className="admin-plan-choice" disabled={busy}><legend className="sr-only">{`${labels.plan}: ${guild.name}`}</legend>{[['free', labels.free], ['paid', labels.paid]].map(([choice, title]) => <label key={choice} className={planKey === choice ? 'selected' : ''}><input type="radio" name={`server-plan-${guild.guildId}`} value={choice} checked={planKey === choice} onChange={() => void save({ scope: 'guild', targetId: guild.guildId, changes: { plan: choice } })} /><span>{title}</span></label>)}</fieldset>
+      <span className="admin-server-copy">
+        <strong>{guild.name}</strong>
+        <small>
+          {guild.guildId}
+          {effectivePlan.expiresAt ? ` · ${ar ? 'ينتهي' : 'Expires'}: ${formatDashboardTimestamp(effectivePlan.expiresAt, language, t.timestampInvalid)}` : ''}
+        </small>
+      </span>
+      <div className="admin-plan-controls-group">
+        <fieldset className="admin-plan-choice is-three" disabled={busy}>
+          <legend className="sr-only">{`${labels.plan}: ${guild.name}`}</legend>
+          {[['basic', 'Basic'], ['pro', 'Pro'], ['max', 'Max']].map(([choice, title]) => (
+            <label key={choice} className={effectivePlan.tier === choice ? 'selected' : ''}>
+              <input type="radio" name={`server-plan-${guild.guildId}`} value={choice} checked={effectivePlan.tier === choice} onChange={() => applyGuildTier(choice)} />
+              <span>{title}</span>
+            </label>
+          ))}
+        </fieldset>
+        <select
+          aria-label={ar ? `مدة الاشتراك: ${guild.name}` : `Duration: ${guild.name}`}
+          className="admin-duration-select"
+          value={chosenDuration}
+          disabled={busy || effectivePlan.tier === 'basic'}
+          onChange={(e) => {
+            const nextDur = e.target.value;
+            setServerDurationPick((prev) => ({ ...prev, [guild.guildId]: nextDur }));
+            if (effectivePlan.tier !== 'basic') {
+              setGuildPlanOverride(guild.guildId, effectivePlan.tier, nextDur, 'admin');
+            }
+          }}
+        >
+          {DURATION_OPTIONS.map((opt) => (
+            <option key={opt.id} value={opt.id}>{ar ? opt.ar : opt.en}</option>
+          ))}
+        </select>
+      </div>
       <button className="admin-plan-expand" type="button" aria-label={`${expanded ? (ar ? 'إغلاق ميزات' : 'Close features for') : (ar ? 'إدارة ميزات' : 'Manage features for')} ${guild.name}`} aria-expanded={expanded} aria-controls={`plan-features-${guild.guildId}`} onClick={() => setExpandedPlanGuildId((current) => current === guild.guildId ? '' : guild.guildId)}><ChevronDown size={17} aria-hidden="true" /></button>
       {expanded && <section className="admin-plan-guild-features" id={`plan-features-${guild.guildId}`}><header><strong>{ar ? 'ميزات هذا الخادم' : 'Features for this server'}</strong><small>{ar ? `الخطة الأساسية: ${planKey === 'paid' ? labels.paid : labels.free}. اختر لكل ميزة الخطة التي تُحتسب عليها.` : `Base plan: ${planKey === 'paid' ? labels.paid : labels.free}. Choose which plan each feature belongs to.`}</small></header>{features.map(([key, en, arLabel]) => {
         const selectedPlan = guild.control?.feature_plans?.[key] || planKey;
@@ -419,7 +469,7 @@ export default function AdminControlPage({ section = 'overview', t, language, us
         <div className="topbar-actions live-topbar-actions"><UserProfileBadge user={user} ariaLabel={t.account} onNavigate={onNavigate} /><LanguageToggle language={language} onChange={onLanguageToggle} ariaLabel={t.language} /><ThemeToggle language={language} /><button className="live-topbar-signout" type="button" onClick={onSignOut} disabled={authBusy} aria-label={t.signOut}><LogOut size={15} /></button></div>
       </header>
       <main className="page-content live-read-page">
-        <div className="page-heading"><div><div className="eyebrow"><span className="eyebrow-line" />ARGUS ADMINISTRATION</div><h1>{sectionTitle}</h1><p>{section === 'overview' ? labels.overviewSubtitle : section === 'maintenance' ? (ar ? 'إدارة صيانة موقع الويب، البوت بالكامل، أو كل ميزة على حدة.' : 'Manage maintenance for the website, the Discord bot, or individual features.') : section === 'services' ? labels.servicesDescription : section === 'servers' ? labels.serverDescription : section === 'plans' ? labels.planDescription : section === 'planFeatures' ? (ar ? 'اختر لكل ميزة خطة واحدة فقط: مجانية أو مدفوعة.' : 'Assign each feature to Free or Paid; never both.') : labels.auditDescription}</p></div><div className="heading-actions"><button className="tracking-reset-button" type="button" onClick={() => setReload((v) => v + 1)} disabled={busy}><RefreshCw size={15} /> {labels.refresh}</button></div></div>
+        <div className="page-heading"><div><div className="eyebrow"><span className="eyebrow-line" />ARGUS ADMINISTRATION</div><h1>{sectionTitle}</h1><p>{section === 'overview' ? labels.overviewSubtitle : section === 'maintenance' ? (ar ? 'إدارة صيانة موقع الويب، البوت بالكامل، أو كل ميزة على حدة.' : 'Manage maintenance for the website, the Discord bot, or individual features.') : section === 'codes' ? (ar ? 'أنشئ أكواد هدايا عشوائية (100%) أو أكواد خصم مخصصة لصناع المحتوى ومتابعيهم.' : 'Create random gift keys (100%) or custom creator promo codes with flexible discounts and durations.') : section === 'services' ? labels.servicesDescription : section === 'servers' ? labels.serverDescription : section === 'plans' ? labels.planDescription : section === 'planFeatures' ? (ar ? 'اختر لكل ميزة خطة واحدة فقط: مجانية أو مدفوعة.' : 'Assign each feature to Free or Paid; never both.') : labels.auditDescription}</p></div><div className="heading-actions"><button className="tracking-reset-button" type="button" onClick={() => setReload((v) => v + 1)} disabled={busy}><RefreshCw size={15} /> {labels.refresh}</button></div></div>
         {state === 'loading' && <ContentSkeleton variant="overview" label={t.loadingPage(sectionTitle)} />}
         {error && <div className="live-error-state" role="alert"><p>{error}</p><button className="tracking-reset-button" type="button" onClick={() => setReload((v) => v + 1)}>{t.retry}</button></div>}
         {data && <>
@@ -996,6 +1046,246 @@ export default function AdminControlPage({ section = 'overview', t, language, us
             </section>
           )}
           {section === 'services' && <section className="admin-servers-page"><div className="admin-server-toolbar"><label className="admin-search-field"><span className="sr-only">{labels.searchPage}</span><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={labels.searchPage} aria-label={labels.searchPage} /></label><span className="admin-server-total">{data.serverPage?.total ?? 0} {labels.servers}</span></div><div className="admin-server-layout"><div className="admin-server-picker">{serverRows}{!visibleGuilds.length && <p className="live-empty-state">{labels.noServers}</p>}{data.serverPage?.total > data.serverPage?.pageSize && <div className="admin-pagination"><button className="tracking-reset-button" type="button" disabled={busy || serverPage <= 1} onClick={() => setServerPage((page) => Math.max(1, page - 1))}>{labels.previous}</button><span>{serverPage} / {Math.ceil(data.serverPage.total / data.serverPage.pageSize)}</span><button className="tracking-reset-button" type="button" disabled={busy || serverPage >= Math.ceil(data.serverPage.total / data.serverPage.pageSize)} onClick={() => setServerPage((page) => page + 1)}>{labels.next}</button></div>}</div>{guildEditor}</div></section>}
+          {section === 'codes' && (
+            <section className="admin-codes-page">
+              <section className="read-info-card panel admin-code-builder">
+                <div className="read-section-heading">
+                  <div>
+                    <h2>{ar ? 'إنشاء كود خصم أو اشتراك هدية' : 'Create Promo or Gift Code'}</h2>
+                    <p>{ar ? 'اختر بين التوليد العشوائي (للهدايا والتراخيص الفردية) أو كود مخصص لصانع محتوى (مثل LEMON30 بخصم 30%).' : 'Choose Random Key Generation (for single-use gifts) or a Creator Custom Code (e.g., LEMON30 for 30% off).'}</p>
+                  </div>
+                  <Ticket size={18} aria-hidden="true" />
+                </div>
+
+                <div className="features-cat-bar admin-code-mode-tabs" role="tablist">
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={codeMode === 'random'}
+                    className={`features-cat-pill${codeMode === 'random' ? ' is-active' : ''}`}
+                    onClick={() => {
+                      setCodeMode('random');
+                      setDiscountPercent(100);
+                      setCodeMaxUses(1);
+                      setCodeInput(generateRandomPromoCode(targetPlan));
+                    }}
+                  >
+                    <Sparkles size={14} aria-hidden="true" />
+                    <span>{ar ? 'توليد كود عشوائي (هدية / ترخيص)' : 'Random Key Generator'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={codeMode === 'creator'}
+                    className={`features-cat-pill${codeMode === 'creator' ? ' is-active' : ''}`}
+                    onClick={() => {
+                      setCodeMode('creator');
+                      setDiscountPercent(30);
+                      setCodeMaxUses(100);
+                      setCodeInput('');
+                    }}
+                  >
+                    <Ticket size={14} aria-hidden="true" />
+                    <span>{ar ? 'كود صانع محتوى مخصص (خصم %)' : 'Creator / Custom Promo Code'}</span>
+                  </button>
+                </div>
+
+                <form
+                  className="admin-code-form"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    const cleanCode = (codeInput.trim() || generateRandomPromoCode(targetPlan)).toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+                    if (!cleanCode) return;
+                    const newEntry = {
+                      id: `code-${Date.now()}`,
+                      code: cleanCode,
+                      mode: codeMode,
+                      creatorName: codeMode === 'creator' ? (creatorName.trim() || 'Creator Partner') : '',
+                      discountPercent: Math.max(5, Math.min(100, Number(discountPercent) || 30)),
+                      targetPlan,
+                      durationId: codeDurationId,
+                      maxUses: codeMaxUses === '' || Number(codeMaxUses) <= 0 ? null : Number(codeMaxUses),
+                      usedCount: 0,
+                      active: true,
+                      createdAt: new Date().toISOString()
+                    };
+                    const next = [newEntry, ...promoCodes.filter((c) => c.code !== cleanCode)];
+                    setPromoCodes(next);
+                    savePromoCodes(next);
+                    if (codeMode === 'random') {
+                      setCodeInput(generateRandomPromoCode(targetPlan));
+                    } else {
+                      setCodeInput('');
+                      setCreatorName('');
+                    }
+                  }}
+                >
+                  <div className="admin-code-fields">
+                    <label>
+                      <small>{ar ? 'الكود' : 'Code'}</small>
+                      <div className="admin-code-input-row">
+                        <input
+                          dir="ltr"
+                          type="text"
+                          value={codeInput}
+                          onChange={(e) => setCodeInput(e.target.value.toUpperCase())}
+                          placeholder={codeMode === 'creator' ? 'LEMON30' : 'ARGUS-PRO-XXXX-XXXX'}
+                          required
+                        />
+                        {codeMode === 'random' && (
+                          <button type="button" className="tracking-reset-button" onClick={() => setCodeInput(generateRandomPromoCode(targetPlan))}>
+                            {ar ? 'توليد جديد' : 'Regenerate'}
+                          </button>
+                        )}
+                      </div>
+                    </label>
+
+                    {codeMode === 'creator' && (
+                      <label>
+                        <small>{ar ? 'اسم صانع المحتوى / الشريك' : 'Creator / Partner name'}</small>
+                        <input
+                          type="text"
+                          value={creatorName}
+                          onChange={(e) => setCreatorName(e.target.value)}
+                          placeholder={ar ? 'مثال: قناة أحمد / MrLemon' : 'e.g. MrLemon'}
+                        />
+                      </label>
+                    )}
+
+                    <label>
+                      <small>{ar ? 'نسبة الخصم (%)' : 'Discount (%)'}</small>
+                      <div className="admin-discount-row">
+                        <input
+                          type="number"
+                          min="5"
+                          max="100"
+                          value={discountPercent}
+                          onChange={(e) => setDiscountPercent(Number(e.target.value))}
+                        />
+                        <div className="admin-discount-presets">
+                          {[30, 50, 100].map((pct) => (
+                            <button key={pct} type="button" className={discountPercent === pct ? 'is-active' : ''} onClick={() => setDiscountPercent(pct)}>
+                              {pct === 100 ? (ar ? '100% مجاني' : '100% Free') : `${pct}%`}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    </label>
+
+                    <label>
+                      <small>{ar ? 'الخطة المستهدفة' : 'Target plan'}</small>
+                      <select value={targetPlan} onChange={(e) => setTargetPlan(e.target.value)}>
+                        <option value="pro">Pro</option>
+                        <option value="max">Max (3-Server Bundle)</option>
+                        <option value="both">{ar ? 'Pro و Max معاً' : 'Both Pro & Max'}</option>
+                      </select>
+                    </label>
+
+                    <label>
+                      <small>{ar ? 'مدة الاشتراك الممنوحة' : 'Subscription duration'}</small>
+                      <select value={codeDurationId} onChange={(e) => setCodeDurationId(e.target.value)}>
+                        {DURATION_OPTIONS.map((opt) => (
+                          <option key={opt.id} value={opt.id}>{ar ? opt.ar : opt.en}</option>
+                        ))}
+                      </select>
+                    </label>
+
+                    <label>
+                      <small>{ar ? 'الحد الأقصى للاستخدام (فارغ = مفتوح)' : 'Max uses (empty = unlimited)'}</small>
+                      <input
+                        type="number"
+                        min="1"
+                        value={codeMaxUses}
+                        onChange={(e) => setCodeMaxUses(e.target.value)}
+                        placeholder={ar ? 'مثال: 1 أو 100' : 'e.g. 1 or 100'}
+                      />
+                    </label>
+                  </div>
+
+                  <div className="admin-code-submit-row">
+                    <button type="submit" className="landing-primary-button">
+                      <Ticket size={15} aria-hidden="true" />
+                      <span>{ar ? 'حفظ وإنشاء الكود' : 'Create & Save Code'}</span>
+                    </button>
+                  </div>
+                </form>
+              </section>
+
+              <section className="read-info-card panel">
+                <div className="read-section-heading">
+                  <div>
+                    <h2>{ar ? 'الأكواد النشطة والمسجلة' : 'Active & Saved Codes'}</h2>
+                    <p>{ar ? `إجمالي الأكواد: ${promoCodes.length}` : `Total codes: ${promoCodes.length}`}</p>
+                  </div>
+                </div>
+                {promoCodes.length ? (
+                  <div className="admin-codes-list">
+                    {promoCodes.map((item) => {
+                      const durObj = DURATION_OPTIONS.find((d) => d.id === item.durationId);
+                      return (
+                        <article key={item.id} className={`admin-code-row${item.active ? '' : ' is-inactive'}`}>
+                          <div className="admin-code-main">
+                            <code dir="ltr">{item.code}</code>
+                            <span className={`admin-code-mode-badge is-${item.mode}`}>
+                              {item.mode === 'creator' ? (ar ? `صانع محتوى${item.creatorName ? `: ${item.creatorName}` : ''}` : `Creator${item.creatorName ? `: ${item.creatorName}` : ''}`) : (ar ? 'توليد عشوائي' : 'Random Key')}
+                            </span>
+                            <span className="admin-code-discount-pill">{item.discountPercent}%</span>
+                          </div>
+                          <div className="admin-code-meta">
+                            <span>{item.targetPlan === 'both' ? 'Pro / Max' : item.targetPlan.toUpperCase()}</span>
+                            <span>{durObj ? (ar ? durObj.ar : durObj.en) : item.durationId}</span>
+                            <span>{ar ? 'الاستخدام:' : 'Uses:'} {item.usedCount || 0} / {item.maxUses ?? '∞'}</span>
+                          </div>
+                          <div className="admin-code-actions">
+                            <button
+                              type="button"
+                              className="tracking-reset-button"
+                              onClick={async () => {
+                                try {
+                                  await navigator.clipboard.writeText(item.code);
+                                  setCopiedCodeId(item.id);
+                                  window.setTimeout(() => setCopiedCodeId(''), 1500);
+                                } catch {}
+                              }}
+                            >
+                              {copiedCodeId === item.id ? <Check size={13} /> : <Copy size={13} />}
+                              <span>{copiedCodeId === item.id ? (ar ? 'نُسخ' : 'Copied') : (ar ? 'نسخ' : 'Copy')}</span>
+                            </button>
+                            <button
+                              type="button"
+                              className="tracking-reset-button"
+                              onClick={() => {
+                                const next = promoCodes.map((c) => (c.id === item.id ? { ...c, active: !c.active } : c));
+                                setPromoCodes(next);
+                                savePromoCodes(next);
+                              }}
+                            >
+                              <Power size={13} />
+                              <span>{item.active ? (ar ? 'تعطيل' : 'Disable') : (ar ? 'تفعيل' : 'Enable')}</span>
+                            </button>
+                            <button
+                              type="button"
+                              className="tracking-reset-button is-danger"
+                              aria-label={ar ? 'حذف الكود' : 'Delete code'}
+                              onClick={() => {
+                                const next = promoCodes.filter((c) => c.id !== item.id);
+                                setPromoCodes(next);
+                                savePromoCodes(next);
+                              }}
+                            >
+                              <Trash2 size={13} />
+                            </button>
+                          </div>
+                        </article>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <p className="live-empty-state">{ar ? 'لا توجد أكواد بعد.' : 'No promo codes created yet.'}</p>
+                )}
+              </section>
+            </section>
+          )}
           {section === 'audit' && <section className="read-info-card panel"><div className="read-section-heading"><div><h2>{labels.audit}</h2><p>{data.audit?.length || 0} / 30 · {labels.auditDescription}</p></div><ScrollText size={17} /></div>{auditList}</section>}
           {section === 'planFeatures' && (
             <section className="admin-plans-page">

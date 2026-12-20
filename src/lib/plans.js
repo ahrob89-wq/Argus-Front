@@ -11,6 +11,9 @@ export const PLAN_CATALOG = {
     id: 'basic',
     priceUsd: '$0',
     priceNumber: 0,
+    yearlyPriceUsd: '$0',
+    yearlyPriceNumber: 0,
+    yearlyFullPriceUsd: '$0',
     limits: {
       backupStorageMb: 5,
       channelExceptions: 5,
@@ -54,6 +57,10 @@ export const PLAN_CATALOG = {
     id: 'pro',
     priceUsd: '$4.99',
     priceNumber: 4.99,
+    yearlyPriceUsd: '$35.99',
+    yearlyPriceNumber: 35.99,
+    yearlyFullPriceUsd: '$59.88',
+    yearlyMonthlyEquivalent: '$2.99',
     popular: true,
     limits: {
       backupStorageMb: 25,
@@ -98,6 +105,10 @@ export const PLAN_CATALOG = {
     id: 'max',
     priceUsd: '$11.99',
     priceNumber: 11.99,
+    yearlyPriceUsd: '$85.99',
+    yearlyPriceNumber: 85.99,
+    yearlyFullPriceUsd: '$143.88',
+    yearlyMonthlyEquivalent: '$7.16',
     bundle: true,
     limits: {
       backupStorageMb: 100,

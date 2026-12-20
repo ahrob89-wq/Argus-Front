@@ -11,6 +11,7 @@ export default function PlansPage({ language = 'en', authenticated = false, onLa
   const copy = publicPagesCopy[language] || publicPagesCopy.en;
   const DirectionArrow = ar ? ArrowUpLeft : ArrowUpRight;
   const accountButton = authenticated ? copy.dashboardButton : copy.login;
+  const [billingCycle, setBillingCycle] = useState('yearly');
   const [promoInput, setPromoInput] = useState('');
   const [appliedPromo, setAppliedPromo] = useState(null);
   const [promoError, setPromoError] = useState('');
@@ -75,6 +76,27 @@ export default function PlansPage({ language = 'en', authenticated = false, onLa
           <p className="landing-eyebrow"><span />{pageText.eyebrow}</p>
           <h1>{pageText.title}</h1>
           <p className="plans-hero-sub">{pageText.subtitle}</p>
+          <div className="plans-billing-switch" role="tablist" aria-label={ar ? 'دورة الفوترة' : 'Billing cycle'}>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={billingCycle === 'monthly'}
+              className={`plans-billing-btn${billingCycle === 'monthly' ? ' is-active' : ''}`}
+              onClick={() => setBillingCycle('monthly')}
+            >
+              <span>{ar ? 'اشتراك شهري' : 'Monthly'}</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={billingCycle === 'yearly'}
+              className={`plans-billing-btn${billingCycle === 'yearly' ? ' is-active' : ''}`}
+              onClick={() => setBillingCycle('yearly')}
+            >
+              <span>{ar ? 'اشتراك سنوي' : 'Yearly'}</span>
+              <span className="plans-billing-save-pill">{ar ? 'وفر 40%' : 'Save 40%'}</span>
+            </button>
+          </div>
           <form
             className="plans-promo-bar panel"
             onSubmit={(e) => {
@@ -117,10 +139,18 @@ export default function PlansPage({ language = 'en', authenticated = false, onLa
             const planCopy = plan.copy[ar ? 'ar' : 'en'];
             const Icon = id === 'max' ? Crown : id === 'pro' ? Sparkles : Layers;
             const promoApplies = appliedPromo && id !== 'basic' && (appliedPromo.targetPlan === 'both' || appliedPromo.targetPlan === id);
-            const discountedUsd = promoApplies
-              ? `$${(plan.priceNumber * (1 - appliedPromo.discountPercent / 100)).toFixed(2)}`
-              : null;
+            const isYearly = billingCycle === 'yearly' && id !== 'basic';
+            const baseAmount = isYearly ? plan.yearlyPriceNumber : plan.priceNumber;
+            const basePriceStr = isYearly ? plan.yearlyPriceUsd : plan.priceUsd;
+            const finalAmount = promoApplies
+              ? `$${(baseAmount * (1 - appliedPromo.discountPercent / 100)).toFixed(2)}`
+              : basePriceStr;
             const promoDur = promoApplies ? DURATION_OPTIONS.find((d) => d.id === appliedPromo.durationId) : null;
+            const periodLabel = promoDur
+              ? (ar ? promoDur.ar : promoDur.en)
+              : isYearly
+                ? (ar ? `سنوياً (${plan.yearlyMonthlyEquivalent}/شهر · بدل ${plan.yearlyFullPriceUsd})` : `per year (${plan.yearlyMonthlyEquivalent}/mo · instead of ${plan.yearlyFullPriceUsd})`)
+                : planCopy.period;
             return (
               <article key={id} className={`panel plans-tier-card is-${id}${plan.popular ? ' is-popular' : ''}`}>
                 <div className="plans-tier-head">
@@ -128,23 +158,29 @@ export default function PlansPage({ language = 'en', authenticated = false, onLa
                     <span className={`plans-tier-icon is-${id}`}><Icon size={18} aria-hidden="true" /></span>
                     <div>
                       <h2>{planCopy.name}</h2>
-                      <small>{planCopy.period}</small>
+                      <small>{isYearly ? (ar ? 'دفع سنوي · وفر 40%' : 'Billed yearly · Save 40%') : planCopy.period}</small>
                     </div>
                   </div>
                   <span className={`plans-tier-badge is-${id}`}>{planCopy.badge}</span>
                 </div>
 
                 <div className="plans-tier-price">
-                  {discountedUsd ? (
+                  {promoApplies ? (
                     <>
-                      <strong>{discountedUsd}</strong>
-                      <del>{plan.priceUsd}</del>
+                      <strong>{finalAmount}</strong>
+                      <del>{basePriceStr}</del>
                       <span className="plans-discount-chip">-{appliedPromo.discountPercent}%</span>
                     </>
+                  ) : isYearly ? (
+                    <>
+                      <strong>{basePriceStr}</strong>
+                      <del>{plan.yearlyFullPriceUsd}</del>
+                      <span className="plans-discount-chip">-40%</span>
+                    </>
                   ) : (
-                    <strong>{plan.priceUsd}</strong>
+                    <strong>{basePriceStr}</strong>
                   )}
-                  <span>{promoDur ? (ar ? promoDur.ar : promoDur.en) : planCopy.period}</span>
+                  <span>{periodLabel}</span>
                 </div>
 
                 <p className="plans-tier-tagline">{planCopy.tagline}</p>

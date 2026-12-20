@@ -12,6 +12,7 @@ import ArgusChatbot from './components/ArgusChatbot.jsx';
 
 const LandingPage = lazy(() => import('./components/LandingPage.jsx'));
 const PublicInfoPage = lazy(() => import('./components/PublicInfoPage.jsx'));
+const PlansPage = lazy(() => import('./components/PlansPage.jsx'));
 const RoutePage = lazy(() => import('./components/RoutePage.jsx'));
 const GuildSelectionPage = lazy(() => import('./components/GuildSelectionPage.jsx'));
 const ProfileComingSoonPage = lazy(() => import('./components/ProfileComingSoonPage.jsx'));
@@ -361,6 +362,10 @@ function DashboardApp() {
   }
   if (route.name === 'public-page') {
     return <PublicInfoPage page={route.page} featureSlug={route.featureSlug || null} legalDoc={route.legalDoc || 'privacy'} language={language} authenticated={auth.status === 'authenticated'}
+      onLanguageToggle={changeLanguage} onNavigate={navigate} onLogin={() => navigate(auth.status === 'authenticated' ? '/guilds' : '/login')} />;
+  }
+  if (route.name === 'plans') {
+    return <PlansPage language={language} authenticated={auth.status === 'authenticated'}
       onLanguageToggle={changeLanguage} onNavigate={navigate} onLogin={() => navigate(auth.status === 'authenticated' ? '/guilds' : '/login')} />;
   }
 

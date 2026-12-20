@@ -68,6 +68,7 @@ function PublicHeader({ language, copy, authenticated, onLanguageToggle, onLogin
       </a>
       <nav className="landing-nav" aria-label={copy.navigation}>
         <a className={copy.currentPage === 'features' ? 'is-current' : ''} href="/features">{copy.featuresLink}</a>
+        <a href="/plans">{language === 'ar' ? 'الخطط' : 'Plans'}</a>
         <a className={copy.currentPage === 'privacy' ? 'is-current' : ''} href="/privacy">{copy.privacyLink}</a>
         <a className={['setup', 'setup-commands'].includes(copy.currentPage) ? 'is-current' : ''} href="/setup">{copy.setupLink}</a>
       </nav>

@@ -174,6 +174,7 @@ export default function LandingPage({ language, authenticated, onLanguageToggle,
               </a>
             </div>
           </div>
+          <a href="/plans">{language === 'ar' ? 'الخطط' : 'Plans'}</a>
           <a href="/privacy">{copy.privacyLink}</a>
           <a href="/setup">{copy.setupLink}</a>
         </nav>

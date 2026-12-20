@@ -9,6 +9,7 @@ import { ContentSkeleton } from './LoadingSkeleton.jsx';
 import { getAdminControl, saveAdminControl } from '../lib/api.js';
 import { formatDashboardTimestamp } from '../lib/formatters.js';
 import { getDashboardCopy } from '../dashboardCopy.js';
+import { PLAN_CATALOG, PLAN_IDS } from '../lib/plans.js';
 
 const features = [
   ['antiNuke', 'Anti-Nuke', 'مكافحة التخريب'], ['raidDefense', 'Raid defense', 'حماية الغارات'],
@@ -89,6 +90,19 @@ export default function AdminControlPage({ section = 'overview', t, language, us
   const [serverFilter, setServerFilter] = useState('all');
   const [copiedGuildId, setCopiedGuildId] = useState('');
   const [savingPlanKey, setSavingPlanKey] = useState('');
+  const [planLimitsDraft, setPlanLimitsDraft] = useState(() => {
+    try {
+      const saved = JSON.parse(window.localStorage.getItem('argus-plan-limits-preview') || 'null');
+      if (saved && typeof saved === 'object') return saved;
+    } catch {
+      // Fallback to defaults.
+    }
+    return {
+      basic: { ...PLAN_CATALOG.basic.limits },
+      pro: { ...PLAN_CATALOG.pro.limits },
+      max: { ...PLAN_CATALOG.max.limits }
+    };
+  });
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [reload, setReload] = useState(0);
   const handledExpiry = useRef(false);
@@ -961,10 +975,92 @@ export default function AdminControlPage({ section = 'overview', t, language, us
               </div>
             </section>
           )}
-          {section === 'plans' && <section className="admin-plans-page"><p className="admin-note">{ar ? 'اختر خطة لكل خادم، ثم افتح السهم لتخصيص ميزاته وحده.' : 'Choose a plan for each server, then expand its row to customize individual features.'}</p><section className="read-info-card panel"><div className="read-section-heading"><div><h2>{ar ? 'ربط الخوادم بالخطط' : 'Assign server plans'}</h2><p>{ar ? 'اختر الخطة المجانية أو المدفوعة لكل خادم.' : 'Choose a Free or Paid plan for each server.'}</p></div><Layers size={17} /></div><div className="admin-server-toolbar"><label className="admin-search-field"><span className="sr-only">{labels.searchPage}</span><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={labels.searchPage} aria-label={labels.searchPage} /></label><span className="admin-server-total">{data.serverPage?.total ?? 0} {labels.servers}</span></div>{serverPlanRows}{!visibleGuilds.length && <p className="live-empty-state">{labels.noServers}</p>}{data.serverPage?.total > data.serverPage?.pageSize && <div className="admin-pagination"><button className="tracking-reset-button" type="button" disabled={busy || serverPage <= 1} onClick={() => setServerPage((page) => Math.max(1, page - 1))}>{labels.previous}</button><span>{serverPage} / {Math.ceil(data.serverPage.total / data.serverPage.pageSize)}</span><button className="tracking-reset-button" type="button" disabled={busy || serverPage >= Math.ceil(data.serverPage.total / data.serverPage.pageSize)} onClick={() => setServerPage((page) => page + 1)}>{labels.next}</button></div>}</section><h2 className="admin-page-subheading">{labels.planFeatures}</h2>{planMatrix}</section>}
+          {section === 'plans' && (
+            <section className="admin-plans-page">
+              <p className="admin-note">{ar ? 'اختر خطة لكل خادم، ثم افتح السهم لتخصيص ميزاته وحده.' : 'Choose a plan for each server, then expand its row to customize individual features.'}</p>
+              <section className="read-info-card panel">
+                <div className="read-section-heading">
+                  <div><h2>{ar ? 'ربط الخوادم بالخطط' : 'Assign server plans'}</h2><p>{ar ? 'اختر الخطة المجانية أو المدفوعة لكل خادم (مع دعم حزمة Max حتى 3 سيرفرات).' : 'Choose a Free or Paid plan for each server (Max supports up to 3-server bundle).'}</p></div>
+                  <a className="tracking-reset-button" href="/plans" onClick={(e) => { e.preventDefault(); onNavigate('/plans'); }}>{ar ? 'معاينة صفحة /plans' : 'Preview /plans'}</a>
+                </div>
+                <div className="admin-server-toolbar">
+                  <label className="admin-search-field"><span className="sr-only">{labels.searchPage}</span><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={labels.searchPage} aria-label={labels.searchPage} /></label>
+                  <span className="admin-server-total">{data.serverPage?.total ?? 0} {labels.servers}</span>
+                </div>
+                {serverPlanRows}
+                {!visibleGuilds.length && <p className="live-empty-state">{labels.noServers}</p>}
+                {data.serverPage?.total > data.serverPage?.pageSize && <div className="admin-pagination"><button className="tracking-reset-button" type="button" disabled={busy || serverPage <= 1} onClick={() => setServerPage((page) => Math.max(1, page - 1))}>{labels.previous}</button><span>{serverPage} / {Math.ceil(data.serverPage.total / data.serverPage.pageSize)}</span><button className="tracking-reset-button" type="button" disabled={busy || serverPage >= Math.ceil(data.serverPage.total / data.serverPage.pageSize)} onClick={() => setServerPage((page) => page + 1)}>{labels.next}</button></div>}
+              </section>
+              <h2 className="admin-page-subheading">{labels.planFeatures}</h2>
+              {planMatrix}
+            </section>
+          )}
           {section === 'services' && <section className="admin-servers-page"><div className="admin-server-toolbar"><label className="admin-search-field"><span className="sr-only">{labels.searchPage}</span><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={labels.searchPage} aria-label={labels.searchPage} /></label><span className="admin-server-total">{data.serverPage?.total ?? 0} {labels.servers}</span></div><div className="admin-server-layout"><div className="admin-server-picker">{serverRows}{!visibleGuilds.length && <p className="live-empty-state">{labels.noServers}</p>}{data.serverPage?.total > data.serverPage?.pageSize && <div className="admin-pagination"><button className="tracking-reset-button" type="button" disabled={busy || serverPage <= 1} onClick={() => setServerPage((page) => Math.max(1, page - 1))}>{labels.previous}</button><span>{serverPage} / {Math.ceil(data.serverPage.total / data.serverPage.pageSize)}</span><button className="tracking-reset-button" type="button" disabled={busy || serverPage >= Math.ceil(data.serverPage.total / data.serverPage.pageSize)} onClick={() => setServerPage((page) => page + 1)}>{labels.next}</button></div>}</div>{guildEditor}</div></section>}
           {section === 'audit' && <section className="read-info-card panel"><div className="read-section-heading"><div><h2>{labels.audit}</h2><p>{data.audit?.length || 0} / 30 · {labels.auditDescription}</p></div><ScrollText size={17} /></div>{auditList}</section>}
-          {section === 'planFeatures' && <section className="admin-plans-page"><p className="admin-note">{ar ? 'كل ميزة تتبع خطة واحدة فقط. تفعيلها في خطة يطفئها تلقائيًا في الخطة الأخرى؛ وإطفاؤها يزيلها من الخطتين.' : 'Each feature belongs to one plan only. Enabling it in one plan turns it off in the other; disabling it removes it from both.'}</p>{planMatrix}</section>}
+          {section === 'planFeatures' && (
+            <section className="admin-plans-page">
+              <p className="admin-note">{ar ? 'كل ميزة تتبع خطة واحدة فقط. تفعيلها في خطة يطفئها تلقائيًا في الخطة الأخرى؛ وإطفاؤها يزيلها من الخطتين.' : 'Each feature belongs to one plan only. Enabling it in one plan turns it off in the other; disabling it removes it from both.'}</p>
+              {planMatrix}
+              <section className="read-info-card panel admin-limits-matrix-card">
+                <div className="read-section-heading">
+                  <div>
+                    <h2>{ar ? 'جدول حدود الخطط الثلاث (Basic / Pro / Max)' : '3-Tier Plan Limits Matrix (Basic / Pro / Max)'}</h2>
+                    <p>{ar ? 'معاينة وتعديل الحدود الرقمية لكل خطة (مساحة النسخ الاحتياطي، القنوات، الكلمات، AI، وحزمة السيرفرات).' : 'Preview & tune numeric quotas across Basic, Pro, and Max (storage, channels, words, AI, and bundle size).'}</p>
+                  </div>
+                  <a className="tracking-reset-button" href="/plans" onClick={(e) => { e.preventDefault(); onNavigate('/plans'); }}>{ar ? 'فتح صفحة /plans' : 'Open /plans'}</a>
+                </div>
+                <div className="admin-limits-table-wrap">
+                  <table className="admin-limits-table">
+                    <thead>
+                      <tr>
+                        <th>{ar ? 'الحد / الحصة' : 'Quota / Limit'}</th>
+                        {PLAN_IDS.map((pid) => (
+                          <th key={pid}>{PLAN_CATALOG[pid].copy[ar ? 'ar' : 'en'].name} ({PLAN_CATALOG[pid].priceUsd})</th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {[
+                        ['backupStorageMb', ar ? 'مساحة النسخ الاحتياطي (MB)' : 'Backup Storage (MB)'],
+                        ['channelExceptions', ar ? 'القنوات المستثناة (فارغ = غير محدود)' : 'Channel Exceptions (empty = unlimited)'],
+                        ['blockedWords', ar ? 'كلمات الفلتر (فارغ = غير محدود)' : 'Blocked Words (empty = unlimited)'],
+                        ['aiChecksPerDay', ar ? 'فحوصات AI يومياً (فارغ = غير محدود)' : 'AI Checks / Day (empty = unlimited)'],
+                        ['retentionDays', ar ? 'الاحتفاظ بالسجلات (أيام)' : 'Log Retention (Days)'],
+                        ['bundleServers', ar ? 'السيرفرات المشمولة (Bundle)' : 'Included Servers (Bundle)']
+                      ].map(([fieldKey, fieldLabel]) => (
+                        <tr key={fieldKey}>
+                          <td>{fieldLabel}</td>
+                          {PLAN_IDS.map((pid) => {
+                            const val = planLimitsDraft[pid]?.[fieldKey];
+                            return (
+                              <td key={pid}>
+                                <input
+                                  type="number"
+                                  min="0"
+                                  className="admin-limit-input"
+                                  value={val === null || val === undefined ? '' : val}
+                                  placeholder={ar ? 'غير محدود' : 'Unlimited'}
+                                  onChange={(e) => {
+                                    const raw = e.target.value.trim();
+                                    const parsed = raw === '' ? null : Math.max(0, Number(raw) || 0);
+                                    setPlanLimitsDraft((prev) => {
+                                      const next = { ...prev, [pid]: { ...prev[pid], [fieldKey]: parsed } };
+                                      try { window.localStorage.setItem('argus-plan-limits-preview', JSON.stringify(next)); } catch {}
+                                      return next;
+                                    });
+                                  }}
+                                />
+                              </td>
+                            );
+                          })}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            </section>
+          )}
         </>}
         <footer className="page-footer"><span><Shield size={14} />{copy.adminHealthNote}</span><span>ARGUS SECURITY · {new Date().getUTCFullYear()}</span></footer>
       </main>

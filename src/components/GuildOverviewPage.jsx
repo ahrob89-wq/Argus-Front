@@ -10,6 +10,8 @@ import { showRavenToast } from './RavenToast.jsx';
 import { getCachedGuildOverview, getGuildOverview, postGuildAction } from '../lib/api.js';
 import { formatDashboardTimestamp } from '../lib/formatters.js';
 import { localizeEventSummary, localizeEventType } from '../lib/eventLocalization.js';
+import { getPlanInfo, resolvePlanTier } from '../lib/plans.js';
+import PlanUpgradeBanner, { PlanBadge } from './PlanUpgradeBanner.jsx';
 
 const SecurityActivityChart = lazy(() => import('./SecurityActivityChart.jsx'));
 const SeverityBreakdownChart = lazy(() => import('./SeverityBreakdownChart.jsx'));
@@ -261,6 +263,7 @@ export default function GuildOverviewPage({ t, language, guild, user, siteAdmin,
           <div className="page-heading">
             <div><div className="eyebrow"><span className="eyebrow-line" />ARGUS COMMAND CENTER</div><h1>{t.securityOverview}</h1><p>{guild.name} · {t.liveSubtitle}</p></div>
             <div className="heading-actions">
+              <PlanBadge plan={guild?.plan || 'basic'} language={language} onClick={() => onNavigate('/plans')} />
               {canRunSetup && (
                 <button
                   type="button"
@@ -285,6 +288,28 @@ export default function GuildOverviewPage({ t, language, guild, user, siteAdmin,
               <span>{t.generatedAt}: <time dateTime={overview.generatedAt}>{formatDashboardTimestamp(overview.generatedAt, language, t.timestampInvalid)}</time></span>
             </div>
           )}
+          {(() => {
+            const tier = resolvePlanTier(guild?.plan);
+            const info = getPlanInfo(tier, language);
+            if (tier === 'max') return null;
+            const target = tier === 'basic' ? 'pro' : 'max';
+            const ar = language === 'ar';
+            return (
+              <PlanUpgradeBanner
+                compact
+                currentPlan={tier}
+                targetPlan={target}
+                language={language}
+                onNavigate={onNavigate}
+                title={ar
+                  ? `السيرفر على خطة ${info.name} — ${target === 'pro' ? 'افتح العزل الذكي و AI و 25 MB للنسخ' : 'احصل على AI مفتوح ونسخ تلقائي وحزمة 3 سيرفرات'}`
+                  : `Server is on ${info.name} — ${target === 'pro' ? 'Unlock Quarantine, Gemini AI & 25 MB backups' : 'Unlock unlimited AI, auto-backups & 3-server bundle'}`}
+                description={ar
+                  ? (target === 'pro' ? 'ترفع Pro مساحة النسخ إلى 25 MB وتفتح الاستعادة الجزئية وفك اختصارات الروابط.' : 'تغطي Max حتى 3 سيرفرات باشتراك واحد مع 100 MB وسجل 90 يوماً.')
+                  : (target === 'pro' ? 'Pro upgrades backup storage to 25 MB, adds Partial Restore, and enables link unshortening.' : 'Max covers up to 3 servers under one plan with 100 MB storage and 90-day logs.')}
+              />
+            );
+          })()}
           {overviewState === 'error' && <p className="live-error-state" role="alert">{t.overviewUnavailable}</p>}
           {overviewState === 'stale' && <p className="live-stale-state" role="status">{t.staleData}</p>}
           {overviewState === 'loading' && <ContentSkeleton variant="overview" label={t.loadingOverview} />}

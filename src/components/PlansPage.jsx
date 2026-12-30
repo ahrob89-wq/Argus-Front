@@ -1,7 +1,7 @@
-import { useRef, useState } from 'react';
-import { ArrowUpLeft, ArrowUpRight, Check, CreditCard, Crown, Layers, LockKeyhole, MessageCircle, Server, ShieldCheck, Sparkles, Ticket, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowUpLeft, ArrowUpRight, Check, CheckCircle2, Copy, CreditCard, Crown, Layers, LockKeyhole, MessageCircle, Server, ShieldCheck, Sparkles, Ticket, X } from 'lucide-react';
 import { DURATION_OPTIONS, PLAN_CATALOG, PLAN_COMPARISON_ROWS, PLAN_IDS, findPromoCode } from '../lib/plans.js';
-import { createPaymegateCheckout } from '../lib/api.js';
+import { createPaymegateCheckout, getBillingOrder, getGuilds } from '../lib/api.js';
 import { publicPagesCopy } from '../publicPagesCopy.js';
 import ArgusMark from './ArgusMark.jsx';
 import LanguageToggle from './LanguageToggle.jsx';
@@ -19,7 +19,73 @@ export default function PlansPage({ language = 'en', authenticated = false, onLa
   const [appliedPromo, setAppliedPromo] = useState(null);
   const [promoError, setPromoError] = useState('');
   const [checkoutBusyPlan, setCheckoutBusyPlan] = useState('');
+  const [guilds, setGuilds] = useState([]);
+  const [selectedGuildId, setSelectedGuildId] = useState('');
+  const [paymentBanner, setPaymentBanner] = useState(null);
+  const [orderDetails, setOrderDetails] = useState(null);
+  const [copiedOrderId, setCopiedOrderId] = useState(false);
   const promoInputRef = useRef(null);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const payment = params.get('payment');
+    const orderId = params.get('order') || '';
+    if (payment === 'success') {
+      setPaymentBanner({ status: 'success', orderId });
+    } else if (payment === 'canceled') {
+      setPaymentBanner({ status: 'canceled', orderId });
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!authenticated) return;
+    let active = true;
+    getGuilds()
+      .then((res) => {
+        if (!active) return;
+        const list = Array.isArray(res?.guilds) ? res.guilds : Array.isArray(res) ? res : [];
+        setGuilds(list);
+      })
+      .catch(() => {});
+    return () => { active = false; };
+  }, [authenticated]);
+
+  useEffect(() => {
+    if (!authenticated || paymentBanner?.status !== 'success' || !paymentBanner?.orderId) return;
+    let active = true;
+    let attempts = 0;
+    const poll = async () => {
+      attempts += 1;
+      try {
+        const res = await getBillingOrder(paymentBanner.orderId);
+        if (!active) return;
+        if (res?.order) {
+          setOrderDetails(res.order);
+          if (res.order.status === 'paid' || res.order.status === 'failed' || res.order.status === 'expired') {
+            return;
+          }
+        }
+      } catch {
+        // Ignore transient errors during polling.
+      }
+      if (active && attempts < 6) {
+        setTimeout(poll, 2500);
+      }
+    };
+    void poll();
+    return () => { active = false; };
+  }, [authenticated, paymentBanner]);
+
+  const handleCopyOrder = async (orderId) => {
+    if (!orderId) return;
+    try {
+      await navigator.clipboard.writeText(orderId);
+      setCopiedOrderId(true);
+      setTimeout(() => setCopiedOrderId(false), 1800);
+    } catch {
+      // Ignore clipboard error.
+    }
+  };
 
   const handleReflectWhatsApp = (planId, planName, finalAmountStr, isYearly) => {
     const cycleLabel = isYearly
@@ -60,6 +126,7 @@ export default function PlansPage({ language = 'en', authenticated = false, onLa
       const result = await createPaymegateCheckout({
         plan: planId,
         billingCycle,
+        guildId: selectedGuildId || null,
         promoCode: appliedPromo?.code || null
       });
       const redirectUrl = result?.checkoutUrl || result?.invoiceUrl;
@@ -153,6 +220,99 @@ export default function PlansPage({ language = 'en', authenticated = false, onLa
       </header>
 
       <main className="plans-page-main">
+        {paymentBanner && (
+          <section
+            className={`panel plans-receipt-banner is-${paymentBanner.status}`}
+            aria-live="polite"
+          >
+            <div className="plans-receipt-main">
+              <span className="plans-receipt-icon" aria-hidden="true">
+                {paymentBanner.status === 'success' ? <CheckCircle2 size={22} /> : <X size={20} />}
+              </span>
+              <div className="plans-receipt-copy">
+                <strong>
+                  {paymentBanner.status === 'success'
+                    ? (orderDetails?.status === 'paid'
+                        ? (ar ? 'تم تأكيد الدفع وتفعيل اشتراكك بنجاح!' : 'Payment confirmed and subscription activated!')
+                        : (ar ? 'تم استلام طلبك بنجاح — جارٍ تأكيد الدفع تلقائياً' : 'Payment received — confirming your subscription automatically'))
+                    : (ar ? 'تم إلغاء عملية الدفع' : 'Payment was canceled')}
+                </strong>
+                <p>
+                  {paymentBanner.status === 'success'
+                    ? (orderDetails?.guild_id
+                        ? (ar ? 'تم ربط الاشتراك بسيرفرك تلقائياً. يمكنك إدارة المقاعد والفواتير من ملفك الشخصي.' : 'Your plan has been linked to your server automatically. Manage seats and invoices in your Profile.')
+                        : (ar ? 'يمكنك الآن ربط خطتك بالسيرفر الذي تريده وإدارة الفواتير من صفحة الملف الشخصي.' : 'You can now assign your plan to a server and view your receipt in your Profile.'))
+                    : (ar ? 'لم يتم خصم أي مبلغ. يمكنك المحاولة مجدداً في أي وقت.' : 'No charge was made. You can try again anytime.')}
+                </p>
+                {(paymentBanner.orderId || orderDetails) && (
+                  <div className="plans-receipt-meta">
+                    {paymentBanner.orderId && (
+                      <button
+                        type="button"
+                        className="profile-id-pill"
+                        onClick={() => handleCopyOrder(paymentBanner.orderId)}
+                        title={ar ? 'نسخ رقم الطلب' : 'Copy Order ID'}
+                      >
+                        <code dir="ltr">{paymentBanner.orderId}</code>
+                        {copiedOrderId ? <Check size={12} aria-hidden="true" /> : <Copy size={12} aria-hidden="true" />}
+                      </button>
+                    )}
+                    {orderDetails?.plan && (
+                      <span className="plans-receipt-tag">{orderDetails.plan.toUpperCase()}</span>
+                    )}
+                    {orderDetails?.amount_usd !== undefined && orderDetails?.amount_usd !== null && (
+                      <span className="plans-receipt-tag" dir="ltr">${Number(orderDetails.amount_usd).toFixed(2)}</span>
+                    )}
+                    {orderDetails?.status && (
+                      <span className={`plans-receipt-status is-${orderDetails.status}`}>
+                        {orderDetails.status === 'paid'
+                          ? (ar ? 'مدفوع' : 'Paid')
+                          : orderDetails.status === 'pending'
+                            ? (ar ? 'قيد التأكيد' : 'Confirming')
+                            : orderDetails.status}
+                      </span>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
+            <div className="plans-receipt-actions">
+              {paymentBanner.status === 'success' && (
+                <>
+                  <button
+                    type="button"
+                    className="landing-primary-button"
+                    onClick={() => onNavigate?.('/profile')}
+                  >
+                    <CreditCard size={14} aria-hidden="true" />
+                    <span>{ar ? 'إدارة اشتراكي والسيرفرات' : 'Manage Subscription'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="landing-secondary-button"
+                    onClick={() => onNavigate?.('/guilds')}
+                  >
+                    <Server size={14} aria-hidden="true" />
+                    <span>{ar ? 'لوحة السيرفرات' : 'Go to Servers'}</span>
+                  </button>
+                </>
+              )}
+              <button
+                type="button"
+                className="plans-promo-close"
+                aria-label={ar ? 'إغلاق' : 'Dismiss'}
+                onClick={() => {
+                  setPaymentBanner(null);
+                  setOrderDetails(null);
+                  window.history.replaceState({}, '', '/plans');
+                }}
+              >
+                <X size={15} aria-hidden="true" />
+              </button>
+            </div>
+          </section>
+        )}
+
         <section className="plans-hero">
           <p className="landing-eyebrow"><span />{pageText.eyebrow}</p>
           <h1>{pageText.title}</h1>
@@ -252,6 +412,25 @@ export default function PlansPage({ language = 'en', authenticated = false, onLa
             )}
             {promoError && <p className="settings-validation" role="alert">{promoError}</p>}
           </div>
+
+          {authenticated && guilds.length > 0 && (
+            <div className="plans-guild-picker">
+              <Server size={14} aria-hidden="true" />
+              <label htmlFor="plans-target-guild">
+                {ar ? 'تفعيل تلقائي على:' : 'Auto-activate on:'}
+              </label>
+              <select
+                id="plans-target-guild"
+                value={selectedGuildId}
+                onChange={(e) => setSelectedGuildId(e.target.value)}
+              >
+                <option value="">{ar ? 'اختر السيرفر لاحقاً من الملف الشخصي' : 'Assign server later in Profile'}</option>
+                {guilds.map((g) => (
+                  <option key={g.id} value={g.id}>{g.name}</option>
+                ))}
+              </select>
+            </div>
+          )}
         </section>
 
         <section className="plans-cards-grid" aria-label={pageText.eyebrow}>

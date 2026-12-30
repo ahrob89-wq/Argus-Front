@@ -348,6 +348,21 @@ export function getBillingStatus(signal) {
   return requestJson('/api/v1/billing/status', { signal, cacheMaxAgeMs: 0 });
 }
 
+export function getMyBillingOrders(signal) {
+  return getAuthorizedJson('/api/v1/billing/orders/me', signal);
+}
+
+export function getBillingOrder(orderId, signal) {
+  return getAuthorizedJson(`/api/v1/billing/orders/${encodeURIComponent(orderId)}`, signal);
+}
+
+export function cancelSubscription(subscriptionId) {
+  return requestJson(`/api/v1/subscriptions/${encodeURIComponent(subscriptionId)}/cancel`, {
+    method: 'POST',
+    credentials: 'include'
+  });
+}
+
 export function createPaymegateCheckout({ plan, billingCycle, guildId = null, promoCode = null }) {
   return requestJson('/api/v1/billing/paymegate/checkout', {
     method: 'POST',

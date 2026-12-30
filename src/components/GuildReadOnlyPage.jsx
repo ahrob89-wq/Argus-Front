@@ -2656,6 +2656,7 @@ export default function GuildReadOnlyPage({ page, t, language, guild, user, site
     return () => controller.abort();
   }, [canViewSettings, guild.id, page, refreshToken]);
 
+  const title = page === 'settings' ? t.settings : page === 'link-security' ? t['link-security'] : t.backups;
   const effectiveGuildPlan = getEffectiveGuildPlan(guild?.id, result?.planTier || guild?.plan).tier;
   const loading = state === 'loading' || state === 'loading-page';
 

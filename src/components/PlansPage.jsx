@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ArrowUpLeft, ArrowUpRight, Check, CreditCard, Crown, Layers, LockKeyhole, MessageCircle, Server, ShieldCheck, Sparkles, Ticket } from 'lucide-react';
 import { DURATION_OPTIONS, PLAN_CATALOG, PLAN_COMPARISON_ROWS, PLAN_IDS, findPromoCode } from '../lib/plans.js';
-import { createNowpaymentsCheckout, createPaddleCheckout } from '../lib/api.js';
+import { createNowpaymentsCheckout } from '../lib/api.js';
 import { publicPagesCopy } from '../publicPagesCopy.js';
 import ArgusMark from './ArgusMark.jsx';
 import LanguageToggle from './LanguageToggle.jsx';
@@ -18,45 +18,6 @@ export default function PlansPage({ language = 'en', authenticated = false, onLa
   const [appliedPromo, setAppliedPromo] = useState(null);
   const [promoError, setPromoError] = useState('');
   const [checkoutBusyPlan, setCheckoutBusyPlan] = useState('');
-  const [paddleBusyPlan, setPaddleBusyPlan] = useState('');
-
-  const handlePaddleSelect = async (planId) => {
-    if (!authenticated) {
-      onLogin?.();
-      return;
-    }
-    setPaddleBusyPlan(planId);
-    try {
-      const result = await createPaddleCheckout({
-        plan: planId,
-        billingCycle
-      });
-      if (result?.checkoutUrl) {
-        window.location.assign(result.checkoutUrl);
-        return;
-      }
-      throw new Error('PADDLE_CHECKOUT_FAILED');
-    } catch (error) {
-      const code = error?.message || '';
-      if (code === 'PADDLE_NOT_CONFIGURED' || code === 'PADDLE_PRICE_NOT_CONFIGURED') {
-        showRavenToast(
-          ar
-            ? 'الدفع عبر Paddle بانتظار تفعيل الحساب حالياً. يمكنك الاشتراك الآن عبر Reflect (واتساب) أو USDT.'
-            : 'Paddle checkout is waiting for account activation. You can subscribe now via Reflect (WhatsApp) or USDT.',
-          { type: 'info' }
-        );
-      } else {
-        showRavenToast(
-          ar
-            ? 'بانتظار تفعيل Paddle للحساب حالياً. يمكنك الاشتراك الآن عبر Reflect (واتساب) أو USDT.'
-            : 'Waiting for Paddle account activation. Please use Reflect (WhatsApp) or USDT in the meantime.',
-          { type: 'info' }
-        );
-      }
-    } finally {
-      setPaddleBusyPlan('');
-    }
-  };
 
   const handleReflectWhatsApp = (planId, planName, finalAmountStr, isYearly) => {
     const cycleLabel = isYearly
@@ -315,17 +276,14 @@ export default function PlansPage({ language = 'en', authenticated = false, onLa
                 {id !== 'basic' && (
                   <button
                     type="button"
-                    disabled={paddleBusyPlan === id}
-                    className="landing-primary-button plans-tier-cta"
-                    onClick={() => void handlePaddleSelect(id)}
+                    disabled
+                    aria-disabled="true"
+                    title={ar ? 'الدفع بالبطاقة / PayPal غير متاح حالياً' : 'Card / PayPal checkout is currently unavailable'}
+                    className="landing-secondary-button plans-tier-cta plans-card-btn-locked"
                   >
+                    <LockKeyhole size={14} aria-hidden="true" />
                     <CreditCard size={15} aria-hidden="true" />
-                    <span>
-                      {paddleBusyPlan === id
-                        ? (ar ? 'جارٍ فتح Paddle…' : 'Opening Paddle…')
-                        : (ar ? 'البطاقة / PayPal (Paddle)' : 'Card / PayPal (Paddle)')}
-                    </span>
-                    <DirectionArrow size={15} aria-hidden="true" />
+                    <span>{ar ? 'البطاقة / PayPal · قريباً' : 'Card / PayPal · Soon'}</span>
                   </button>
                 )}
 

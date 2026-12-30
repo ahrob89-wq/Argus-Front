@@ -10410,6 +10410,14 @@ button.argus-plan-badge:hover {
 .plans-tier-cta svg {
   flex-shrink: 0;
 }
+.plans-card-btn-locked {
+  opacity: 0.55;
+  cursor: not-allowed;
+  background: var(--surface-2);
+  color: var(--muted);
+  border: 1px dashed var(--border);
+  pointer-events: none;
+}
 .plans-tier-actions {
   display: flex;
   align-items: stretch;

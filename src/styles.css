@@ -10240,42 +10240,68 @@ button.argus-plan-badge:hover {
   align-items: stretch;
 }
 .plans-tier-card {
+  position: relative;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  padding: 24px;
+  gap: 12px;
+  padding: 20px;
   border-radius: 18px;
+  border: 1px solid var(--border);
+  isolation: isolate;
 }
-.plans-tier-card.is-popular {
-  border-color: rgba(var(--accent-rgb, 16, 185, 129), 0.55);
-  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.28);
+.plans-tier-card > * {
+  position: relative;
+  z-index: 1;
 }
-.plans-tier-card.is-max {
-  border-color: rgba(245, 158, 11, 0.45);
+.plans-tier-card.is-pro::before,
+.plans-tier-card.is-max::before {
+  content: '';
+  position: absolute;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  filter: blur(46px);
+  opacity: 0.24;
+  pointer-events: none;
+  z-index: 0;
+  animation: planCardGlowDrift 9s ease-in-out infinite alternate;
+}
+.plans-tier-card.is-pro::before {
+  top: -60px;
+  inset-inline-start: -40px;
+  background: radial-gradient(circle, var(--gold) 0%, transparent 72%);
+}
+.plans-tier-card.is-max::before {
+  bottom: -60px;
+  inset-inline-end: -40px;
+  background: radial-gradient(circle, #f59e0b 0%, transparent 72%);
+  animation-delay: -3.5s;
+}
+@keyframes planCardGlowDrift {
+  0% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(55px, 65px) scale(1.12); }
+  100% { transform: translate(-25px, 110px) scale(0.95); }
 }
 .plans-tier-head {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
 }
 .plans-tier-title-row {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
 }
 .plans-tier-title-row h2 {
   margin: 0;
-  font-size: 20px;
-}
-.plans-tier-title-row small {
-  color: var(--muted);
-  font-size: 12px;
+  font-size: 19px;
 }
 .plans-tier-icon {
-  width: 38px;
-  height: 38px;
-  border-radius: 11px;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
   display: grid;
   place-items: center;
   background: var(--surface-2);
@@ -10285,59 +10311,70 @@ button.argus-plan-badge:hover {
 .plans-tier-badge {
   padding: 4px 10px;
   border-radius: 999px;
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 700;
   border: 1px solid var(--border);
   color: var(--muted);
 }
 .plans-tier-badge.is-pro {
-  border-color: rgba(var(--accent-rgb, 16, 185, 129), 0.5);
+  border-color: rgba(var(--accent-rgb, 16, 185, 129), 0.45);
   color: var(--gold);
   background: rgba(var(--accent-rgb, 16, 185, 129), 0.12);
 }
 .plans-tier-badge.is-max {
-  border-color: rgba(245, 158, 11, 0.5);
+  border-color: rgba(245, 158, 11, 0.45);
   color: #fbbf24;
-  background: rgba(245, 158, 11, 0.14);
+  background: rgba(245, 158, 11, 0.12);
 }
 .plans-tier-price {
   display: flex;
   align-items: baseline;
+  flex-wrap: wrap;
   gap: 8px;
 }
 .plans-tier-price strong {
-  font-size: 32px;
+  font-size: 30px;
   font-weight: 800;
 }
 .plans-tier-price span {
-  font-size: 13px;
+  font-size: 12.5px;
   color: var(--muted);
 }
 .plans-tier-tagline {
   margin: 0;
-  font-size: 13.5px;
+  font-size: 13px;
   color: var(--muted);
-  line-height: 1.55;
+  line-height: 1.45;
 }
 .plans-tier-list {
   list-style: none;
-  margin: 0;
+  margin: 2px 0 4px;
   padding: 0;
   display: grid;
-  gap: 10px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 10px;
   flex: 1;
 }
 .plans-tier-list li {
   display: flex;
-  align-items: flex-start;
-  gap: 9px;
-  font-size: 13px;
-  line-height: 1.5;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 1.35;
+  padding: 7px 9px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.05);
 }
 .plans-tier-list li svg {
   color: var(--gold);
   flex-shrink: 0;
-  margin-top: 3px;
+  margin-top: 0;
+}
+@media (max-width: 640px) {
+  .plans-tier-list {
+    grid-template-columns: 1fr;
+  }
 }
 .plans-tier-cta {
   width: 100%;
@@ -11103,7 +11140,7 @@ button.argus-plan-badge:hover {
   background: linear-gradient(135deg, var(--gold), rgba(var(--accent-rgb, 16, 185, 129), 0.2));
   flex: 0 0 68px;
 }
-.profile-avatar {
+.profile-avatar-wrap .profile-avatar {
   width: 100%;
   height: 100%;
   border-radius: 50%;

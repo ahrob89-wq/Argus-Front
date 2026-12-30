@@ -30,25 +30,27 @@ export const PLAN_CATALOG = {
         period: 'مجاناً للأبد',
         cta: 'ابدأ مجاناً',
         highlights: [
-          'مساحة نسخ احتياطي 5 MB (تكفي عشرات النسخ) + ملخص الفروقات',
-          'فحص الروابط الأساسي + 5 قنوات مستثناة',
-          'فلتر الكلمات: 40 كلمة (تشمل القائمة الجاهزة + 10 خاصة)',
-          'مكافحة التخريب الأساسية + Soft Lockdown',
-          'الاحتفاظ بسجل الأحداث لمدة 7 أيام · سيرفر واحد'
+          'نسخ احتياطي 5 MB',
+          '5 قنوات مستثناة',
+          '40 كلمة في الفلتر',
+          'Soft Lockdown',
+          'سجل 7 أيام',
+          'سيرفر واحد'
         ]
       },
       en: {
         name: 'Basic',
         badge: 'Free',
-        tagline: 'Essential, reliable protection for small and growing communities.',
+        tagline: 'Essential protection for small servers.',
         period: 'Free forever',
         cta: 'Start Free',
         highlights: [
-          '5 MB backup storage + basic Backup Diff summary',
-          'Core link scanning + 5 channel exceptions',
-          'Word Guard: 40 blocked words (30 preset + 10 custom)',
-          'Core Anti-Nuke defense + Soft Lockdown',
-          '7-day event log retention · 1 server'
+          '5 MB backups',
+          '5 channel exceptions',
+          '40 blocked words',
+          'Soft Lockdown',
+          '7-day logs',
+          '1 server'
         ]
       }
     }
@@ -74,31 +76,31 @@ export const PLAN_CATALOG = {
       ar: {
         name: 'Pro',
         badge: 'الأكثر اختياراً',
-        tagline: 'حماية ذكية بحدود موسعة، عزل متقدم، وذكاء اصطناعي حتى سيرفرين.',
-        period: 'شهرياً / حتى سيرفرين',
-        cta: 'الترقية إلى Pro',
+        tagline: 'حماية ذكية مع AI وعزل متقدم.',
+        period: 'شهرياً / سيرفرين',
+        cta: 'اختر Pro',
         highlights: [
-          'تفعيل البوت على حتى سيرفرين بنفس الاشتراك (2 Servers)',
-          'مساحة نسخ احتياطي 25 MB + Backup Diff كامل + استعادة جزئية',
-          'فك اختصارات الروابط + كشف النطاقات المزيفة + 30 قناة مستثناة',
-          'فلتر الكلمات: 250 كلمة + تحليل AI (500 فحص/يوم)',
-          'العزل الذكي (Quarantine) + إغلاق Soft / Medium / Hard + حماية الغارات والتحقق',
-          'سجل أحداث 30 يوماً + بطاقة argus-logs التفاعلية'
+          'حتى سيرفرين',
+          'نسخ 25 MB + جزئي',
+          '30 قناة مستثناة',
+          '250 كلمة + AI (500/يوم)',
+          'عزل + إغلاق كامل',
+          'سجل 30 يوماً'
         ]
       },
       en: {
         name: 'Pro',
         badge: 'Most Popular',
-        tagline: 'Smart defense with expanded limits, Quarantine, and AI for up to 2 servers.',
-        period: 'per month / up to 2 servers',
-        cta: 'Upgrade to Pro',
+        tagline: 'Smart defense with AI & Quarantine.',
+        period: 'mo / 2 servers',
+        cta: 'Choose Pro',
         highlights: [
-          'Activate on up to 2 servers under one subscription',
-          '25 MB backup storage + full Backup Diff + Partial Restore',
-          'Redirect Unshortener + Typosquatting guard + 30 channel exceptions',
-          'Word Guard: 250 words + Gemini AI (500 checks/day)',
-          'Quarantine Mode + Soft / Medium / Hard Lockdown + full Raid & Verification',
-          '30-day event retention + interactive argus-logs chart'
+          'Up to 2 servers',
+          '25 MB + Partial Restore',
+          '30 channel exceptions',
+          '250 words + AI (500/day)',
+          'Quarantine + Full Lockdown',
+          '30-day logs'
         ]
       }
     }
@@ -124,29 +126,31 @@ export const PLAN_CATALOG = {
       ar: {
         name: 'Max',
         badge: 'حزمة 5 سيرفرات',
-        tagline: 'كل الميزات مفتوحة بلا حدود مع حزمة تغطي حتى 5 خوادم.',
-        period: 'شهرياً / حتى 5 سيرفرات',
+        tagline: 'كل الميزات مفتوحة بلا حدود.',
+        period: 'شهرياً / 5 سيرفرات',
         cta: 'اختر Max',
         highlights: [
-          'تفعيل البوت على حتى 5 سيرفرات بنفس الاشتراك (Bundle)',
-          'مساحة نسخ احتياطي 100 MB + نسخ تلقائي مجدول (يومي/أسبوعي)',
-          'قنوات مستثناة وكلمات محظورة غير محدودة + AI غير محدود بأولوية',
-          'حدود Anti-Nuke مخصصة + تتبع متقدم بدرجات خطورة مخصصة',
-          'سجل أحداث 90 يوماً + تصدير التقارير (CSV / JSON)'
+          'حتى 5 سيرفرات',
+          '100 MB + نسخ تلقائي',
+          'قنوات غير محدودة',
+          'كلمات وAI بلا حدود',
+          'حدود Anti-Nuke مخصصة',
+          'سجل 90 يوماً + تصدير'
         ]
       },
       en: {
         name: 'Max',
         badge: '5-Server Bundle',
-        tagline: 'Everything unlocked with unlimited AI and a 5-server license bundle.',
-        period: 'per month / up to 5 servers',
+        tagline: 'Everything unlocked without limits.',
+        period: 'mo / 5 servers',
         cta: 'Choose Max',
         highlights: [
-          'Multi-Server Bundle: activate on up to 5 servers under one plan',
-          '100 MB backup storage + scheduled auto-backups (daily/weekly)',
-          'Unlimited channel exceptions, blocked words & priority Gemini AI',
-          'Custom Anti-Nuke thresholds + advanced entropy & risk scoring',
-          '90-day event retention + CSV / JSON report exports'
+          'Up to 5 servers',
+          '100 MB + Auto-Backups',
+          'Unlimited channels',
+          'Unlimited words & AI',
+          'Custom Anti-Nuke limits',
+          '90-day logs + export'
         ]
       }
     }

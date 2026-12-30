@@ -13,7 +13,7 @@ export default function PlansPage({ language = 'en', authenticated = false, onLa
   const copy = publicPagesCopy[language] || publicPagesCopy.en;
   const DirectionArrow = ar ? ArrowUpLeft : ArrowUpRight;
   const accountButton = authenticated ? copy.dashboardButton : copy.login;
-  const [billingCycle, setBillingCycle] = useState('yearly');
+  const [billingCycle, setBillingCycle] = useState('monthly');
   const [promoInput, setPromoInput] = useState('');
   const [appliedPromo, setAppliedPromo] = useState(null);
   const [promoError, setPromoError] = useState('');
@@ -41,16 +41,16 @@ export default function PlansPage({ language = 'en', authenticated = false, onLa
       if (code === 'PADDLE_NOT_CONFIGURED' || code === 'PADDLE_PRICE_NOT_CONFIGURED') {
         showRavenToast(
           ar
-            ? 'بوابة Paddle جاهزة تقنياً، لكن لم تُضف مفاتيحها بعد في إعدادات Render.'
-            : 'Paddle is wired, waiting for API keys in the Render environment.',
+            ? 'الدفع عبر Paddle بانتظار تفعيل الحساب حالياً. يمكنك الاشتراك الآن عبر Reflect (واتساب) أو USDT.'
+            : 'Paddle checkout is waiting for account activation. You can subscribe now via Reflect (WhatsApp) or USDT.',
           { type: 'info' }
         );
       } else {
         showRavenToast(
           ar
-            ? 'تعذر فتح صفحة الدفع عبر Paddle حالياً. تأكد من موافقة الحساب ومفاتيح Render.'
-            : 'Could not open Paddle checkout right now. Please try again shortly.',
-          { type: 'error' }
+            ? 'بانتظار تفعيل Paddle للحساب حالياً. يمكنك الاشتراك الآن عبر Reflect (واتساب) أو USDT.'
+            : 'Waiting for Paddle account activation. Please use Reflect (WhatsApp) or USDT in the meantime.',
+          { type: 'info' }
         );
       }
     } finally {
@@ -270,17 +270,14 @@ export default function PlansPage({ language = 'en', authenticated = false, onLa
             const periodLabel = promoDur
               ? (ar ? promoDur.ar : promoDur.en)
               : isYearly
-                ? (ar ? `سنوياً (${plan.yearlyMonthlyEquivalent}/شهر · بدل ${plan.yearlyFullPriceUsd})` : `per year (${plan.yearlyMonthlyEquivalent}/mo · instead of ${plan.yearlyFullPriceUsd})`)
+                ? (ar ? `سنوياً · ${plan.yearlyMonthlyEquivalent}/شهر` : `yr · ${plan.yearlyMonthlyEquivalent}/mo`)
                 : planCopy.period;
             return (
               <article key={id} className={`panel plans-tier-card is-${id}${plan.popular ? ' is-popular' : ''}`}>
                 <div className="plans-tier-head">
                   <div className="plans-tier-title-row">
-                    <span className={`plans-tier-icon is-${id}`}><Icon size={18} aria-hidden="true" /></span>
-                    <div>
-                      <h2>{planCopy.name}</h2>
-                      <small>{isYearly ? (ar ? 'دفع سنوي · وفر 40%' : 'Billed yearly · Save 40%') : planCopy.period}</small>
-                    </div>
+                    <span className={`plans-tier-icon is-${id}`}><Icon size={17} aria-hidden="true" /></span>
+                    <h2>{planCopy.name}</h2>
                   </div>
                   <span className={`plans-tier-badge is-${id}`}>{planCopy.badge}</span>
                 </div>

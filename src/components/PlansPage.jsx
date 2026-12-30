@@ -29,7 +29,7 @@ export default function PlansPage({ language = 'en', authenticated = false, onLa
     const message = ar
       ? `مرحباً، أرغب بالاشتراك في Argus عبر Reflect:\nالخطة: ${planName}\nالمدة: ${cycleLabel}\nالسعر النهائي: ${finalAmountStr}${promoPart}`
       : `Hello, I would like to subscribe to Argus via Reflect:\nPlan: ${planName}\nCycle: ${cycleLabel}\nFinal price: ${finalAmountStr}${promoPart}`;
-    const url = `https://wa.me/970598483811?text=${encodeURIComponent(message)}`;
+    const url = `https://wa.me/970599110852?text=${encodeURIComponent(message)}`;
     window.open(url, '_blank', 'noopener,noreferrer');
   };
 

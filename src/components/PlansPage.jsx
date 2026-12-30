@@ -369,6 +369,14 @@ export default function PlansPage({ language = 'en', authenticated = false, onLa
               </tbody>
             </table>
           </div>
+          <p className="plans-billing-note">
+            {ar
+              ? '⚠️ تنبيه مهم: المدفوعات بالعملات الرقمية (NOWPayments / USDT) غير قابلة للاسترجاع بعد تأكيدها على الشبكة (إلا في حال عدم تفعيل الخدمة بسبب خطأ من طرفنا). '
+              : '⚠️ Notice: Cryptocurrency payments (NOWPayments / USDT) are non-refundable once confirmed on-chain (unless activation fails due to our error). '}
+            <a href="/privacy/refunds" onClick={(e) => handleNavClick(e, '/privacy/refunds')}>
+              {ar ? 'اقرأ سياسة الاسترجاع الكاملة (14 يوماً)' : 'Read our 14-day Refund Policy'}
+            </a>
+          </p>
           <p className="plans-billing-note">{pageText.billingNote}</p>
         </section>
       </main>

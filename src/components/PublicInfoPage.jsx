@@ -620,8 +620,54 @@ function FeatureDetailPage({ copy, featureSlug, onNavigate, onLogin }) {
 
 function PrivacyPage({ copy, legalDoc = 'privacy', onNavigate }) {
   const page = copy.privacy;
-  const docsMap = page.docs || {};
-  const docList = ['privacy', 'terms', 'data-retention', 'security']
+  const ar = Boolean(copy.isArabic);
+  const refundsDoc = {
+    id: 'refunds',
+    path: '/privacy/refunds',
+    label: ar ? 'الاشتراك والاسترجاع' : 'Billing & Refunds',
+    eyebrow: ar ? 'سياسة الدفع والاسترجاع' : 'BILLING & REFUND POLICY',
+    title: ar ? 'كيفية الاشتراك وسياسة الاسترجاع' : 'How to Subscribe & Refund Policy',
+    intro: ar
+      ? 'توضح هذه الصفحة طريقة الاشتراك في باقات Argus، والتجديد التلقائي، والإلغاء، وحقك في استرجاع المبلغ خلال 14 يوماً.'
+      : 'This page explains how Argus subscriptions work, auto-renewal, cancellation, and our 14-day refund policy.',
+    promise: ar
+      ? 'نلتزم بالشفافية الكاملة في الفوترة: يمكنك إلغاء التجديد في أي وقت، واسترداد المبلغ خلال 14 يوماً عبر الوسائل المدعومة.'
+      : 'We keep billing transparent: cancel auto-renewal anytime and request eligible refunds within 14 days.',
+    cards: [
+      {
+        title: ar ? '1. كيفية الاشتراك والتفعيل' : '1. How to Subscribe & Activation',
+        body: ar
+          ? 'اختر الخطة المناسبة (Pro حتى سيرفرين أو Max حتى 5 سيرفرات) من صفحة /plans. يُفعَّل الاشتراك تلقائياً فور تأكيد الدفع عبر Paddle (بطاقات / PayPal) أو NOWPayments (USDT للمبالغ $10+)، أو بعد تأكيد التحويل المباشر عبر Reflect (واتساب).'
+          : 'Choose Pro (up to 2 servers) or Max (up to 5 servers) on /plans. Access activates automatically after confirmed Paddle (cards / PayPal) or NOWPayments (USDT $10+) payment, or after confirming a direct Reflect (WhatsApp) transfer.'
+      },
+      {
+        title: ar ? '2. التجديد التلقائي والإلغاء' : '2. Auto-Renewal & Cancellation',
+        body: ar
+          ? 'تتجدد الاشتراكات الشهرية والسنوية تلقائياً ما لم يتم إلغاؤها. يمكنك طلب إلغاء خطتك في أي وقت من صفحة ملفك الشخصي (/profile)، وتبقى الميزات مفعّلة حتى نهاية الفترة المدفوعة دون خصومات إضافية.'
+          : 'Monthly and yearly plans renew automatically unless canceled. You can cancel anytime from your profile page (/profile). Your plan stays active through the end of the current paid period.'
+      },
+      {
+        title: ar ? '3. مهلة الاسترجاع (14 يوماً)' : '3. 14-Day Refund Window',
+        body: ar
+          ? 'يمكنك طلب استرجاع كامل للمبلغ خلال 14 يوماً من تاريخ الدفع، ويشمل ذلك: أول عملية شراء، التجديدات التلقائية (الشهرية أو السنوية)، وأي تجديد يتم بعد انتهاء فترة تجريبية مجانية.'
+          : 'You may request a full refund within 14 days of payment. This includes first-time purchases, automatic monthly or yearly renewals, and renewals charged after a free trial ends.'
+      },
+      {
+        title: ar ? '4. حالات لا يشملها الاسترجاع' : '4. Non-Refundable Cases',
+        body: ar
+          ? 'لا يشمل الاسترجاع: الأكواد المخفضة 100% أو الهدايا المجانية (Promo / Gift Codes)، والمدفوعات بالعملات الرقمية (NOWPayments / USDT) بعد تأكيدها على الشبكة (إلا إذا تعذّر تفعيل الخدمة بسبب خطأ من طرفنا)، وحظر السيرفر أو الحساب بسبب مخالفة شروط الاستخدام أو شروط Discord، والطلبات المقدّمة بعد مرور 14 يوماً.'
+          : 'Refunds do not cover: 100% promo or gift codes, cryptocurrency payments (NOWPayments / USDT) once confirmed on-chain (unless activation failed due to our error), bans for violating our or Discord’s Terms of Service, or requests submitted after 14 days.'
+      },
+      {
+        title: ar ? '5. طريقة طلب الاسترجاع' : '5. How to Request a Refund',
+        body: ar
+          ? 'تواصل معنا عبر البريد الإلكتروني hrobahmad9@gmail.com أو عبر واتساب الدعم (+970599110852) مع ذكر معرّف الطلب (Order ID) أو بريد الدفع ومعرّف السيرفر (Server ID). تتم معالجة الطلبات خلال 3 إلى 7 أيام عمل عبر نفس وسيلة الدفع.'
+          : 'Email hrobahmad9@gmail.com or message support on WhatsApp (+970599110852) with your Order ID or payment email and Discord Server ID. Refunds are processed within 3–7 business days via the original payment method.'
+      }
+    ]
+  };
+  const docsMap = { ...(page.docs || {}), refunds: refundsDoc };
+  const docList = ['privacy', 'terms', 'data-retention', 'security', 'refunds']
     .map((key) => docsMap[key])
     .filter(Boolean);
   const activeDoc = docsMap[legalDoc] || docsMap.privacy || {};

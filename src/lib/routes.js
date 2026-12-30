@@ -12,7 +12,8 @@ export function resolveRoute(pathname) {
   if (path === '/setup/commands' || path === '/commands') return { name: 'public-page', page: 'setup-commands' };
   if (path === '/privacy' || path === '/trust') return { name: 'public-page', page: 'privacy', legalDoc: 'privacy' };
   if (path === '/terms') return { name: 'public-page', page: 'privacy', legalDoc: 'terms' };
-  const privacySubMatch = path.match(/^\/privacy\/(privacy|terms|data-retention|security)$/);
+  if (path === '/refunds' || path === '/refund-policy') return { name: 'public-page', page: 'privacy', legalDoc: 'refunds' };
+  const privacySubMatch = path.match(/^\/privacy\/(privacy|terms|data-retention|security|refunds)$/);
   if (privacySubMatch) return { name: 'public-page', page: 'privacy', legalDoc: privacySubMatch[1] };
   const featureDetailMatch = path.match(/^\/features\/([a-z0-9-]+)$/);
   if (featureDetailMatch) return { name: 'public-page', page: 'features', featureSlug: featureDetailMatch[1] };

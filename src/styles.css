@@ -10398,6 +10398,32 @@ button.argus-plan-badge:hover {
   flex: 1 1 0%;
   opacity: 0.85;
 }
+.plans-crypto-btn.is-locked {
+  flex: 0.95 1 0%;
+  opacity: 0.55;
+  cursor: not-allowed;
+  background: var(--surface-2);
+  color: var(--muted);
+  border: 1px dashed var(--border);
+}
+.plans-reflect-btn.is-primary-choice {
+  flex: 2.2 1 0%;
+  border-color: rgba(34, 197, 94, 0.55);
+  background: rgba(34, 197, 94, 0.14);
+}
+.plans-reflect-btn.is-primary-choice .plans-reflect-label {
+  display: none;
+}
+.plans-reflect-btn.is-primary-choice .plans-reflect-label-full {
+  display: inline;
+}
+.plans-crypto-min-note {
+  display: block;
+  margin-top: -6px;
+  font-size: 11.5px;
+  color: var(--muted);
+  text-align: center;
+}
 
 .plans-highlights-strip {
   display: grid;

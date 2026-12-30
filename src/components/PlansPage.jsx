@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowUpLeft, ArrowUpRight, Check, Crown, Layers, MessageCircle, Server, ShieldCheck, Sparkles, Ticket } from 'lucide-react';
+import { ArrowUpLeft, ArrowUpRight, Check, Crown, Layers, LockKeyhole, MessageCircle, Server, ShieldCheck, Sparkles, Ticket } from 'lucide-react';
 import { DURATION_OPTIONS, PLAN_CATALOG, PLAN_COMPARISON_ROWS, PLAN_IDS, findPromoCode } from '../lib/plans.js';
 import { createNowpaymentsCheckout } from '../lib/api.js';
 import { publicPagesCopy } from '../publicPagesCopy.js';
@@ -220,9 +220,13 @@ export default function PlansPage({ language = 'en', authenticated = false, onLa
             const isYearly = billingCycle === 'yearly' && id !== 'basic';
             const baseAmount = isYearly ? plan.yearlyPriceNumber : plan.priceNumber;
             const basePriceStr = isYearly ? plan.yearlyPriceUsd : plan.priceUsd;
+            const numericFinalAmount = promoApplies
+              ? Number((baseAmount * (1 - appliedPromo.discountPercent / 100)).toFixed(2))
+              : baseAmount;
             const finalAmount = promoApplies
-              ? `$${(baseAmount * (1 - appliedPromo.discountPercent / 100)).toFixed(2)}`
+              ? `$${numericFinalAmount.toFixed(2)}`
               : basePriceStr;
+            const cryptoLocked = id !== 'basic' && numericFinalAmount < 10;
             const promoDur = promoApplies ? DURATION_OPTIONS.find((d) => d.id === appliedPromo.durationId) : null;
             const periodLabel = promoDur
               ? (ar ? promoDur.ar : promoDur.en)
@@ -272,28 +276,32 @@ export default function PlansPage({ language = 'en', authenticated = false, onLa
                   ))}
                 </ul>
 
-                <div className="plans-tier-actions is-split">
+                <div className={`plans-tier-actions is-split${cryptoLocked ? ' is-crypto-locked' : ''}`}>
                   <button
                     type="button"
-                    disabled={checkoutBusyPlan === id}
-                    className={id === 'basic' ? 'landing-secondary-button plans-tier-cta' : 'landing-primary-button plans-tier-cta plans-crypto-btn'}
-                    onClick={() => void handlePlanSelect(id)}
+                    disabled={checkoutBusyPlan === id || cryptoLocked}
+                    title={cryptoLocked ? (ar ? 'الحد الأدنى للدفع بـ USDT هو $10 — استخدم Reflect أو الباقة السنوية' : 'Minimum for USDT is $10 — use Reflect or switch to Yearly') : undefined}
+                    className={id === 'basic' ? 'landing-secondary-button plans-tier-cta' : `landing-primary-button plans-tier-cta plans-crypto-btn${cryptoLocked ? ' is-locked' : ''}`}
+                    onClick={() => { if (!cryptoLocked) void handlePlanSelect(id); }}
                   >
+                    {cryptoLocked && <LockKeyhole size={14} aria-hidden="true" />}
                     <span>
                       {checkoutBusyPlan === id
                         ? (ar ? 'جارٍ التجهيز…' : 'Preparing…')
-                        : id === 'basic'
-                          ? planCopy.cta
-                          : (ar ? `${planCopy.cta} (USDT)` : `${planCopy.cta} (USDT)`)}
+                        : cryptoLocked
+                          ? (ar ? 'USDT ($10+)' : 'USDT ($10+)')
+                          : id === 'basic'
+                            ? planCopy.cta
+                            : (ar ? `${planCopy.cta} (USDT)` : `${planCopy.cta} (USDT)`)}
                     </span>
-                    <DirectionArrow size={15} aria-hidden="true" />
+                    {!cryptoLocked && <DirectionArrow size={15} aria-hidden="true" />}
                   </button>
                   {id !== 'basic' && (
                     <>
                       <span className="plans-actions-divider" aria-hidden="true" />
                       <button
                         type="button"
-                        className="landing-secondary-button plans-tier-cta plans-reflect-btn"
+                        className={`landing-secondary-button plans-tier-cta plans-reflect-btn${cryptoLocked ? ' is-primary-choice' : ''}`}
                         aria-label={ar ? 'الدفع عبر Reflect (واتساب)' : 'Pay via Reflect (WhatsApp)'}
                         title={ar ? 'الدفع عبر Reflect (واتساب)' : 'Pay via Reflect (WhatsApp)'}
                         onClick={() => handleReflectWhatsApp(id, planCopy.name, finalAmount, isYearly)}
@@ -305,6 +313,13 @@ export default function PlansPage({ language = 'en', authenticated = false, onLa
                     </>
                   )}
                 </div>
+                {cryptoLocked && (
+                  <small className="plans-crypto-min-note">
+                    {ar
+                      ? 'الحد الأدنى لـ USDT هو $10 — ادفع عبر Reflect أو اختر الباقة السنوية.'
+                      : 'USDT requires a $10 minimum — pay via Reflect or switch to Yearly.'}
+                  </small>
+                )}
               </article>
             );
           })}

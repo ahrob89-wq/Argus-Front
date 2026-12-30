@@ -230,7 +230,7 @@ export default function PlansPage({ language = 'en', authenticated = false, onLa
           >
             <Ticket size={16} aria-hidden="true" />
             <input
-              dir="ltr"
+              dir={ar ? 'rtl' : 'ltr'}
               type="text"
               value={promoInput}
               onChange={(e) => { setPromoInput(e.target.value.toUpperCase()); if (promoError) setPromoError(''); }}
@@ -285,18 +285,18 @@ export default function PlansPage({ language = 'en', authenticated = false, onLa
                 <div className="plans-tier-price">
                   {promoApplies ? (
                     <>
-                      <strong>{finalAmount}</strong>
-                      <del>{basePriceStr}</del>
-                      <span className="plans-discount-chip">-{appliedPromo.discountPercent}%</span>
+                      <strong dir="ltr">{finalAmount}</strong>
+                      <del dir="ltr">{basePriceStr}</del>
+                      <span className="plans-discount-chip" dir="ltr">-{appliedPromo.discountPercent}%</span>
                     </>
                   ) : isYearly ? (
                     <>
-                      <strong>{basePriceStr}</strong>
-                      <del>{plan.yearlyFullPriceUsd}</del>
-                      <span className="plans-discount-chip">-40%</span>
+                      <strong dir="ltr">{basePriceStr}</strong>
+                      <del dir="ltr">{plan.yearlyFullPriceUsd}</del>
+                      <span className="plans-discount-chip" dir="ltr">-40%</span>
                     </>
                   ) : (
-                    <strong>{basePriceStr}</strong>
+                    <strong dir="ltr">{basePriceStr}</strong>
                   )}
                   <span>{periodLabel}</span>
                 </div>
@@ -342,10 +342,10 @@ export default function PlansPage({ language = 'en', authenticated = false, onLa
                       {checkoutBusyPlan === id
                         ? (ar ? 'جارٍ التجهيز…' : 'Preparing…')
                         : cryptoLocked
-                          ? (ar ? 'USDT ($10+)' : 'USDT ($10+)')
+                          ? <span dir="ltr">USDT · $10+</span>
                           : id === 'basic'
                             ? planCopy.cta
-                            : (ar ? `${planCopy.cta} (USDT)` : `${planCopy.cta} (USDT)`)}
+                            : (ar ? `${planCopy.cta} · USDT` : `${planCopy.cta} · USDT`)}
                     </span>
                     {!cryptoLocked && <DirectionArrow size={15} aria-hidden="true" />}
                   </button>
@@ -369,7 +369,7 @@ export default function PlansPage({ language = 'en', authenticated = false, onLa
                 {cryptoLocked && (
                   <small className="plans-crypto-min-note">
                     {ar
-                      ? 'الحد الأدنى لـ USDT هو $10 — ادفع عبر Reflect أو اختر الباقة السنوية.'
+                      ? <>الحد الأدنى لـ USDT هو <span dir="ltr">$10</span> — ادفع عبر Reflect أو اختر الباقة السنوية.</>
                       : 'USDT requires a $10 minimum — pay via Reflect or switch to Yearly.'}
                   </small>
                 )}

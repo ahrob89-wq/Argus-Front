@@ -272,31 +272,37 @@ export default function PlansPage({ language = 'en', authenticated = false, onLa
                   ))}
                 </ul>
 
-                <div className="plans-tier-actions">
+                <div className="plans-tier-actions is-split">
                   <button
                     type="button"
                     disabled={checkoutBusyPlan === id}
-                    className={id === 'basic' ? 'landing-secondary-button plans-tier-cta' : 'landing-primary-button plans-tier-cta'}
+                    className={id === 'basic' ? 'landing-secondary-button plans-tier-cta' : 'landing-primary-button plans-tier-cta plans-crypto-btn'}
                     onClick={() => void handlePlanSelect(id)}
                   >
                     <span>
                       {checkoutBusyPlan === id
-                        ? (ar ? 'جارٍ تجهيز الفاتورة…' : 'Preparing invoice…')
+                        ? (ar ? 'جارٍ التجهيز…' : 'Preparing…')
                         : id === 'basic'
                           ? planCopy.cta
-                          : (ar ? `${planCopy.cta} (USDT / Crypto)` : `${planCopy.cta} (USDT / Crypto)`)}
+                          : (ar ? `${planCopy.cta} (USDT)` : `${planCopy.cta} (USDT)`)}
                     </span>
                     <DirectionArrow size={15} aria-hidden="true" />
                   </button>
                   {id !== 'basic' && (
-                    <button
-                      type="button"
-                      className="landing-secondary-button plans-tier-cta plans-reflect-btn"
-                      onClick={() => handleReflectWhatsApp(id, planCopy.name, finalAmount, isYearly)}
-                    >
-                      <MessageCircle size={15} aria-hidden="true" />
-                      <span>{ar ? 'الدفع عبر Reflect (واتساب)' : 'Pay via Reflect (WhatsApp)'}</span>
-                    </button>
+                    <>
+                      <span className="plans-actions-divider" aria-hidden="true" />
+                      <button
+                        type="button"
+                        className="landing-secondary-button plans-tier-cta plans-reflect-btn"
+                        aria-label={ar ? 'الدفع عبر Reflect (واتساب)' : 'Pay via Reflect (WhatsApp)'}
+                        title={ar ? 'الدفع عبر Reflect (واتساب)' : 'Pay via Reflect (WhatsApp)'}
+                        onClick={() => handleReflectWhatsApp(id, planCopy.name, finalAmount, isYearly)}
+                      >
+                        <MessageCircle size={15} aria-hidden="true" />
+                        <span className="plans-reflect-label">{ar ? 'واتساب' : 'WhatsApp'}</span>
+                        <span className="plans-reflect-label-full">{ar ? 'Reflect (واتساب)' : 'Reflect (WhatsApp)'}</span>
+                      </button>
+                    </>
                   )}
                 </div>
               </article>

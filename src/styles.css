@@ -10344,16 +10344,59 @@ button.argus-plan-badge:hover {
   justify-content: center;
 }
 .plans-tier-actions {
-  display: grid;
+  display: flex;
+  align-items: stretch;
   gap: 8px;
 }
+.plans-actions-divider {
+  width: 1px;
+  align-self: stretch;
+  margin: 6px 0;
+  background: var(--border);
+  flex: 0 0 1px;
+}
+.plans-crypto-btn {
+  flex: 2.2 1 0%;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: flex 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, transform 0.2s ease;
+}
 .plans-reflect-btn {
+  flex: 0.95 1 0%;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
   border-color: rgba(34, 197, 94, 0.35);
   color: #4ade80;
+  transition: flex 0.3s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease, border-color 0.2s ease;
 }
-.plans-reflect-btn:hover {
-  border-color: rgba(34, 197, 94, 0.65);
-  background: rgba(34, 197, 94, 0.12);
+.plans-reflect-label-full {
+  display: none;
+}
+.plans-reflect-btn:hover,
+.plans-reflect-btn:focus-visible,
+.plans-reflect-btn:active {
+  flex: 2.1 1 0%;
+  border-color: rgba(34, 197, 94, 0.7);
+  background: rgba(34, 197, 94, 0.14);
+}
+.plans-reflect-btn:hover .plans-reflect-label,
+.plans-reflect-btn:focus-visible .plans-reflect-label,
+.plans-reflect-btn:active .plans-reflect-label {
+  display: none;
+}
+.plans-reflect-btn:hover .plans-reflect-label-full,
+.plans-reflect-btn:focus-visible .plans-reflect-label-full,
+.plans-reflect-btn:active .plans-reflect-label-full {
+  display: inline;
+}
+.plans-tier-actions:has(.plans-reflect-btn:hover) .plans-crypto-btn,
+.plans-tier-actions:has(.plans-reflect-btn:focus-visible) .plans-crypto-btn,
+.plans-tier-actions:has(.plans-reflect-btn:active) .plans-crypto-btn {
+  flex: 1 1 0%;
+  opacity: 0.85;
 }
 
 .plans-highlights-strip {

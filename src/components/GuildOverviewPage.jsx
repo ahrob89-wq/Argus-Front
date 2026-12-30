@@ -7,10 +7,10 @@ import UserProfileBadge from './UserProfileBadge.jsx';
 import { ContentSkeleton } from './LoadingSkeleton.jsx';
 import { argusConfirm } from './ConfirmDialog.jsx';
 import { showRavenToast } from './RavenToast.jsx';
-import { getCachedGuildOverview, getGuildOverview, postGuildAction } from '../lib/api.js';
+import { getCachedGuildOverview, getGuildOverview, postGuildAction, redeemSubscriptionCode } from '../lib/api.js';
 import { formatDashboardTimestamp } from '../lib/formatters.js';
 import { localizeEventSummary, localizeEventType } from '../lib/eventLocalization.js';
-import { getEffectiveGuildPlan, getPlanInfo, redeemPromoCodeForGuild } from '../lib/plans.js';
+import { getEffectiveGuildPlan, getPlanInfo } from '../lib/plans.js';
 import PlanUpgradeBanner, { PlanBadge } from './PlanUpgradeBanner.jsx';
 
 const SecurityActivityChart = lazy(() => import('./SecurityActivityChart.jsx'));
@@ -145,6 +145,7 @@ export default function GuildOverviewPage({ t, language, guild, user, siteAdmin,
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [setupBusy, setSetupBusy] = useState(false);
   const [redeemCodeInput, setRedeemCodeInput] = useState('');
+  const [redeemBusy, setRedeemBusy] = useState(false);
   const [planOverrideTick, setPlanOverrideTick] = useState(0);
   const handledExpiry = useRef(false);
 
@@ -316,26 +317,50 @@ export default function GuildOverviewPage({ t, language, guild, user, siteAdmin,
                 )}
                 <form
                   className="guild-redeem-bar panel"
-                  onSubmit={(e) => {
+                  onSubmit={async (e) => {
                     e.preventDefault();
-                    const result = redeemPromoCodeForGuild(redeemCodeInput, guild?.id);
-                    if (!result.ok) {
-                      showRavenToast(ar ? 'الكود غير صالح أو منتهي الصلاحية.' : 'Invalid or expired code.', { type: 'error' });
-                      return;
-                    }
-                    if (result.type === 'discount') {
+                    const code = redeemCodeInput.trim().toUpperCase();
+                    if (!code || redeemBusy) return;
+                    setRedeemBusy(true);
+                    try {
+                      const result = await redeemSubscriptionCode({
+                        code,
+                        guildId: guild?.id || null,
+                        preferredPlan: 'pro'
+                      });
+                      if (result?.ok === false) {
+                        const errCode = result.error || '';
+                        const msg = errCode === 'GIFT_EXPIRED'
+                          ? (ar ? 'انتهت صلاحية كود الهدية (مرّت 24 ساعة بدون استخدام).' : 'This gift code expired (unused for 24 hours).')
+                          : errCode === 'GIFT_ALREADY_USED'
+                            ? (ar ? 'تم استخدام كود الهدية هذا مسبقاً.' : 'This gift code has already been used.')
+                            : errCode === 'RECIPIENT_MISMATCH'
+                              ? (ar ? 'هذا الكود مخصص لحساب آخر.' : 'This gift code is reserved for another user.')
+                              : (ar ? 'الكود غير صالح أو منتهي الصلاحية.' : 'Invalid or expired code.');
+                        showRavenToast(msg, { type: 'error' });
+                        return;
+                      }
+                      if (result?.type === 'discount') {
+                        const pct = result.promo?.discount_percent ?? result.discountPercent ?? 0;
+                        showRavenToast(
+                          ar ? `تم التحقق من كود الخصم (${pct}%). انتقل لصفحة الخطط لتطبيقه.` : `Promo verified (${pct}% off). Open /plans to apply it.`,
+                          { type: 'info' }
+                        );
+                        return;
+                      }
+                      const activatedPlan = String(result?.plan || result?.targetTier || 'pro').toUpperCase();
+                      setRedeemCodeInput('');
+                      setPlanOverrideTick((n) => n + 1);
                       showRavenToast(
-                        ar ? `تم التحقق من كود الخصم (${result.promo.discountPercent}%). انتقل لصفحة الخطط لتطبيقه.` : `Promo verified (${result.promo.discountPercent}% off). Open /plans to apply it.`,
-                        { type: 'info' }
+                        ar ? `تم تفعيل خطة ${activatedPlan} لهذا السيرفر بنجاح!` : `${activatedPlan} plan activated for this server!`,
+                        { type: 'success' }
                       );
-                      return;
+                      refresh();
+                    } catch {
+                      showRavenToast(ar ? 'تعذر التحقق من الكود حالياً. حاول مرة أخرى.' : 'Could not redeem code right now. Please try again.', { type: 'error' });
+                    } finally {
+                      setRedeemBusy(false);
                     }
-                    setRedeemCodeInput('');
-                    setPlanOverrideTick((n) => n + 1);
-                    showRavenToast(
-                      ar ? `تم تفعيل خطة ${result.targetTier.toUpperCase()} لهذا السيرفر بنجاح!` : `${result.targetTier.toUpperCase()} plan activated for this server!`,
-                      { type: 'success' }
-                    );
                   }}
                 >
                   <Ticket size={15} aria-hidden="true" />
@@ -344,10 +369,10 @@ export default function GuildOverviewPage({ t, language, guild, user, siteAdmin,
                     type="text"
                     value={redeemCodeInput}
                     onChange={(e) => setRedeemCodeInput(e.target.value.toUpperCase())}
-                    placeholder={ar ? 'تفعيل كود هدية أو اشتراك (مثال: ARGUS-PRO-XXXX)' : 'Redeem a gift or license key…'}
+                    placeholder={ar ? 'تفعيل كود هدية أو اشتراك (مثال: ARGUS-PRO-XXXX أو SEAT-XXXX)' : 'Redeem a gift or license key…'}
                   />
-                  <button type="submit" className="tracking-reset-button" disabled={!redeemCodeInput.trim()}>
-                    {ar ? 'تفعيل الكود' : 'Redeem'}
+                  <button type="submit" className="tracking-reset-button" disabled={!redeemCodeInput.trim() || redeemBusy}>
+                    {redeemBusy ? (ar ? 'جارٍ التفعيل…' : 'Redeeming…') : (ar ? 'تفعيل الكود' : 'Redeem')}
                   </button>
                 </form>
               </div>

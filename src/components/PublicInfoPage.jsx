@@ -721,11 +721,13 @@ function PrivacyPage({ copy, legalDoc = 'privacy', onNavigate }) {
           : 'Refund requests are processed within 3–7 business days via the original payment method.',
         points: ar
           ? [
+              'يمكنك البدء بإلغاء التجديد التلقائي مباشرة من صفحة الملف الشخصي (/profile).',
               'راسلنا عبر البريد الإلكتروني: hrobahmad9@gmail.com',
               'أو تواصل عبر واتساب الدعم: +970599110852',
               'أرفق معرّف الطلب (Order ID) أو إيميل الدفع، ومعرّف السيرفر (Server ID).'
             ]
           : [
+              'You can start by canceling auto-renewal directly from your profile page (/profile).',
               'Email us at: hrobahmad9@gmail.com',
               'Or message WhatsApp support: +970599110852',
               'Include your Order ID or payment email and your Discord Server ID.'

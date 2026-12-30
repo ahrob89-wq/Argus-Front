@@ -343,3 +343,16 @@ export function claimSeatGift({ giftToken, guildId }) {
     body: JSON.stringify({ giftToken, guildId })
   });
 }
+
+export function getBillingStatus(signal) {
+  return requestJson('/api/v1/billing/status', { signal, cacheMaxAgeMs: 0 });
+}
+
+export function createNowpaymentsCheckout({ plan, billingCycle, guildId = null, promoCode = null }) {
+  return requestJson('/api/v1/billing/nowpayments/checkout', {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ plan, billingCycle, guildId, promoCode })
+  });
+}

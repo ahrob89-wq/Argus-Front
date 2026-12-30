@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import { ArrowUpLeft, ArrowUpRight, Check, Crown, Layers, Server, ShieldCheck, Sparkles, Ticket } from 'lucide-react';
 import { DURATION_OPTIONS, PLAN_CATALOG, PLAN_COMPARISON_ROWS, PLAN_IDS, findPromoCode } from '../lib/plans.js';
+import { createNowpaymentsCheckout } from '../lib/api.js';
 import { publicPagesCopy } from '../publicPagesCopy.js';
 import ArgusMark from './ArgusMark.jsx';
 import LanguageToggle from './LanguageToggle.jsx';
 import ThemeToggle from './ThemeToggle.jsx';
+import { showRavenToast } from './RavenToast.jsx';
 
 export default function PlansPage({ language = 'en', authenticated = false, onLanguageToggle, onLogin, onNavigate }) {
   const ar = language === 'ar';
@@ -15,6 +17,68 @@ export default function PlansPage({ language = 'en', authenticated = false, onLa
   const [promoInput, setPromoInput] = useState('');
   const [appliedPromo, setAppliedPromo] = useState(null);
   const [promoError, setPromoError] = useState('');
+  const [checkoutBusyPlan, setCheckoutBusyPlan] = useState('');
+
+  const handlePlanSelect = async (planId) => {
+    if (planId === 'basic') {
+      if (authenticated) onNavigate?.('/guilds');
+      else onLogin?.();
+      return;
+    }
+    if (!authenticated) {
+      onLogin?.();
+      return;
+    }
+    if (appliedPromo && appliedPromo.discountPercent === 100) {
+      showRavenToast(
+        ar
+          ? 'هذا كود هدية 100% — فعّله مباشرة من لوحة السيرفر (نظرة عامة).'
+          : 'This is a 100% gift code — redeem it directly from your server Overview page.',
+        { type: 'info' }
+      );
+      onNavigate?.('/guilds');
+      return;
+    }
+    setCheckoutBusyPlan(planId);
+    try {
+      const result = await createNowpaymentsCheckout({
+        plan: planId,
+        billingCycle,
+        promoCode: appliedPromo?.code || null
+      });
+      if (result?.invoiceUrl) {
+        window.location.assign(result.invoiceUrl);
+        return;
+      }
+      throw new Error('CHECKOUT_FAILED');
+    } catch (error) {
+      const code = error?.message || '';
+      if (code === 'NOWPAYMENTS_NOT_CONFIGURED') {
+        showRavenToast(
+          ar
+            ? 'بوابة NOWPayments جاهزة تقنياً، لكن لم تُضف مفاتيح API بعد في إعدادات السيرفر (.env).'
+            : 'NOWPayments is ready, waiting for API keys in the server environment (.env).',
+          { type: 'info' }
+        );
+      } else if (code === 'USE_FREE_REDEEM') {
+        showRavenToast(
+          ar
+            ? 'هذا الكود مجاني 100% — فعّله مباشرة من لوحة السيرفر.'
+            : 'This code is 100% free — redeem it directly from your server dashboard.',
+          { type: 'info' }
+        );
+      } else {
+        showRavenToast(
+          ar
+            ? 'تعذر إنشاء فاتورة الدفع حالياً. تأكد من تطبيق الترحيل 0015 والمحاولة مجدداً.'
+            : 'Could not create the payment invoice right now. Please try again shortly.',
+          { type: 'error' }
+        );
+      }
+    } finally {
+      setCheckoutBusyPlan('');
+    }
+  };
 
   const pageText = ar ? {
     eyebrow: 'خطط Argus المرنة',
@@ -196,10 +260,17 @@ export default function PlansPage({ language = 'en', authenticated = false, onLa
 
                 <button
                   type="button"
+                  disabled={checkoutBusyPlan === id}
                   className={id === 'basic' ? 'landing-secondary-button plans-tier-cta' : 'landing-primary-button plans-tier-cta'}
-                  onClick={() => (authenticated ? onNavigate?.('/guilds') : onLogin?.())}
+                  onClick={() => void handlePlanSelect(id)}
                 >
-                  <span>{planCopy.cta}</span>
+                  <span>
+                    {checkoutBusyPlan === id
+                      ? (ar ? 'جارٍ تجهيز الفاتورة…' : 'Preparing invoice…')
+                      : id === 'basic'
+                        ? planCopy.cta
+                        : (ar ? `${planCopy.cta} (USDT / Crypto)` : `${planCopy.cta} (USDT / Crypto)`)}
+                  </span>
                   <DirectionArrow size={15} aria-hidden="true" />
                 </button>
               </article>

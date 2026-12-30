@@ -379,7 +379,7 @@ export default function ProfileComingSoonPage({ t, language, user, authBusy, onN
 
                       {generatedGift?.subId === sub.id && (
                         <div className="profile-gift-token-box">
-                          <span>{ar ? 'كود هدية المقعد:' : 'Gift seat token:'}</span>
+                          <span>{ar ? 'كود هدية المقعد (صالح 24 ساعة · استخدام واحد):' : 'Gift seat token (valid 24h · single use):'}</span>
                           <code dir="ltr">{generatedGift.token}</code>
                           <button type="button" className="profile-id-pill" onClick={() => copyValue('gift', generatedGift.token)}>
                             {copiedKey === 'gift' ? <Check size={12} aria-hidden="true" /> : <Copy size={12} aria-hidden="true" />}

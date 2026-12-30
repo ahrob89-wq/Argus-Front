@@ -10418,6 +10418,16 @@ button.argus-plan-badge:hover {
   border: 1px dashed var(--border);
   pointer-events: none;
 }
+.plans-sandbox-btn {
+  border: 1px dashed rgba(245, 158, 11, 0.55);
+  background: rgba(245, 158, 11, 0.08);
+  color: #fbbf24;
+  font-size: 12.5px;
+}
+.plans-sandbox-btn:hover {
+  background: rgba(245, 158, 11, 0.16);
+  border-color: rgba(245, 158, 11, 0.8);
+}
 .plans-tier-actions {
   display: flex;
   align-items: stretch;

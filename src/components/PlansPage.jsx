@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUpLeft, ArrowUpRight, Check, CheckCircle2, Copy, CreditCard, Crown, Layers, LockKeyhole, MessageCircle, Server, ShieldCheck, Sparkles, Ticket, X } from 'lucide-react';
 import { DURATION_OPTIONS, PLAN_CATALOG, PLAN_COMPARISON_ROWS, PLAN_IDS, findPromoCode } from '../lib/plans.js';
-import { createPaymegateCheckout, getBillingOrder, getGuilds } from '../lib/api.js';
+import { createPaymegateCheckout, getBillingOrder, getBillingStatus, getGuilds, simulateSandboxCheckout } from '../lib/api.js';
 import { publicPagesCopy } from '../publicPagesCopy.js';
 import ArgusMark from './ArgusMark.jsx';
 import LanguageToggle from './LanguageToggle.jsx';
@@ -19,6 +19,8 @@ export default function PlansPage({ language = 'en', authenticated = false, onLa
   const [appliedPromo, setAppliedPromo] = useState(null);
   const [promoError, setPromoError] = useState('');
   const [checkoutBusyPlan, setCheckoutBusyPlan] = useState('');
+  const [sandboxBusyPlan, setSandboxBusyPlan] = useState('');
+  const [sandboxForUser, setSandboxForUser] = useState(false);
   const [guilds, setGuilds] = useState([]);
   const [selectedGuildId, setSelectedGuildId] = useState('');
   const [paymentBanner, setPaymentBanner] = useState(null);
@@ -47,8 +49,39 @@ export default function PlansPage({ language = 'en', authenticated = false, onLa
         setGuilds(list);
       })
       .catch(() => {});
+    getBillingStatus()
+      .then((res) => {
+        if (!active) return;
+        setSandboxForUser(Boolean(res?.sandboxForUser));
+      })
+      .catch(() => {});
     return () => { active = false; };
   }, [authenticated]);
+
+  const handleSandboxSimulate = async (planId) => {
+    if (!authenticated || !sandboxForUser) return;
+    setSandboxBusyPlan(planId);
+    try {
+      const result = await simulateSandboxCheckout({
+        plan: planId,
+        billingCycle,
+        guildId: selectedGuildId || null,
+        promoCode: appliedPromo?.code || null
+      });
+      if (result?.orderId) {
+        window.location.assign(`/plans?payment=success&order=${encodeURIComponent(result.orderId)}`);
+        return;
+      }
+      throw new Error('SANDBOX_FAILED');
+    } catch {
+      showRavenToast(
+        ar ? 'تعذرت محاكاة الدفع التجريبي. تأكد من رفع التحديثات على Render.' : 'Could not simulate sandbox payment.',
+        { type: 'error' }
+      );
+    } finally {
+      setSandboxBusyPlan('');
+    }
+  };
 
   useEffect(() => {
     if (!authenticated || paymentBanner?.status !== 'success' || !paymentBanner?.orderId) return;
@@ -550,6 +583,21 @@ export default function PlansPage({ language = 'en', authenticated = false, onLa
                       ? <>الحد الأدنى لـ USDT هو <span dir="ltr">$10</span> — ادفع عبر Reflect أو اختر الباقة السنوية.</>
                       : 'USDT requires a $10 minimum — pay via Reflect or switch to Yearly.'}
                   </small>
+                )}
+                {id !== 'basic' && sandboxForUser && (
+                  <button
+                    type="button"
+                    disabled={sandboxBusyPlan === id}
+                    className="landing-secondary-button plans-tier-cta plans-sandbox-btn"
+                    onClick={() => void handleSandboxSimulate(id)}
+                  >
+                    <Sparkles size={14} aria-hidden="true" />
+                    <span>
+                      {sandboxBusyPlan === id
+                        ? (ar ? 'جارٍ تفعيل التجربة…' : 'Activating test…')
+                        : (ar ? 'اختبار دفع فوري (Sandbox)' : 'Instant Test Pay (Sandbox)')}
+                    </span>
+                  </button>
                 )}
               </article>
             );

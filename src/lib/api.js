@@ -372,6 +372,15 @@ export function createPaymegateCheckout({ plan, billingCycle, guildId = null, pr
   });
 }
 
+export function simulateSandboxCheckout({ plan, billingCycle, guildId = null, promoCode = null }) {
+  return requestJson('/api/v1/billing/sandbox/simulate-paid', {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ plan, billingCycle, guildId, promoCode })
+  });
+}
+
 export function createNowpaymentsCheckout({ plan, billingCycle, guildId = null, promoCode = null }) {
   return requestJson('/api/v1/billing/nowpayments/checkout', {
     method: 'POST',

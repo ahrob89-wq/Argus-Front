@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ArrowUpLeft, ArrowUpRight, Check, CreditCard, Crown, Layers, LockKeyhole, MessageCircle, Server, ShieldCheck, Sparkles, Ticket } from 'lucide-react';
 import { DURATION_OPTIONS, PLAN_CATALOG, PLAN_COMPARISON_ROWS, PLAN_IDS, findPromoCode } from '../lib/plans.js';
-import { createNowpaymentsCheckout } from '../lib/api.js';
+import { createPaymegateCheckout } from '../lib/api.js';
 import { publicPagesCopy } from '../publicPagesCopy.js';
 import ArgusMark from './ArgusMark.jsx';
 import LanguageToggle from './LanguageToggle.jsx';
@@ -55,23 +55,24 @@ export default function PlansPage({ language = 'en', authenticated = false, onLa
     }
     setCheckoutBusyPlan(planId);
     try {
-      const result = await createNowpaymentsCheckout({
+      const result = await createPaymegateCheckout({
         plan: planId,
         billingCycle,
         promoCode: appliedPromo?.code || null
       });
-      if (result?.invoiceUrl) {
-        window.location.assign(result.invoiceUrl);
+      const redirectUrl = result?.checkoutUrl || result?.invoiceUrl;
+      if (redirectUrl) {
+        window.location.assign(redirectUrl);
         return;
       }
       throw new Error('CHECKOUT_FAILED');
     } catch (error) {
       const code = error?.message || '';
-      if (code === 'NOWPAYMENTS_NOT_CONFIGURED') {
+      if (code === 'PAYMEGATE_NOT_CONFIGURED') {
         showRavenToast(
           ar
-            ? 'بوابة NOWPayments جاهزة تقنياً، لكن لم تُضف مفاتيح API بعد في إعدادات السيرفر (.env).'
-            : 'NOWPayments is ready, waiting for API keys in the server environment (.env).',
+            ? 'بوابة PayMeGate جاهزة تقنياً، لكن لم يُضف مفتاح API بعد في إعدادات السيرفر (Render).'
+            : 'PayMeGate is ready, waiting for the API key in the server environment (Render).',
           { type: 'info' }
         );
       } else if (code === 'USE_FREE_REDEEM') {
@@ -84,8 +85,8 @@ export default function PlansPage({ language = 'en', authenticated = false, onLa
       } else {
         showRavenToast(
           ar
-            ? 'تعذر إنشاء فاتورة الدفع حالياً. تأكد من تطبيق الترحيل 0015 والمحاولة مجدداً.'
-            : 'Could not create the payment invoice right now. Please try again shortly.',
+            ? 'تعذر إنشاء طلب الدفع عبر PayMeGate حالياً. تأكد من مفاتيح Render والمحاولة مجدداً.'
+            : 'Could not create the PayMeGate checkout order right now. Please try again shortly.',
           { type: 'error' }
         );
       }
@@ -226,7 +227,7 @@ export default function PlansPage({ language = 'en', authenticated = false, onLa
             const finalAmount = promoApplies
               ? `$${numericFinalAmount.toFixed(2)}`
               : basePriceStr;
-            const cryptoLocked = id !== 'basic' && numericFinalAmount < 10;
+            const cryptoLocked = false;
             const promoDur = promoApplies ? DURATION_OPTIONS.find((d) => d.id === appliedPromo.durationId) : null;
             const periodLabel = promoDur
               ? (ar ? promoDur.ar : promoDur.en)
@@ -299,11 +300,9 @@ export default function PlansPage({ language = 'en', authenticated = false, onLa
                     <span>
                       {checkoutBusyPlan === id
                         ? (ar ? 'جارٍ التجهيز…' : 'Preparing…')
-                        : cryptoLocked
-                          ? <span dir="ltr">USDT · $10+</span>
-                          : id === 'basic'
-                            ? planCopy.cta
-                            : (ar ? `${planCopy.cta} · USDT` : `${planCopy.cta} · USDT`)}
+                        : id === 'basic'
+                          ? planCopy.cta
+                          : (ar ? `${planCopy.cta} · PayMeGate` : `${planCopy.cta} · PayMeGate`)}
                     </span>
                     {!cryptoLocked && <DirectionArrow size={15} aria-hidden="true" />}
                   </button>

@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { ArrowUpLeft, ArrowUpRight, Check, Crown, Layers, LockKeyhole, MessageCircle, Server, ShieldCheck, Sparkles, Ticket } from 'lucide-react';
+import { ArrowUpLeft, ArrowUpRight, Check, CreditCard, Crown, Layers, LockKeyhole, MessageCircle, Server, ShieldCheck, Sparkles, Ticket } from 'lucide-react';
 import { DURATION_OPTIONS, PLAN_CATALOG, PLAN_COMPARISON_ROWS, PLAN_IDS, findPromoCode } from '../lib/plans.js';
-import { createNowpaymentsCheckout } from '../lib/api.js';
+import { createNowpaymentsCheckout, createPaddleCheckout } from '../lib/api.js';
 import { publicPagesCopy } from '../publicPagesCopy.js';
 import ArgusMark from './ArgusMark.jsx';
 import LanguageToggle from './LanguageToggle.jsx';
@@ -18,6 +18,45 @@ export default function PlansPage({ language = 'en', authenticated = false, onLa
   const [appliedPromo, setAppliedPromo] = useState(null);
   const [promoError, setPromoError] = useState('');
   const [checkoutBusyPlan, setCheckoutBusyPlan] = useState('');
+  const [paddleBusyPlan, setPaddleBusyPlan] = useState('');
+
+  const handlePaddleSelect = async (planId) => {
+    if (!authenticated) {
+      onLogin?.();
+      return;
+    }
+    setPaddleBusyPlan(planId);
+    try {
+      const result = await createPaddleCheckout({
+        plan: planId,
+        billingCycle
+      });
+      if (result?.checkoutUrl) {
+        window.location.assign(result.checkoutUrl);
+        return;
+      }
+      throw new Error('PADDLE_CHECKOUT_FAILED');
+    } catch (error) {
+      const code = error?.message || '';
+      if (code === 'PADDLE_NOT_CONFIGURED' || code === 'PADDLE_PRICE_NOT_CONFIGURED') {
+        showRavenToast(
+          ar
+            ? 'بوابة Paddle جاهزة تقنياً، لكن لم تُضف مفاتيحها بعد في إعدادات Render.'
+            : 'Paddle is wired, waiting for API keys in the Render environment.',
+          { type: 'info' }
+        );
+      } else {
+        showRavenToast(
+          ar
+            ? 'تعذر فتح صفحة الدفع عبر Paddle حالياً. تأكد من موافقة الحساب ومفاتيح Render.'
+            : 'Could not open Paddle checkout right now. Please try again shortly.',
+          { type: 'error' }
+        );
+      }
+    } finally {
+      setPaddleBusyPlan('');
+    }
+  };
 
   const handleReflectWhatsApp = (planId, planName, finalAmountStr, isYearly) => {
     const cycleLabel = isYearly
@@ -275,6 +314,23 @@ export default function PlansPage({ language = 'en', authenticated = false, onLa
                     </li>
                   ))}
                 </ul>
+
+                {id !== 'basic' && (
+                  <button
+                    type="button"
+                    disabled={paddleBusyPlan === id}
+                    className="landing-primary-button plans-tier-cta"
+                    onClick={() => void handlePaddleSelect(id)}
+                  >
+                    <CreditCard size={15} aria-hidden="true" />
+                    <span>
+                      {paddleBusyPlan === id
+                        ? (ar ? 'جارٍ فتح Paddle…' : 'Opening Paddle…')
+                        : (ar ? 'البطاقة / PayPal (Paddle)' : 'Card / PayPal (Paddle)')}
+                    </span>
+                    <DirectionArrow size={15} aria-hidden="true" />
+                  </button>
+                )}
 
                 <div className={`plans-tier-actions is-split${cryptoLocked ? ' is-crypto-locked' : ''}`}>
                   <button

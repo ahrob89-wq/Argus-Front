@@ -356,3 +356,12 @@ export function createNowpaymentsCheckout({ plan, billingCycle, guildId = null, 
     body: JSON.stringify({ plan, billingCycle, guildId, promoCode })
   });
 }
+
+export function createPaddleCheckout({ plan, billingCycle, guildId = null }) {
+  return requestJson('/api/v1/billing/paddle/checkout', {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ plan, billingCycle, guildId })
+  });
+}

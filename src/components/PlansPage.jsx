@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { ArrowUpLeft, ArrowUpRight, Check, CreditCard, Crown, Layers, LockKeyhole, MessageCircle, Server, ShieldCheck, Sparkles, Ticket } from 'lucide-react';
+import { useRef, useState } from 'react';
+import { ArrowUpLeft, ArrowUpRight, Check, CreditCard, Crown, Layers, LockKeyhole, MessageCircle, Server, ShieldCheck, Sparkles, Ticket, X } from 'lucide-react';
 import { DURATION_OPTIONS, PLAN_CATALOG, PLAN_COMPARISON_ROWS, PLAN_IDS, findPromoCode } from '../lib/plans.js';
 import { createPaymegateCheckout } from '../lib/api.js';
 import { publicPagesCopy } from '../publicPagesCopy.js';
@@ -15,9 +15,11 @@ export default function PlansPage({ language = 'en', authenticated = false, onLa
   const accountButton = authenticated ? copy.dashboardButton : copy.login;
   const [billingCycle, setBillingCycle] = useState('monthly');
   const [promoInput, setPromoInput] = useState('');
+  const [promoOpen, setPromoOpen] = useState(false);
   const [appliedPromo, setAppliedPromo] = useState(null);
   const [promoError, setPromoError] = useState('');
   const [checkoutBusyPlan, setCheckoutBusyPlan] = useState('');
+  const promoInputRef = useRef(null);
 
   const handleReflectWhatsApp = (planId, planName, finalAmountStr, isYearly) => {
     const cycleLabel = isYearly
@@ -176,40 +178,80 @@ export default function PlansPage({ language = 'en', authenticated = false, onLa
               <span className="plans-billing-save-pill">{ar ? 'وفر 40%' : 'Save 40%'}</span>
             </button>
           </div>
-          <form
-            className="plans-promo-bar panel"
-            onSubmit={(e) => {
-              e.preventDefault();
-              const found = findPromoCode(promoInput);
-              if (!found || !found.active || (found.maxUses && found.usedCount >= found.maxUses)) {
-                setAppliedPromo(null);
-                setPromoError(ar ? 'الكود غير صالح أو منتهي الصلاحية.' : 'Promo code is invalid or expired.');
-                return;
-              }
-              setAppliedPromo(found);
-              setPromoError('');
-            }}
-          >
-            <Ticket size={16} aria-hidden="true" />
-            <input
-              dir={ar ? 'rtl' : 'ltr'}
-              type="text"
-              value={promoInput}
-              onChange={(e) => { setPromoInput(e.target.value.toUpperCase()); if (promoError) setPromoError(''); }}
-              placeholder={ar ? 'هل لديك كود خصم أو هدية؟ مثال: ARGUS30' : 'Have a promo or gift code? e.g. ARGUS30'}
-            />
-            <button type="submit" className="landing-secondary-button">
-              {ar ? 'تطبيق الكود' : 'Apply code'}
-            </button>
-          </form>
-          {promoError && <p className="settings-validation" role="alert">{promoError}</p>}
-          {appliedPromo && (
-            <p className="plans-promo-applied" role="status">
-              {ar
-                ? `تم تطبيق الكود (${appliedPromo.code}) — خصم ${appliedPromo.discountPercent}%${appliedPromo.creatorName ? ` · شريك: ${appliedPromo.creatorName}` : ''}${appliedPromo.discountPercent === 100 ? ' (يمكنك تفعيله مباشرة من لوحة السيرفر)' : ''}`
-                : `Code (${appliedPromo.code}) applied — ${appliedPromo.discountPercent}% off${appliedPromo.creatorName ? ` · Partner: ${appliedPromo.creatorName}` : ''}`}
-            </p>
-          )}
+          <div className="plans-promo-wrap">
+            {appliedPromo ? (
+              <div className="plans-promo-chip" role="status">
+                <Ticket size={14} aria-hidden="true" />
+                <span className="plans-promo-chip-code" dir="ltr">{appliedPromo.code}</span>
+                <span className="plans-discount-chip" dir="ltr">-{appliedPromo.discountPercent}%</span>
+                <button
+                  type="button"
+                  className="plans-promo-close"
+                  aria-label={ar ? 'إزالة الكود' : 'Remove code'}
+                  onClick={() => {
+                    setAppliedPromo(null);
+                    setPromoInput('');
+                    setPromoError('');
+                    setPromoOpen(false);
+                  }}
+                >
+                  <X size={13} aria-hidden="true" />
+                </button>
+              </div>
+            ) : !promoOpen ? (
+              <button
+                type="button"
+                className="plans-promo-toggle"
+                onClick={() => {
+                  setPromoOpen(true);
+                  setTimeout(() => promoInputRef.current?.focus(), 60);
+                }}
+              >
+                <Ticket size={14} aria-hidden="true" />
+                <span>{ar ? 'لديك كود خصم؟' : 'Have a promo code?'}</span>
+              </button>
+            ) : (
+              <form
+                className="plans-promo-bar is-open panel"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const found = findPromoCode(promoInput);
+                  if (!found || !found.active || (found.maxUses && found.usedCount >= found.maxUses)) {
+                    setAppliedPromo(null);
+                    setPromoError(ar ? 'الكود غير صالح أو منتهي الصلاحية.' : 'Promo code is invalid or expired.');
+                    return;
+                  }
+                  setAppliedPromo(found);
+                  setPromoError('');
+                }}
+              >
+                <Ticket size={15} className="plans-promo-icon" aria-hidden="true" />
+                <input
+                  ref={promoInputRef}
+                  dir={ar ? 'rtl' : 'ltr'}
+                  type="text"
+                  value={promoInput}
+                  onChange={(e) => { setPromoInput(e.target.value.toUpperCase()); if (promoError) setPromoError(''); }}
+                  placeholder={ar ? 'أدخل كود الخصم أو الهدية' : 'Enter promo or gift code'}
+                />
+                <button type="submit" className="plans-promo-apply">
+                  {ar ? 'تطبيق' : 'Apply'}
+                </button>
+                <button
+                  type="button"
+                  className="plans-promo-close"
+                  aria-label={ar ? 'إغلاق' : 'Close'}
+                  onClick={() => {
+                    setPromoOpen(false);
+                    setPromoError('');
+                  }}
+                >
+                  <X size={14} aria-hidden="true" />
+                </button>
+              </form>
+            )}
+            {promoError && <p className="settings-validation" role="alert">{promoError}</p>}
+          </div>
         </section>
 
         <section className="plans-cards-grid" aria-label={pageText.eyebrow}>

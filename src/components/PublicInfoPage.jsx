@@ -702,13 +702,15 @@ function PrivacyPage({ copy, legalDoc = 'privacy', onNavigate }) {
               'الأكواد المخفضة 100% أو الهدايا المجانية (Promo / Gift Codes).',
               'المدفوعات بالعملات الرقمية (NOWPayments / USDT) بعد تأكيدها على الشبكة (إلا إذا تعذّر تفعيل الخدمة بسبب خطأ من طرفنا).',
               'حظر السيرفر أو الحساب بسبب مخالفة شروط الاستخدام أو شروط Discord.',
-              'الطلبات المقدّمة بعد مرور 14 يوماً (يبقى الاشتراك يعمل حتى نهاية فترته ولا يُجدد بعد الإلغاء).'
+              'الطلبات المقدّمة بعد مرور 14 يوماً (يبقى الاشتراك يعمل حتى نهاية فترته ولا يُجدد بعد الإلغاء).',
+              'استثناء ودي غير إلزامي: قد تنظر الإدارة في بعض الحالات الخاصة بعد 14 يوماً (مثل سوء الفهم أو الظروف الحساسة) وقد تقرر إعادة المبلغ تقديرياً، وهذا يُعدّ تكرماً من الإدارة وليس التزاماً أو حقاً إلزامياً.'
             ]
           : [
               '100% promo or gift codes.',
               'Cryptocurrency payments (NOWPayments / USDT) once confirmed on-chain (unless activation failed due to our error).',
               'Bans for violating our Terms of Service or Discord Terms.',
-              'Requests submitted after 14 days (access continues until period end without renewal).'
+              'Requests submitted after 14 days (access continues until period end without renewal).',
+              'Discretionary courtesy review: for special cases after 14 days (such as a misunderstanding or sensitive situation), our team may review your request and issue a refund at our sole discretion as a goodwill gesture, not an obligation.'
             ]
       },
       {

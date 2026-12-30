@@ -10244,8 +10244,10 @@ button.argus-plan-badge:hover {
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 20px;
+  height: 100%;
+  min-height: 460px;
+  gap: 16px;
+  padding: 26px;
   border-radius: 18px;
   border: 1px solid var(--border);
   isolation: isolate;
@@ -10258,30 +10260,43 @@ button.argus-plan-badge:hover {
 .plans-tier-card.is-max::before {
   content: '';
   position: absolute;
-  width: 220px;
-  height: 220px;
+  top: -120px;
+  left: -120px;
+  width: 280px;
+  height: 280px;
   border-radius: 50%;
-  filter: blur(46px);
-  opacity: 0.24;
+  filter: blur(60px);
+  opacity: 0;
   pointer-events: none;
   z-index: 0;
-  animation: planCardGlowDrift 9s ease-in-out infinite alternate;
+  will-change: transform, opacity;
+  animation: planCardGlowWave 8s ease-in-out infinite;
 }
 .plans-tier-card.is-pro::before {
-  top: -60px;
-  inset-inline-start: -40px;
-  background: radial-gradient(circle, var(--gold) 0%, transparent 72%);
+  background: radial-gradient(circle, var(--gold) 0%, transparent 70%);
 }
 .plans-tier-card.is-max::before {
-  bottom: -60px;
-  inset-inline-end: -40px;
-  background: radial-gradient(circle, #f59e0b 0%, transparent 72%);
-  animation-delay: -3.5s;
+  background: radial-gradient(circle, #f59e0b 0%, transparent 70%);
+  animation-delay: -3.2s;
 }
-@keyframes planCardGlowDrift {
-  0% { transform: translate(0, 0) scale(1); }
-  50% { transform: translate(55px, 65px) scale(1.12); }
-  100% { transform: translate(-25px, 110px) scale(0.95); }
+@keyframes planCardGlowWave {
+  0% {
+    transform: translate(-15%, -15%) scale(0.9);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.28;
+  }
+  55% {
+    opacity: 0.22;
+  }
+  85% {
+    opacity: 0.08;
+  }
+  100% {
+    transform: translate(155%, 165%) scale(1.25);
+    opacity: 0;
+  }
 }
 .plans-tier-head {
   display: flex;
@@ -10348,33 +10363,29 @@ button.argus-plan-badge:hover {
 }
 .plans-tier-list {
   list-style: none;
-  margin: 2px 0 4px;
+  margin: 4px 0 8px;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px 10px;
+  grid-template-columns: 1fr;
+  align-content: start;
+  gap: 11px;
   flex: 1;
 }
 .plans-tier-list li {
   display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  line-height: 1.35;
-  padding: 7px 9px;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  align-items: flex-start;
+  gap: 9px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  border: none;
 }
 .plans-tier-list li svg {
   color: var(--gold);
   flex-shrink: 0;
-  margin-top: 0;
-}
-@media (max-width: 640px) {
-  .plans-tier-list {
-    grid-template-columns: 1fr;
-  }
+  margin-top: 3px;
 }
 .plans-tier-cta {
   width: 100%;

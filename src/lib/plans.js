@@ -68,16 +68,17 @@ export const PLAN_CATALOG = {
       blockedWords: 250,
       aiChecksPerDay: 500,
       retentionDays: 30,
-      bundleServers: 1
+      bundleServers: 2
     },
     copy: {
       ar: {
         name: 'Pro',
         badge: 'الأكثر اختياراً',
-        tagline: 'حماية ذكية بحدود موسعة، عزل متقدم، وذكاء اصطناعي.',
-        period: 'شهرياً / للسيرفر',
+        tagline: 'حماية ذكية بحدود موسعة، عزل متقدم، وذكاء اصطناعي حتى سيرفرين.',
+        period: 'شهرياً / حتى سيرفرين',
         cta: 'الترقية إلى Pro',
         highlights: [
+          'تفعيل البوت على حتى سيرفرين بنفس الاشتراك (2 Servers)',
           'مساحة نسخ احتياطي 25 MB + Backup Diff كامل + استعادة جزئية',
           'فك اختصارات الروابط + كشف النطاقات المزيفة + 30 قناة مستثناة',
           'فلتر الكلمات: 250 كلمة + تحليل AI (500 فحص/يوم)',
@@ -88,10 +89,11 @@ export const PLAN_CATALOG = {
       en: {
         name: 'Pro',
         badge: 'Most Popular',
-        tagline: 'Smart defense with expanded limits, Quarantine, and AI filtering.',
-        period: 'per month / server',
+        tagline: 'Smart defense with expanded limits, Quarantine, and AI for up to 2 servers.',
+        period: 'per month / up to 2 servers',
         cta: 'Upgrade to Pro',
         highlights: [
+          'Activate on up to 2 servers under one subscription',
           '25 MB backup storage + full Backup Diff + Partial Restore',
           'Redirect Unshortener + Typosquatting guard + 30 channel exceptions',
           'Word Guard: 250 words + Gemini AI (500 checks/day)',
@@ -116,17 +118,17 @@ export const PLAN_CATALOG = {
       blockedWords: null,
       aiChecksPerDay: null,
       retentionDays: 90,
-      bundleServers: 3
+      bundleServers: 5
     },
     copy: {
       ar: {
         name: 'Max',
-        badge: 'حزمة 3 سيرفرات',
-        tagline: 'كل الميزات مفتوحة بلا حدود مع حزمة تغطي حتى 3 خوادم.',
-        period: 'شهرياً / حتى 3 سيرفرات',
+        badge: 'حزمة 5 سيرفرات',
+        tagline: 'كل الميزات مفتوحة بلا حدود مع حزمة تغطي حتى 5 خوادم.',
+        period: 'شهرياً / حتى 5 سيرفرات',
         cta: 'اختر Max',
         highlights: [
-          'تفعيل البوت على حتى 3 سيرفرات بنفس الاشتراك (Bundle)',
+          'تفعيل البوت على حتى 5 سيرفرات بنفس الاشتراك (Bundle)',
           'مساحة نسخ احتياطي 100 MB + نسخ تلقائي مجدول (يومي/أسبوعي)',
           'قنوات مستثناة وكلمات محظورة غير محدودة + AI غير محدود بأولوية',
           'حدود Anti-Nuke مخصصة + تتبع متقدم بدرجات خطورة مخصصة',
@@ -135,12 +137,12 @@ export const PLAN_CATALOG = {
       },
       en: {
         name: 'Max',
-        badge: '3-Server Bundle',
-        tagline: 'Everything unlocked with unlimited AI and a 3-server license bundle.',
-        period: 'per month / up to 3 servers',
+        badge: '5-Server Bundle',
+        tagline: 'Everything unlocked with unlimited AI and a 5-server license bundle.',
+        period: 'per month / up to 5 servers',
         cta: 'Choose Max',
         highlights: [
-          'Multi-Server Bundle: activate on up to 3 servers under one plan',
+          'Multi-Server Bundle: activate on up to 5 servers under one plan',
           '100 MB backup storage + scheduled auto-backups (daily/weekly)',
           'Unlimited channel exceptions, blocked words & priority Gemini AI',
           'Custom Anti-Nuke thresholds + advanced entropy & risk scoring',
@@ -228,8 +230,8 @@ export const PLAN_COMPARISON_ROWS = [
     en: 'Included Servers (Bundle)',
     values: {
       basic: { ar: 'سيرفر واحد', en: '1 server' },
-      pro: { ar: 'سيرفر واحد', en: '1 server' },
-      max: { ar: 'حتى 3 سيرفرات', en: 'Up to 3 servers' }
+      pro: { ar: 'حتى سيرفرين (2)', en: 'Up to 2 servers' },
+      max: { ar: 'حتى 5 سيرفرات', en: 'Up to 5 servers' }
     }
   }
 ];

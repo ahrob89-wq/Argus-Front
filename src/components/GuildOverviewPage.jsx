@@ -307,11 +307,11 @@ export default function GuildOverviewPage({ t, language, guild, user, siteAdmin,
                     language={language}
                     onNavigate={onNavigate}
                     title={ar
-                      ? `السيرفر على خطة ${info.name}${effective.expiresAt ? ` (ينتهي ${formatDashboardTimestamp(effective.expiresAt, language, t.timestampInvalid)})` : ''} — ${target === 'pro' ? 'افتح العزل الذكي و AI و 25 MB للنسخ' : 'احصل على AI مفتوح ونسخ تلقائي وحزمة 3 سيرفرات'}`
-                      : `Server is on ${info.name} — ${target === 'pro' ? 'Unlock Quarantine, Gemini AI & 25 MB backups' : 'Unlock unlimited AI, auto-backups & 3-server bundle'}`}
+                      ? `السيرفر على خطة ${info.name}${effective.expiresAt ? ` (ينتهي ${formatDashboardTimestamp(effective.expiresAt, language, t.timestampInvalid)})` : ''} — ${target === 'pro' ? 'افتح العزل الذكي و AI و 25 MB للنسخ (حتى سيرفرين)' : 'احصل على AI مفتوح ونسخ تلقائي وحزمة 5 سيرفرات'}`
+                      : `Server is on ${info.name} — ${target === 'pro' ? 'Unlock Quarantine, Gemini AI & 25 MB (up to 2 servers)' : 'Unlock unlimited AI, auto-backups & 5-server bundle'}`}
                     description={ar
-                      ? (target === 'pro' ? 'ترفع Pro مساحة النسخ إلى 25 MB وتفتح الاستعادة الجزئية وفك اختصارات الروابط.' : 'تغطي Max حتى 3 سيرفرات باشتراك واحد مع 100 MB وسجل 90 يوماً.')
-                      : (target === 'pro' ? 'Pro upgrades backup storage to 25 MB, adds Partial Restore, and enables link unshortening.' : 'Max covers up to 3 servers under one plan with 100 MB storage and 90-day logs.')}
+                      ? (target === 'pro' ? 'ترفع Pro مساحة النسخ إلى 25 MB وتفتح الاستعادة الجزئية وفك اختصارات الروابط لسيرفرين.' : 'تغطي Max حتى 5 سيرفرات باشتراك واحد مع 100 MB وسجل 90 يوماً.')
+                      : (target === 'pro' ? 'Pro upgrades backup storage to 25 MB, adds Partial Restore, and covers up to 2 servers.' : 'Max covers up to 5 servers under one plan with 100 MB storage and 90-day logs.')}
                   />
                 )}
                 <form

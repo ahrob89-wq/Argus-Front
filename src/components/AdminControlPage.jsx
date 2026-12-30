@@ -1032,7 +1032,7 @@ export default function AdminControlPage({ section = 'overview', t, language, us
               <p className="admin-note">{ar ? 'اختر خطة لكل خادم، ثم افتح السهم لتخصيص ميزاته وحده.' : 'Choose a plan for each server, then expand its row to customize individual features.'}</p>
               <section className="read-info-card panel">
                 <div className="read-section-heading">
-                  <div><h2>{ar ? 'ربط الخوادم بالخطط' : 'Assign server plans'}</h2><p>{ar ? 'اختر الخطة المجانية أو المدفوعة لكل خادم (مع دعم حزمة Max حتى 3 سيرفرات).' : 'Choose a Free or Paid plan for each server (Max supports up to 3-server bundle).'}</p></div>
+                  <div><h2>{ar ? 'ربط الخوادم بالخطط' : 'Assign server plans'}</h2><p>{ar ? 'اختر الخطة المجانية أو المدفوعة لكل خادم (Pro حتى سيرفرين، Max حتى 5 سيرفرات).' : 'Choose a Free or Paid plan for each server (Pro up to 2 servers, Max up to 5 servers).'}</p></div>
                   <a className="tracking-reset-button" href="/plans" onClick={(e) => { e.preventDefault(); onNavigate('/plans'); }}>{ar ? 'معاينة صفحة /plans' : 'Preview /plans'}</a>
                 </div>
                 <div className="admin-server-toolbar">
@@ -1215,8 +1215,8 @@ export default function AdminControlPage({ section = 'overview', t, language, us
                       <label>
                         <small>{ar ? 'الخطة المستهدفة' : 'Target plan'}</small>
                         <select value={targetPlan} onChange={(e) => setTargetPlan(e.target.value)}>
-                          <option value="pro">Pro</option>
-                          <option value="max">Max (3-Server Bundle)</option>
+                          <option value="pro">Pro (2 Servers)</option>
+                          <option value="max">Max (5-Server Bundle)</option>
                           <option value="both">{ar ? 'Pro و Max معاً' : 'Both Pro & Max'}</option>
                         </select>
                       </label>

@@ -10,8 +10,9 @@ import { argusConfirm } from './ConfirmDialog.jsx';
 import { showRavenToast } from './RavenToast.jsx';
 import { getGuildBackups, getGuildSettings, postGuildAction, resolveGuildMembers } from '../lib/api.js';
 import { formatDashboardTimestamp } from '../lib/formatters.js';
-import { getPlanInfo, resolvePlanTier } from '../lib/plans.js';
+import { getPlanInfo, getEffectiveGuildPlan, resolvePlanTier } from '../lib/plans.js';
 import PlanUpgradeBanner, { PlanBadge, PlanLimitMeter } from './PlanUpgradeBanner.jsx';
+import FeatureLockGate, { hasPlanAccess } from './FeatureLockGate.jsx';
 
 const BACKUP_LIMITS = [25, 50, 100];
 const ANTINUKE_THRESHOLD_DEFAULTS = {
@@ -842,15 +843,24 @@ function SettingsContent({
                           disabled={!canManageSettings || busy}
                           onChange={(value) => updateField('wordGuard', 'timeoutHours', value)}
                         />
-                        <SettingToggle
-                          label={language === 'ar' ? 'دمج الذكاء الاصطناعي (AI)' : 'AI Context Moderation'}
-                          description={language === 'ar' ? 'اكتشاف الشتائم المموهة أو الإهانات الشديدة بأي لغة بالاعتماد على AI.' : 'Detect disguised profanity and severe insults in any language via Gemini AI.'}
-                          help={language === 'ar' ? 'يعمل الذكاء الاصطناعي على فهم السياق لمنع التحايل بالكلمات دون التسبب بحظر خاطئ.' : 'Evaluates context with high confidence (>=82%) so normal conversation is never penalized.'}
-                          t={t}
-                          checked={draft.wordGuard.aiEnabled}
-                          disabled={!canManageSettings || busy}
-                          onChange={(value) => updateField('wordGuard', 'aiEnabled', value)}
-                        />
+                        <FeatureLockGate
+                          locked={!hasPlanAccess(guildPlan, 'pro')}
+                          requiredPlan="pro"
+                          language={language}
+                          onNavigate={onNavigate}
+                          featureTitle={language === 'ar' ? 'تحليل الكلمات بالذكاء الاصطناعي (AI)' : 'AI Context Moderation'}
+                          description={language === 'ar' ? 'متاح في باقة Pro (500 فحص/يوم) ومفتوح بلا حدود في Max.' : 'Available on Pro (500 checks/day) and unlimited on Max.'}
+                        >
+                          <SettingToggle
+                            label={language === 'ar' ? 'دمج الذكاء الاصطناعي (AI)' : 'AI Context Moderation'}
+                            description={language === 'ar' ? 'اكتشاف الشتائم المموهة أو الإهانات الشديدة بأي لغة بالاعتماد على AI.' : 'Detect disguised profanity and severe insults in any language via Gemini AI.'}
+                            help={language === 'ar' ? 'يعمل الذكاء الاصطناعي على فهم السياق لمنع التحايل بالكلمات دون التسبب بحظر خاطئ.' : 'Evaluates context with high confidence (>=82%) so normal conversation is never penalized.'}
+                            t={t}
+                            checked={draft.wordGuard.aiEnabled}
+                            disabled={!canManageSettings || busy || !hasPlanAccess(guildPlan, 'pro')}
+                            onChange={(value) => updateField('wordGuard', 'aiEnabled', value)}
+                          />
+                        </FeatureLockGate>
                       </div>
 
                       {(() => {
@@ -1145,7 +1155,15 @@ function BackupsContent({
         </div>
       </div>
       {canManageSettings && (
-        <section className="backup-auto-card panel">
+        <FeatureLockGate
+          locked={!hasPlanAccess(currentTier, 'max')}
+          requiredPlan="max"
+          language={language}
+          onNavigate={onNavigate}
+          featureTitle={language === 'ar' ? 'النسخ الاحتياطي التلقائي المجدول' : 'Scheduled Auto-Backups'}
+          description={language === 'ar' ? 'متاح في باقة Max فقط مع مساحة 100 MB وحزمة 5 سيرفرات.' : 'Available on Max with 100 MB storage and a 5-server bundle.'}
+        >
+          <section className="backup-auto-card panel">
           <div className="backup-auto-info">
             <div className="backup-auto-title-row">
               <RotateCcw size={15} aria-hidden="true" />
@@ -1180,12 +1198,13 @@ function BackupsContent({
             <button
               type="submit"
               className="backup-auto-save-btn"
-              disabled={autoScheduleBusy || scheduleDraft === (autoBackupConfig?.autoSchedule || 'off')}
+              disabled={autoScheduleBusy || scheduleDraft === (autoBackupConfig?.autoSchedule || 'off') || !hasPlanAccess(currentTier, 'max')}
             >
               {autoScheduleBusy ? scheduleLabels.saving : scheduleLabels.save}
             </button>
           </form>
         </section>
+        </FeatureLockGate>
       )}
       {backupAction?.status === 'pending' && <p className="backup-action-feedback" role="status">{backupAction.message}</p>}
       {restorePreview && <section className="read-info-card panel restore-preview">
@@ -2637,7 +2656,7 @@ export default function GuildReadOnlyPage({ page, t, language, guild, user, site
     return () => controller.abort();
   }, [canViewSettings, guild.id, page, refreshToken]);
 
-  const title = page === 'settings' ? t.settings : page === 'link-security' ? t['link-security'] : t.backups;
+  const effectiveGuildPlan = getEffectiveGuildPlan(guild?.id, result?.planTier || guild?.plan).tier;
   const loading = state === 'loading' || state === 'loading-page';
 
   return (
@@ -2652,15 +2671,15 @@ export default function GuildReadOnlyPage({ page, t, language, guild, user, site
         </header>
 
         <main className="page-content live-read-page">
-          <div className="page-heading"><div><div className="eyebrow"><span className="eyebrow-line" />ARGUS WORKSPACE</div><h1>{title}</h1><p>{guild.name} · {page === 'settings' ? t.settingsSubtitle : page === 'link-security' ? t.linkSecuritySubtitle : t.backupsSubtitle}</p></div><div className="heading-actions"><PlanBadge plan={guild?.plan || 'basic'} language={language} onClick={() => onNavigate('/plans')} /><span className="connection-badge"><span className="status-indicator muted" />{page === 'settings' ? t.settingsConfiguration : t.available}</span><button className="refresh-button" type="button" onClick={refresh} disabled={loading} aria-label={t.refreshPage}><RefreshCw size={15} className={loading ? 'spin' : ''} /><span>{t.refreshPage}</span></button></div></div>
+          <div className="page-heading"><div><div className="eyebrow"><span className="eyebrow-line" />ARGUS WORKSPACE</div><h1>{page === 'settings' ? t.settings : page === 'link-security' ? t['link-security'] : t.backups}</h1><p>{guild.name} · {page === 'settings' ? t.settingsSubtitle : page === 'link-security' ? t.linkSecuritySubtitle : t.backupsSubtitle}</p></div><div className="heading-actions"><PlanBadge plan={effectiveGuildPlan} language={language} onClick={() => onNavigate('/plans')} /><span className="connection-badge"><span className="status-indicator muted" />{page === 'settings' ? t.settingsConfiguration : t.available}</span><button className="refresh-button" type="button" onClick={refresh} disabled={loading} aria-label={t.refreshPage}><RefreshCw size={15} className={loading ? 'spin' : ''} /><span>{t.refreshPage}</span></button></div></div>
 
-          {state === 'loading' && <ContentSkeleton variant={page === 'backups' ? 'list' : 'panel'} label={t.loadingPage(title)} />}
+          {state === 'loading' && <ContentSkeleton variant={page === 'backups' ? 'list' : 'panel'} label={t.loadingPage(page === 'settings' ? t.settings : page === 'link-security' ? t['link-security'] : t.backups)} />}
           {state === 'loading-page' && <p className="live-stale-state" role="status">{t.refreshingPage}</p>}
           {state === 'error' && <div className="live-error-state" role="alert"><p>{t.pageUnavailable}</p><button className="tracking-reset-button" type="button" onClick={refresh}>{t.retry}</button></div>}
           {state === 'page-error' && <div className="live-stale-state" role="status"><p>{page === 'backups' ? t.backupPageUnavailable : t.staleData}</p><button className="tracking-reset-button" type="button" onClick={refresh}>{t.retry}</button></div>}
           {state === 'denied' && <div className="read-page-empty panel" role="alert"><Shield size={20} aria-hidden="true" /><h2>{page === 'backups' ? t.backupsDeniedTitle : t.readPageDeniedTitle}</h2><p>{page === 'backups' ? t.backupsDeniedDescription : t.readPageDeniedDescription}</p><button className="tracking-reset-button" type="button" onClick={() => onNavigate('/guilds')}>{t.switchServer}</button></div>}
 
-          {result && page === 'settings' && <SettingsContent data={result} language={language} t={t} guild={guild} guildPlan={guild?.plan || 'basic'} onNavigate={onNavigate} canManageSettings={canManageSettings} onSaveSettings={(settings) => runGuildAction('settings-save', { settings })} busy={settingsAction?.status === 'pending'} channelOptions={channelOptions} roleOptions={roleOptions} channelsState={channelsState} onReloadChannels={refresh} />}
+          {result && page === 'settings' && <SettingsContent data={result} language={language} t={t} guild={guild} guildPlan={effectiveGuildPlan} onNavigate={onNavigate} canManageSettings={canManageSettings} onSaveSettings={(settings) => runGuildAction('settings-save', { settings })} busy={settingsAction?.status === 'pending'} channelOptions={channelOptions} roleOptions={roleOptions} channelsState={channelsState} onReloadChannels={refresh} />}
           {result && page === 'link-security' && <LinkPolicyContent data={result} language={language} t={t} roleOptions={roleOptions} channelOptions={channelOptions} channelsState={channelsState} canManageSettings={canManageSettings} busy={settingsAction?.status === 'pending'} onSaveSettings={(settings) => runGuildAction('settings-save', { settings })} onReloadChannels={refresh} />}
           {result && page === 'settings' && canManageSettings && (
             <section className="read-info-card panel">
@@ -2696,7 +2715,7 @@ export default function GuildReadOnlyPage({ page, t, language, guild, user, site
           )}
           {result && page === 'settings' && <LockdownControls canManageGuild={canManageProtection} language={language} t={t} onAction={runGuildAction} busy={settingsAction?.status === 'pending'} />}
           {['settings', 'link-security'].includes(page) && settingsAction?.status === 'pending' && <p className="backup-action-feedback" role="status">{settingsAction.message}</p>}
-          {result && page === 'backups' && <BackupsContent result={result} page={backupPage} limit={backupLimit} onPageChange={(nextPage) => { setBackupPage(nextPage); setRefreshToken((value) => value + 1); }} setLimit={(value) => { setBackupLimit(value); setBackupPage(1); setResult(null); }} state={state} language={language} t={t} onCreateBackup={createBackup} canCreateBackup={canCreateBackup} onDeleteBackup={deleteBackupFromDashboard} onRenameBackup={renameBackupFromDashboard} onPreviewRestore={previewBackupRestore} onConfirmRestore={confirmBackupRestore} isGuildOwner={guild.owner === true} backupAction={backupAction} restorePreview={restorePreview} restoreScope={restoreScope} restoreConfirmCode={restoreConfirmCode} setRestoreConfirmCode={setRestoreConfirmCode} canManageSettings={canManageSettings} autoBackupConfig={autoBackupConfig} onSaveAutoSchedule={saveAutoBackupSchedule} autoScheduleBusy={autoScheduleBusy} guildPlan={guild?.plan || 'basic'} onNavigate={onNavigate} />}
+          {result && page === 'backups' && <BackupsContent result={result} page={backupPage} limit={backupLimit} onPageChange={(nextPage) => { setBackupPage(nextPage); setRefreshToken((value) => value + 1); }} setLimit={(value) => { setBackupLimit(value); setBackupPage(1); setResult(null); }} state={state} language={language} t={t} onCreateBackup={createBackup} canCreateBackup={canCreateBackup} onDeleteBackup={deleteBackupFromDashboard} onRenameBackup={renameBackupFromDashboard} onPreviewRestore={previewBackupRestore} onConfirmRestore={confirmBackupRestore} isGuildOwner={guild.owner === true} backupAction={backupAction} restorePreview={restorePreview} restoreScope={restoreScope} restoreConfirmCode={restoreConfirmCode} setRestoreConfirmCode={setRestoreConfirmCode} canManageSettings={canManageSettings} autoBackupConfig={autoBackupConfig} onSaveAutoSchedule={saveAutoBackupSchedule} autoScheduleBusy={autoScheduleBusy} guildPlan={effectiveGuildPlan} onNavigate={onNavigate} />}
 
           <footer className="page-footer"><span><Shield size={14} aria-hidden="true" />{page === 'backups' ? t.backupsActionsNote : t.settingsFooter}</span><span>ARGUS SECURITY · {new Date().getUTCFullYear()}</span></footer>
         </main>

@@ -10850,3 +10850,141 @@ button.argus-plan-badge:hover {
   background: rgba(16, 185, 129, 0.18);
   color: #34d399;
 }
+
+/* Unified Feature Lock Gate (1 Frosted Vault + 3 Laser Shield + 5 Corner Ribbon) */
+.argus-lock-vault {
+  position: relative;
+  border-radius: 16px;
+  border: 1px dashed rgba(var(--accent-rgb, 16, 185, 129), 0.48);
+  overflow: hidden;
+  isolation: isolate;
+}
+.argus-lock-vault.is-max {
+  border-color: rgba(245, 158, 11, 0.55);
+}
+.argus-lock-ribbon {
+  position: absolute;
+  top: 10px;
+  inset-inline-end: 10px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: rgba(var(--accent-rgb, 16, 185, 129), 0.2);
+  border: 1px solid rgba(var(--accent-rgb, 16, 185, 129), 0.5);
+  color: var(--gold);
+  pointer-events: none;
+}
+.argus-lock-vault.is-max .argus-lock-ribbon {
+  background: rgba(245, 158, 11, 0.22);
+  border-color: rgba(245, 158, 11, 0.55);
+  color: #fbbf24;
+}
+.argus-lock-laser {
+  position: absolute;
+  inset-block: 0;
+  left: -35%;
+  width: 35%;
+  z-index: 3;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(var(--accent-rgb, 16, 185, 129), 0.14), transparent);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.argus-lock-vault.is-max .argus-lock-laser {
+  background: linear-gradient(90deg, transparent, rgba(245, 158, 11, 0.16), transparent);
+}
+.argus-lock-vault:hover .argus-lock-laser {
+  opacity: 1;
+  animation: argusLockScan 1.8s ease-in-out infinite;
+}
+@keyframes argusLockScan {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(420%); }
+}
+.argus-lock-content {
+  opacity: 0.48;
+  filter: saturate(0.65);
+  pointer-events: none;
+  user-select: none;
+}
+.argus-lock-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  background: rgba(11, 15, 20, 0.36);
+}
+[data-theme='light'] .argus-lock-veil {
+  background: rgba(248, 250, 252, 0.48);
+}
+.argus-lock-capsule {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  max-width: 560px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(15, 20, 29, 0.88);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.32);
+}
+[data-theme='light'] .argus-lock-capsule {
+  background: rgba(255, 255, 255, 0.94);
+  border-color: rgba(15, 23, 42, 0.12);
+}
+.argus-lock-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  background: rgba(var(--accent-rgb, 16, 185, 129), 0.16);
+  color: var(--gold);
+}
+.argus-lock-icon.is-max {
+  background: rgba(245, 158, 11, 0.18);
+  color: #fbbf24;
+}
+.argus-lock-copy {
+  flex: 1 1 200px;
+  display: grid;
+  gap: 2px;
+}
+.argus-lock-copy strong {
+  font-size: 13.5px;
+  color: var(--text);
+}
+.argus-lock-copy p {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+.argus-lock-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: var(--gold);
+  color: #0b0f12;
+  font-size: 12.5px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.argus-lock-cta.is-max {
+  background: #fbbf24;
+}

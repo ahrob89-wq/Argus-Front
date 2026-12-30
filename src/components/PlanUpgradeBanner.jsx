@@ -1,4 +1,5 @@
-import { ArrowUpLeft, ArrowUpRight, Crown, Layers, Sparkles } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowUpLeft, ArrowUpRight, Crown, Layers, Sparkles, X } from 'lucide-react';
 import { getPlanInfo, resolvePlanTier } from '../lib/plans.js';
 
 export function PlanBadge({ plan = 'basic', language = 'en', onClick }) {
@@ -58,12 +59,33 @@ export default function PlanUpgradeBanner({
   description,
   language = 'en',
   onNavigate,
-  compact = false
+  compact = false,
+  dismissKey
 }) {
+  const storageKey = `argus-upsell-dismissed:${dismissKey || `${resolvePlanTier(currentPlan)}:${resolvePlanTier(targetPlan)}`}`;
+  const [dismissed, setDismissed] = useState(() => {
+    try {
+      return window.localStorage.getItem(storageKey) === '1';
+    } catch {
+      return false;
+    }
+  });
+
+  if (dismissed) return null;
+
   const ar = language === 'ar';
   const Arrow = ar ? ArrowUpLeft : ArrowUpRight;
   const currentInfo = getPlanInfo(currentPlan, language);
   const targetInfo = getPlanInfo(targetPlan, language);
+
+  const handleDismiss = () => {
+    try {
+      window.localStorage.setItem(storageKey, '1');
+    } catch {
+      // Ignore storage errors.
+    }
+    setDismissed(true);
+  };
 
   return (
     <aside className={`soft-upsell-banner is-${resolvePlanTier(targetPlan)}${compact ? ' is-compact' : ''}`}>
@@ -76,19 +98,30 @@ export default function PlanUpgradeBanner({
         <strong>{title || (ar ? `افتح مزايا ${targetInfo.name} لهذا الخادم` : `Unlock ${targetInfo.name} capabilities`)}</strong>
         <p>{description || targetInfo.tagline}</p>
       </div>
-      <a
-        className="soft-upsell-cta"
-        href="/plans"
-        onClick={(event) => {
-          if (onNavigate) {
-            event.preventDefault();
-            onNavigate('/plans');
-          }
-        }}
-      >
-        <span>{ar ? 'مقارنة الخطط' : 'Compare plans'}</span>
-        <Arrow size={14} aria-hidden="true" />
-      </a>
+      <div className="soft-upsell-actions">
+        <a
+          className="soft-upsell-cta"
+          href="/plans"
+          onClick={(event) => {
+            if (onNavigate) {
+              event.preventDefault();
+              onNavigate('/plans');
+            }
+          }}
+        >
+          <span>{ar ? 'مقارنة الخطط' : 'Compare plans'}</span>
+          <Arrow size={14} aria-hidden="true" />
+        </a>
+        <button
+          type="button"
+          className="soft-upsell-close"
+          onClick={handleDismiss}
+          aria-label={ar ? 'إخفاء هذه الرسالة نهائياً' : 'Dismiss permanently'}
+          title={ar ? 'إخفاء' : 'Dismiss'}
+        >
+          <X size={14} aria-hidden="true" />
+        </button>
+      </div>
     </aside>
   );
 }

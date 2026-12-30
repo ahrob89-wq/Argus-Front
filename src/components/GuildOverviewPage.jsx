@@ -146,6 +146,7 @@ export default function GuildOverviewPage({ t, language, guild, user, siteAdmin,
   const [setupBusy, setSetupBusy] = useState(false);
   const [redeemCodeInput, setRedeemCodeInput] = useState('');
   const [redeemBusy, setRedeemBusy] = useState(false);
+  const [livePlanTier, setLivePlanTier] = useState(null);
   const [planOverrideTick, setPlanOverrideTick] = useState(0);
   const handledExpiry = useRef(false);
 
@@ -266,7 +267,7 @@ export default function GuildOverviewPage({ t, language, guild, user, siteAdmin,
           <div className="page-heading">
             <div><div className="eyebrow"><span className="eyebrow-line" />ARGUS COMMAND CENTER</div><h1>{t.securityOverview}</h1><p>{guild.name} · {t.liveSubtitle}</p></div>
             <div className="heading-actions">
-              <PlanBadge plan={getEffectiveGuildPlan(guild?.id, guild?.plan).tier} language={language} onClick={() => onNavigate('/plans')} />
+              <PlanBadge plan={livePlanTier || getEffectiveGuildPlan(guild?.id, guild?.plan).tier} language={language} onClick={() => onNavigate('/plans')} />
               {canRunSetup && (
                 <button
                   type="button"
@@ -294,7 +295,7 @@ export default function GuildOverviewPage({ t, language, guild, user, siteAdmin,
           {(() => {
             void planOverrideTick;
             const effective = getEffectiveGuildPlan(guild?.id, guild?.plan);
-            const tier = effective.tier;
+            const tier = livePlanTier || effective.tier;
             const info = getPlanInfo(tier, language);
             const target = tier === 'basic' ? 'pro' : 'max';
             const ar = language === 'ar';
@@ -348,7 +349,9 @@ export default function GuildOverviewPage({ t, language, guild, user, siteAdmin,
                         );
                         return;
                       }
-                      const activatedPlan = String(result?.plan || result?.targetTier || 'pro').toUpperCase();
+                      const activatedPlanRaw = String(result?.plan || result?.targetTier || 'pro').toLowerCase();
+                      const activatedPlan = activatedPlanRaw.toUpperCase();
+                      setLivePlanTier(activatedPlanRaw);
                       setRedeemCodeInput('');
                       setPlanOverrideTick((n) => n + 1);
                       showRavenToast(

@@ -622,9 +622,12 @@ function PrivacyPage({ copy, legalDoc = 'privacy', onNavigate }) {
   const page = copy.privacy;
   const ar = Boolean(copy.isArabic);
   const refundsDoc = {
-    id: 'refunds',
+    slug: 'refunds',
     path: '/privacy/refunds',
-    label: ar ? 'الاشتراك والاسترجاع' : 'Billing & Refunds',
+    navTitle: ar ? 'الاشتراك والاسترجاع' : 'Billing & Refunds',
+    navDesc: ar
+      ? 'طريقة الاشتراك والإلغاء ومهلة الاسترجاع خلال 14 يوماً.'
+      : 'Subscriptions, cancellation, and our 14-day refund policy.',
     eyebrow: ar ? 'سياسة الدفع والاسترجاع' : 'BILLING & REFUND POLICY',
     title: ar ? 'كيفية الاشتراك وسياسة الاسترجاع' : 'How to Subscribe & Refund Policy',
     intro: ar
@@ -635,34 +638,96 @@ function PrivacyPage({ copy, legalDoc = 'privacy', onNavigate }) {
       : 'We keep billing transparent: cancel auto-renewal anytime and request eligible refunds within 14 days.',
     cards: [
       {
-        title: ar ? '1. كيفية الاشتراك والتفعيل' : '1. How to Subscribe & Activation',
-        body: ar
-          ? 'اختر الخطة المناسبة (Pro حتى سيرفرين أو Max حتى 5 سيرفرات) من صفحة /plans. يُفعَّل الاشتراك تلقائياً فور تأكيد الدفع عبر Paddle (بطاقات / PayPal) أو NOWPayments (USDT للمبالغ $10+)، أو بعد تأكيد التحويل المباشر عبر Reflect (واتساب).'
-          : 'Choose Pro (up to 2 servers) or Max (up to 5 servers) on /plans. Access activates automatically after confirmed Paddle (cards / PayPal) or NOWPayments (USDT $10+) payment, or after confirming a direct Reflect (WhatsApp) transfer.'
+        icon: 'external',
+        title: ar ? 'كيفية الاشتراك والتفعيل' : 'How to Subscribe & Activation',
+        description: ar
+          ? 'اختر الخطة المناسبة من صفحة الخطط (/plans) وسيتم تفعيل الميزات حسب وسيلة الدفع المختارة.'
+          : 'Choose your plan on /plans and access activates based on the selected payment method.',
+        points: ar
+          ? [
+              'Pro: حتى سيرفرين (2 Servers) · Max: حتى 5 سيرفرات (5 Servers).',
+              'التفعيل الفوري بعد تأكيد الدفع عبر Paddle (بطاقات / PayPal) أو NOWPayments (USDT للمبالغ $10+).',
+              'التفعيل بعد تأكيد التحويل اليدوي عبر Reflect (واتساب) للباقات الشهرية أو حسب رغبتك.'
+            ]
+          : [
+              'Pro covers up to 2 servers; Max covers up to 5 servers.',
+              'Instant activation after confirmed Paddle (cards / PayPal) or NOWPayments (USDT $10+) payment.',
+              'Manual confirmation after a direct Reflect (WhatsApp) transfer.'
+            ]
       },
       {
-        title: ar ? '2. التجديد التلقائي والإلغاء' : '2. Auto-Renewal & Cancellation',
-        body: ar
-          ? 'تتجدد الاشتراكات الشهرية والسنوية تلقائياً ما لم يتم إلغاؤها. يمكنك طلب إلغاء خطتك في أي وقت من صفحة ملفك الشخصي (/profile)، وتبقى الميزات مفعّلة حتى نهاية الفترة المدفوعة دون خصومات إضافية.'
-          : 'Monthly and yearly plans renew automatically unless canceled. You can cancel anytime from your profile page (/profile). Your plan stays active through the end of the current paid period.'
+        icon: 'member',
+        title: ar ? 'التجديد التلقائي والإلغاء' : 'Auto-Renewal & Cancellation',
+        description: ar
+          ? 'يمكنك إيقاف التجديد التلقائي في أي وقت دون أي التزامات إضافية.'
+          : 'You can stop auto-renewal anytime with no hidden commitments.',
+        points: ar
+          ? [
+              'تتجدد الاشتراكات الشهرية والسنوية تلقائياً ما لم يتم إلغاؤها.',
+              'يمكنك طلب إلغاء خطتك في أي وقت من صفحة ملفك الشخصي (/profile).',
+              'تبقى جميع الميزات فعّالة حتى نهاية الفترة المدفوعة الحالية.'
+            ]
+          : [
+              'Monthly and yearly plans renew automatically unless canceled.',
+              'Request cancellation anytime from your profile page (/profile).',
+              'All features remain active through the end of the current paid period.'
+            ]
       },
       {
-        title: ar ? '3. مهلة الاسترجاع (14 يوماً)' : '3. 14-Day Refund Window',
-        body: ar
-          ? 'يمكنك طلب استرجاع كامل للمبلغ خلال 14 يوماً من تاريخ الدفع، ويشمل ذلك: أول عملية شراء، التجديدات التلقائية (الشهرية أو السنوية)، وأي تجديد يتم بعد انتهاء فترة تجريبية مجانية.'
-          : 'You may request a full refund within 14 days of payment. This includes first-time purchases, automatic monthly or yearly renewals, and renewals charged after a free trial ends.'
+        icon: 'scan',
+        title: ar ? 'مهلة الاسترجاع (14 يوماً)' : '14-Day Refund Window',
+        description: ar
+          ? 'يمكنك طلب استرجاع كامل للمبلغ خلال 14 يوماً من تاريخ الدفع.'
+          : 'You may request a full refund within 14 days of payment.',
+        points: ar
+          ? [
+              'يشمل الاسترجاع أول عملية شراء لأي خطة مدفوعة.',
+              'يشمل التجديدات التلقائية (الشهرية أو السنوية) خلال 14 يوماً من تاريخ الخصم.',
+              'يشمل أي تجديد يتم تلقائياً بعد انتهاء فترة تجريبية مجانية.'
+            ]
+          : [
+              'Covers your first purchase of any paid plan.',
+              'Covers automatic monthly or yearly renewals within 14 days of billing.',
+              'Covers any renewal charged after a free trial ends.'
+            ]
       },
       {
-        title: ar ? '4. حالات لا يشملها الاسترجاع' : '4. Non-Refundable Cases',
-        body: ar
-          ? 'لا يشمل الاسترجاع: الأكواد المخفضة 100% أو الهدايا المجانية (Promo / Gift Codes)، والمدفوعات بالعملات الرقمية (NOWPayments / USDT) بعد تأكيدها على الشبكة (إلا إذا تعذّر تفعيل الخدمة بسبب خطأ من طرفنا)، وحظر السيرفر أو الحساب بسبب مخالفة شروط الاستخدام أو شروط Discord، والطلبات المقدّمة بعد مرور 14 يوماً.'
-          : 'Refunds do not cover: 100% promo or gift codes, cryptocurrency payments (NOWPayments / USDT) once confirmed on-chain (unless activation failed due to our error), bans for violating our or Discord’s Terms of Service, or requests submitted after 14 days.'
+        icon: 'database',
+        title: ar ? 'حالات لا يشملها الاسترجاع' : 'Non-Refundable Cases',
+        description: ar
+          ? 'الاستثناءات التالية غير مشمولة بسياسة الاسترجاع المالي:'
+          : 'The following cases are excluded from monetary refunds:',
+        points: ar
+          ? [
+              'الأكواد المخفضة 100% أو الهدايا المجانية (Promo / Gift Codes).',
+              'المدفوعات بالعملات الرقمية (NOWPayments / USDT) بعد تأكيدها على الشبكة (إلا إذا تعذّر تفعيل الخدمة بسبب خطأ من طرفنا).',
+              'حظر السيرفر أو الحساب بسبب مخالفة شروط الاستخدام أو شروط Discord.',
+              'الطلبات المقدّمة بعد مرور 14 يوماً (يبقى الاشتراك يعمل حتى نهاية فترته ولا يُجدد بعد الإلغاء).'
+            ]
+          : [
+              '100% promo or gift codes.',
+              'Cryptocurrency payments (NOWPayments / USDT) once confirmed on-chain (unless activation failed due to our error).',
+              'Bans for violating our Terms of Service or Discord Terms.',
+              'Requests submitted after 14 days (access continues until period end without renewal).'
+            ]
       },
       {
-        title: ar ? '5. طريقة طلب الاسترجاع' : '5. How to Request a Refund',
-        body: ar
-          ? 'تواصل معنا عبر البريد الإلكتروني hrobahmad9@gmail.com أو عبر واتساب الدعم (+970599110852) مع ذكر معرّف الطلب (Order ID) أو بريد الدفع ومعرّف السيرفر (Server ID). تتم معالجة الطلبات خلال 3 إلى 7 أيام عمل عبر نفس وسيلة الدفع.'
-          : 'Email hrobahmad9@gmail.com or message support on WhatsApp (+970599110852) with your Order ID or payment email and Discord Server ID. Refunds are processed within 3–7 business days via the original payment method.'
+        icon: 'external',
+        title: ar ? 'طريقة طلب الاسترجاع' : 'How to Request a Refund',
+        description: ar
+          ? 'تتم معالجة طلبات الاسترجاع خلال 3 إلى 7 أيام عمل عبر نفس وسيلة الدفع.'
+          : 'Refund requests are processed within 3–7 business days via the original payment method.',
+        points: ar
+          ? [
+              'راسلنا عبر البريد الإلكتروني: hrobahmad9@gmail.com',
+              'أو تواصل عبر واتساب الدعم: +970599110852',
+              'أرفق معرّف الطلب (Order ID) أو إيميل الدفع، ومعرّف السيرفر (Server ID).'
+            ]
+          : [
+              'Email us at: hrobahmad9@gmail.com',
+              'Or message WhatsApp support: +970599110852',
+              'Include your Order ID or payment email and your Discord Server ID.'
+            ]
       }
     ]
   };
@@ -807,7 +872,7 @@ function PrivacyPage({ copy, legalDoc = 'privacy', onNavigate }) {
                   <div className="public-privacy-row-body">
                     <p className="public-privacy-row-desc">{card.description}</p>
                     <ul className="public-privacy-points">
-                      {card.points.map((point) => <li key={point}><Check size={15} aria-hidden="true" /><span>{point}</span></li>)}
+                      {(card.points || []).map((point) => <li key={point}><Check size={15} aria-hidden="true" /><span>{point}</span></li>)}
                     </ul>
                   </div>
                 </article>

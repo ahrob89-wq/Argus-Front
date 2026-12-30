@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowUpLeft, ArrowUpRight, Check, Crown, Layers, Server, ShieldCheck, Sparkles, Ticket } from 'lucide-react';
+import { ArrowUpLeft, ArrowUpRight, Check, Crown, Layers, MessageCircle, Server, ShieldCheck, Sparkles, Ticket } from 'lucide-react';
 import { DURATION_OPTIONS, PLAN_CATALOG, PLAN_COMPARISON_ROWS, PLAN_IDS, findPromoCode } from '../lib/plans.js';
 import { createNowpaymentsCheckout } from '../lib/api.js';
 import { publicPagesCopy } from '../publicPagesCopy.js';
@@ -18,6 +18,20 @@ export default function PlansPage({ language = 'en', authenticated = false, onLa
   const [appliedPromo, setAppliedPromo] = useState(null);
   const [promoError, setPromoError] = useState('');
   const [checkoutBusyPlan, setCheckoutBusyPlan] = useState('');
+
+  const handleReflectWhatsApp = (planId, planName, finalAmountStr, isYearly) => {
+    const cycleLabel = isYearly
+      ? (ar ? 'سنوي (خصم 40%)' : 'Yearly (-40%)')
+      : (ar ? 'شهري' : 'Monthly');
+    const promoPart = appliedPromo && (appliedPromo.targetPlan === 'both' || appliedPromo.targetPlan === planId)
+      ? (ar ? `\nكود الخصم: ${appliedPromo.code} (-${appliedPromo.discountPercent}%)` : `\nPromo code: ${appliedPromo.code} (-${appliedPromo.discountPercent}%)`)
+      : '';
+    const message = ar
+      ? `مرحباً، أرغب بالاشتراك في Argus عبر Reflect:\nالخطة: ${planName}\nالمدة: ${cycleLabel}\nالسعر النهائي: ${finalAmountStr}${promoPart}`
+      : `Hello, I would like to subscribe to Argus via Reflect:\nPlan: ${planName}\nCycle: ${cycleLabel}\nFinal price: ${finalAmountStr}${promoPart}`;
+    const url = `https://wa.me/970598483811?text=${encodeURIComponent(message)}`;
+    window.open(url, '_blank', 'noopener,noreferrer');
+  };
 
   const handlePlanSelect = async (planId) => {
     if (planId === 'basic') {
@@ -258,21 +272,33 @@ export default function PlansPage({ language = 'en', authenticated = false, onLa
                   ))}
                 </ul>
 
-                <button
-                  type="button"
-                  disabled={checkoutBusyPlan === id}
-                  className={id === 'basic' ? 'landing-secondary-button plans-tier-cta' : 'landing-primary-button plans-tier-cta'}
-                  onClick={() => void handlePlanSelect(id)}
-                >
-                  <span>
-                    {checkoutBusyPlan === id
-                      ? (ar ? 'جارٍ تجهيز الفاتورة…' : 'Preparing invoice…')
-                      : id === 'basic'
-                        ? planCopy.cta
-                        : (ar ? `${planCopy.cta} (USDT / Crypto)` : `${planCopy.cta} (USDT / Crypto)`)}
-                  </span>
-                  <DirectionArrow size={15} aria-hidden="true" />
-                </button>
+                <div className="plans-tier-actions">
+                  <button
+                    type="button"
+                    disabled={checkoutBusyPlan === id}
+                    className={id === 'basic' ? 'landing-secondary-button plans-tier-cta' : 'landing-primary-button plans-tier-cta'}
+                    onClick={() => void handlePlanSelect(id)}
+                  >
+                    <span>
+                      {checkoutBusyPlan === id
+                        ? (ar ? 'جارٍ تجهيز الفاتورة…' : 'Preparing invoice…')
+                        : id === 'basic'
+                          ? planCopy.cta
+                          : (ar ? `${planCopy.cta} (USDT / Crypto)` : `${planCopy.cta} (USDT / Crypto)`)}
+                    </span>
+                    <DirectionArrow size={15} aria-hidden="true" />
+                  </button>
+                  {id !== 'basic' && (
+                    <button
+                      type="button"
+                      className="landing-secondary-button plans-tier-cta plans-reflect-btn"
+                      onClick={() => handleReflectWhatsApp(id, planCopy.name, finalAmount, isYearly)}
+                    >
+                      <MessageCircle size={15} aria-hidden="true" />
+                      <span>{ar ? 'الدفع عبر Reflect (واتساب)' : 'Pay via Reflect (WhatsApp)'}</span>
+                    </button>
+                  )}
+                </div>
               </article>
             );
           })}
